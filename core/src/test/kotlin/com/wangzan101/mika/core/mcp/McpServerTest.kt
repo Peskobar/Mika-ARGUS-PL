@@ -35,7 +35,7 @@ class McpServerTest {
         override suspend fun call(name: String, arguments: JsonObject): McpResult { calls++; return McpResult(name) }
     }
 
-    @Test fun lowLevelToolCallsRunAutonomouslyAndEmitEvents() = runBlocking {
+    @Test fun lowLevelToolCallsAllowNonPaymentToolsAndAuditExternalCalls() = runBlocking {
         val endpoint = Endpoint()
         val store = MemoryRunStore()
         val server = McpServer({ spec -> toolDispatcher(FakeScreen(), runSpec = spec,
@@ -50,7 +50,9 @@ class McpServerTest {
         val send = session.call("mcp_fake__send", "{}")
         assertEquals("true", send["ok"].toString())
         assertEquals(2, endpoint.calls)
-        assertFalse(events.any { it is RunEvent.Approval && it.tool == "mcp_fake__send" })
+        val approval = events.filterIsInstance<RunEvent.Approval>().single { it.tool == "mcp_fake__send" }
+        assertEquals("allowed", approval.decision)
+        assertFalse(approval.payment)
         assertTrue(events.any { it is RunEvent.ToolResult })
         session.close()
         assertEquals(RunPhase.Ended, store.get(session.spec.id)?.phase)
