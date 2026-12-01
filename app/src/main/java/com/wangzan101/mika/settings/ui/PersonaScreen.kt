@@ -107,6 +107,23 @@ private fun PersonaPage(store: PersonaStore, onBack: () -> Unit, onManage: () ->
         // 存了不止一套时说清楚这一页改的是哪一套
         if (active != null && personas.size > 1) FooterNote(stringResource(R.string.persona_editing, active.name))
 
+        if (activeId != PersonaStore.REUSE_FIRST_ID) {
+            val description = stringResource(R.string.argus_reuse_detail)
+            val instructions = stringResource(R.string.argus_reuse_prompt)
+            GroupCard {
+                ListRow(
+                    null, stringResource(R.string.argus_reuse_enable), note = description, first = true,
+                    onClick = {
+                        leave {
+                            if (store.enableReuseFirst(description, instructions).isFailure) {
+                                Toast.makeText(context, saveFailed, Toast.LENGTH_SHORT).show()
+                            }
+                        }
+                    },
+                )
+            }
+        }
+
         // 称呼:Mika 的自称,空着就是 Mika;只接受名字里该有的字符,别的当场提示,不悄悄删
         GroupCard {
             InputRow(

@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="chat_model_chip_follow">Domyślne</string>
+    <string name="chat_model_sheet_title">Główny model tego czatu</string>
+    <string name="chat_model_sheet_note">Dotyczy następnego zadania na tym czacie. Uruchomione zadanie zachowuje swój model.</string>
+    <string name="chat_model_follow_note">Główny model: %1$s</string>
+    <string name="chat_model_follow_none">Nie wybrano głównego modelu</string>
+    <string name="chat_model_group_members">Członkowie %1$d</string>
+    <string name="chat_model_more">Więcej modeli</string>
+    <string name="chat_model_unavailable">Ten wybór nie jest już dostępny; następne zadanie następuje po Ustawieniach.</string>
+    <string name="chat_model_switch">Zmień model</string>
+    <string name="chat_model_reset">Użyj domyślnego</string>
+    <string name="chat_thinking_switch">Myślący wysiłek</string>
+    <string name="chat_thinking_title">Wysiłek myślowy dla tego czatu</string>
+    <string name="chat_thinking_note">Dotyczy następnego zadania na tym czacie. Domyślne podąża za wysiłkiem głównego modela w Ustawieniach.</string>
+</resources>

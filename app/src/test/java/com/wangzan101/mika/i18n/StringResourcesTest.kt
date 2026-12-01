@@ -28,6 +28,7 @@ class StringResourcesTest {
         // 印尼语的资源文件夹沿用安卓的旧语言代码 in
         Other("values-in", Locale.forLanguageTag("id"), setOf("other")),
         Other("values-tr", Locale.forLanguageTag("tr"), setOf("one", "other")),
+        Other("values-pl", Locale.forLanguageTag("pl"), setOf("one", "few", "many", "other")),
         Other("values-vi", Locale.forLanguageTag("vi"), setOf("other")),
     )
 
@@ -148,6 +149,7 @@ class StringResourcesTest {
         assertEquals(AppLanguage.Arabic, of("ar-MA"))
         assertEquals(AppLanguage.Persian, of("fa-IR"))
         assertEquals(AppLanguage.Vietnamese, of("vi-VN"))
+        assertEquals(AppLanguage.Polish, of("pl-PL"))
         // 其他语言只看语言代码,地区不管
         assertEquals(AppLanguage.Japanese, of("ja-JP"))
         assertEquals(AppLanguage.Portuguese, of("pt-PT"))

@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="relay_transport">Zdalny</string>
+    <string name="relay_pair_title">Sparuj bramę zdalną</string>
+    <string name="relay_pair_sub">Utwórz kod parowania na stronie internetowej bramki, a następnie wprowadź jego adres i kod poniżej.</string>
+    <string name="relay_gateway">Brama</string>
+    <string name="relay_code">Kod parowania</string>
+    <string name="relay_code_hint">Kod jednorazowy z Twojej bramki</string>
+    <string name="relay_pair">Brama parowania</string>
+    <string name="relay_busy">Proszę czekać…</string>
+    <string name="relay_enable">Zezwól na dostęp zdalny</string>
+    <string name="relay_disabled">Sparowane. Dostęp zdalny jest wyłączony</string>
+    <string name="relay_online">Brama podłączona. Oczekiwanie na żądania CLI/MCP</string>
+    <string name="relay_connecting">Łączę się ze zdalną bramą…</string>
+    <string name="relay_offline">Połączenie utracone. Automatyczne ponowne łączenie</string>
+    <string name="relay_unauthorized">Parowanie wygasło lub zostało odwołane. Sparuj bramę ponownie</string>
+    <string name="relay_copy_address">Skopiuj adres MCP</string>
+    <string name="relay_client_help">Skopiuj konfigurację do klienta MCP na komputerze, aby się połączyć.</string>
+    <string name="relay_unpair">Usuń sparowanie bramy</string>
+    <string name="relay_unpair_body">Odłącz ten telefon od bramy. Wymagane jest połączenie z Internetem. Token dostępu do telefonu pozostaje niezmieniony.</string>
+    <string name="relay_failed">Nie udało się dokończyć. Sprawdź adres bramy, połączenie internetowe i kod parowania. Jeśli rozparowanie nie powiodło się, dostęp jest wyłączony; spróbuj ponownie lub odwołaj połączenie telefoniczne na bramce.</string>
+    <string name="relay_notif_body">Zdalny dostęp jest włączony. Otwórz Mika, aby sprawdzić połączenie z bramą.</string>
+    <string name="relay_incompatible">Zaktualizuj Mika i bramę do pasujących wersji</string>
+    <string name="relay_copy_gateway">Skopiuj adres bramy</string>
+    <string name="relay_cli_help">Zapisz token dostępu w pliku na swoim komputerze, a następnie uruchom powyższe polecenie połączenia.</string>
+    <string name="relay_intro">Brama przekazuje żądania CLI i MCP zwykle wysyłane przez Wi-Fi / LAN do Twojego telefonu w celu uzyskania zdalnego dostępu. Przed sparowaniem wdróż go na własnym serwerze publicznym.</string>
+    <string name="relay_device_access">Zezwól na budzenie i odblokowanie przez bramę</string>
+    <string name="relay_device_access_sub">Domyślnie wyłączone. Na tej stronie wymagana jest także opcja „Zezwalaj na zdalne budzenie i odblokowywanie”. Gdy oba są włączone, każda osoba posiadająca token dostępu może wybudzić i odblokować ten telefon przez internet.</string>
+</resources>

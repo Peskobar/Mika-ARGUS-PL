@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="personal_status_running">Bieganie</string>
+    <string name="personal_status_queued">W kolejce</string>
+    <string name="personal_status_needs_you">Potrzebuje cię</string>
+    <string name="personal_status_paused">Czekam na kontynuację</string>
+    <string name="personal_status_finishing">Wykończenie</string>
+    <string name="personal_status_completed">Ukończono</string>
+    <string name="personal_status_cancelled">Zatrzymany</string>
+    <string name="personal_status_partial">Częściowo kompletne</string>
+    <string name="personal_status_incomplete">Niekompletny</string>
+    <string name="personal_send_failed">Nie udało się wysłać. Spróbuj ponownie.</string>
+    <string name="personal_welcome_title">Kontynuuj rozmowę.</string>
+    <string name="personal_welcome_body">Pomysły, życie codzienne i rzeczy, o które mnie prosisz.\nWróć w dowolnym momencie i kontynuuj od miejsca, w którym skończyliśmy.</string>
+    <string name="personal_view_model">Zobacz aktualny model</string>
+    <string name="personal_received">Otrzymano</string>
+    <string name="personal_view_task">Zobacz zadanie</string>
+    <string name="personal_latest">Powrót do najnowszych</string>
+    <string name="personal_ok">Rozumiem</string>
+    <string name="personal_close">Zamknij</string>
+    <string name="personal_no_tasks">Nie ma jeszcze żadnych zadań.</string>
+    <string name="personal_open_sidebar">Otwórz pasek boczny</string>
+    <string name="personal_view_activity">Zobacz aktywność</string>
+    <string name="personal_expand_phone">Powiększ ekran telefonu</string>
+    <string name="personal_task_details">Wyświetl szczegóły zadania</string>
+    <string name="personal_goal">Cel zadania</string>
+    <string name="personal_progress">Postęp</string>
+    <string name="personal_result">Wynik zadania</string>
+    <string name="personal_handle_task">Otwórz zadanie, aby podjąć działanie</string>
+    <string name="personal_view_execution">Zobacz wykonanie</string>
+    <string name="personal_view_replay">Zobacz powtórkę</string>
+    <string name="personal_stop_task">Zatrzymaj to zadanie</string>
+    <string name="personal_tab_tasks">Zadania</string>
+    <string name="personal_tab_memory">Pamięć</string>
+    <string name="personal_tab_skills">Umiejętności</string>
+</resources>

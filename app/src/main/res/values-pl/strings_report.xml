@@ -1,0 +1,43 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="report_title">Raport z zadania</string>
+    <string name="report_entry_hint">Wyniki · Szczegóły · Zrzuty ekranu</string>
+    <string name="report_no_answer">Dla tego zadania nie zapisano żadnej ostatecznej odpowiedzi.</string>
+    <string name="report_screens">Kluczowe zrzuty ekranu</string>
+    <string name="report_view_step">Krok %1$d · Otwórz powtórkę</string>
+    <string name="report_local_note">Zapisano lokalnie z rekordem przebiegu. Zrzuty ekranu mogą zawierać zawartość strony; zachowywanych jest tylko 30 ostatnich przebiegów.</string>
+    <string name="playback_title">Powtórka operacji</string>
+    <string name="playback_empty">Dla tego zadania nie zarejestrowano żadnych zrzutów ekranu.</string>
+    <string name="playback_legacy">Starszy zapis: tylko zrzuty ekranu, bez znaczników akcji.</string>
+    <string name="playback_approximate">Strzałka wskazuje kierunek przewijania, a nie dokładne punkty dotyku.</string>
+    <string name="playback_marks">Czerwone kółko: dotknij · Strzałka: przesuń</string>
+    <string name="playback_progress">Powtórz postęp</string>
+    <string name="playback_pause">Pauza</string>
+    <string name="playback_play">Zagraj</string>
+    <string name="playback_previous">Poprzedni</string>
+    <string name="playback_next">Następny</string>
+    <string name="playback_image">Nagrany zrzut ekranu zadania</string>
+    <string name="playback_missing">Zrzut ekranu niedostępny</string>
+    <string name="report_export">Eksportuj</string>
+    <string name="report_copy_markdown">Skopiuj jako Markdown</string>
+    <string name="report_copy_text">Skopiuj jako zwykły tekst</string>
+    <string name="report_share">Udostępnij raport</string>
+    <string name="report_share_text">Zwykły tekst</string>
+    <string name="report_share_txt">plik TXT</string>
+    <string name="report_share_md">Plik Markdown</string>
+    <string name="report_share_docx">Plik Worda</string>
+    <string name="report_share_failed">Nie udało się udostępnić. Spróbuj ponownie lub najpierw wyeksportuj raport.</string>
+    <string name="report_share_too_long">Raport jest za długi, aby można było go udostępnić. Zamiast tego udostępnij go jako plik TXT, Markdown lub Word.</string>
+    <string name="report_copied">Raport skopiowany</string>
+    <string name="report_saved">Raport został zapisany</string>
+    <string name="report_save_failed">Nie udało się zapisać. Sprawdź rekord i miejsce docelowe, a następnie spróbuj ponownie.</string>
+    <string name="report_close">Zamknij</string>
+    <string name="report_final_page">Ostatnia zapisana strona</string>
+    <string name="playback_stage_start">Zacznij</string>
+    <string name="playback_stage_input">Wprowadzanie i wyszukiwanie</string>
+    <string name="playback_skipped">Pominięto niedostępne ramki: %1$d.</string>
+    <string name="playback_no_mark">Dla tej operacji nie zarejestrowano żadnego znacznika akcji.</string>
+    <string name="playback_error_unknown">Błąd: nie zapisano żadnego konkretnego powodu.</string>
+    <string name="playback_result">Wynik operacji</string>
+    <string name="playback_element_click">Kółko pokazuje szacowaną lokalizację elementu, a nie rzeczywisty punkt dotyku.</string>
+</resources>

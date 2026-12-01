@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="relock_guard_title">Zadanie odblokowało telefon</string>
+    <string name="relock_guard_body">Mika ponownie zablokuje telefon po zakończeniu zadania. Jeśli Mika niespodziewanie się zatrzyma, sprawdź, czy telefon jest zablokowany.</string>
+    <string name="relock_failed_title">Telefon może być nadal odblokowany</string>
+    <string name="relock_failed_body">Mika nie mógł potwierdzić, że telefon został ponownie zablokowany. Sprawdź i zablokuj samodzielnie.</string>
+    <string name="unlock_recovery_title">Odblokuj, aby kontynuować zadanie</string>
+    <string name="unlock_recovery_body">Telefon zablokowany w trakcie zadania oraz automatyczne odblokowanie nie zadziałały. Odblokuj go sam, a zadanie będzie kontynuowane.</string>
+</resources>

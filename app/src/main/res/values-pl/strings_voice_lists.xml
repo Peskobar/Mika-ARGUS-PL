@@ -1,0 +1,19 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="voice_list_title">Lista modeli</string>
+    <string name="voice_list_idle">Pobierz od dostawcy każdy model, z którego może korzystać to konto</string>
+    <string name="voice_list_running">Pobieram…</string>
+    <string name="voice_list_done">Modele %1$d od dostawcy</string>
+    <string name="voice_list_done_voices">Modele %1$d i głosy %2$d od dostawcy</string>
+    <string name="voice_list_failed">Nie udało się pobrać: %1$s</string>
+    <string name="voice_list_failed_note">Wbudowane modele poniżej nadal działają i możesz dodać model według jego identyfikatora.</string>
+    <string name="voice_list_none">Ten sprzedawca nie ma publicznej listy modeli. Wbudowane modele znajdują się poniżej; dodaj dowolny inny model według jego identyfikatora.</string>
+    <string name="voice_other_models">Inne modele · %1$d</string>
+    <string name="voice_other_models_sub">Sprzedawca nie mówi, do czego służą. Przetestuj jeden, zanim na nim polegasz.</string>
+    <string name="voice_add_model_id">Dodaj model według identyfikatora</string>
+    <string name="voice_model_id">Identyfikator modelu</string>
+    <string name="voice_add">Dodaj</string>
+    <string name="voice_enter_voice_id">Wprowadź identyfikator głosowy</string>
+    <string name="voice_voice_id">Identyfikator głosowy</string>
+    <string name="voice_list_refresh">Odśwież</string>
+</resources>

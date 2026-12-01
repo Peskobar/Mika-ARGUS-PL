@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="device_browser_title">Pliki urządzenia</string>
+    <string name="device_browser_roots">Autoryzowane foldery</string>
+    <string name="device_browser_retry">Nie udało się załadować plików. Kliknij, aby spróbować ponownie.</string>
+    <string name="device_browser_empty">Brak plików i autoryzowanych folderów</string>
+    <string name="device_browser_more">Załaduj więcej</string>
+    <string name="device_browser_add">Dodaj wybrane (%1$d)</string>
+    <string name="device_browser_cancel">Anuluj</string>
+    <string name="device_browser_history">Import konwersacji</string>
+    <string name="device_browser_show_files">Przeglądaj pliki</string>
+    <string name="device_browser_history_hint">Importuj historię; kopie mogły zostać usunięte. Otwórz bibliotekę plików, aby wyświetlić pliki.</string>
+    <string name="device_browser_search">Wyszukaj pliki</string>
+    <string name="device_browser_truncated">Wyszukiwanie zatrzymane na głębokości, czasie lub limicie pliku; wyniki mogą być niekompletne.</string>
+</resources>

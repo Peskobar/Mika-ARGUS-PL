@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="screen_control_hint">Sterowanie Mika · Naciśnij, aby przejąć kontrolę</string>
+    <string name="screen_control_wait">Oczekiwanie na zakończenie bieżącej akcji…</string>
+    <string name="screen_control_active">Ty kontrolujesz · Dotknij, aby oddać</string>
+    <string name="screen_control_failed">Sterowanie jest niedostępne lub ekran się zmienił. Spróbuj ponownie.</string>
+    <string name="screen_control_resume">Kontynuuj Mika</string>
+    <string name="screen_control_start">Przejmij kontrolę</string>
+    <string name="screen_control_text">Tekst dla aktywnego pola</string>
+    <string name="screen_control_send_text">Wpisz tekst</string>
+    <string name="screen_resize_panes">Zmień rozmiar okienek</string>
+</resources>

@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="viewer_no_open_app">Żadna aplikacja nie może otworzyć tego pliku</string>
+    <string name="viewer_no_share_app">Żadna aplikacja nie może udostępnić tego pliku</string>
+    <string name="viewer_open_elsewhere">Otwórz za pomocą innej aplikacji</string>
+    <string name="viewer_unsupported">Tego pliku nie można wyświetlić w Mika.</string>
+    <string name="viewer_read_error">Coś poszło nie tak przy czytaniu tego pliku.</string>
+    <string name="viewer_page">Strona %1$d</string>
+    <string name="viewer_truncated">Ten plik jest duży; pokazany jest tylko początek.</string>
+    <string name="viewer_find">Szukaj w pliku</string>
+    <string name="viewer_find_hint">Wpisz, aby wyszukać</string>
+    <string name="viewer_find_prev">Poprzedni mecz</string>
+    <string name="viewer_find_next">Następny mecz</string>
+    <string name="viewer_find_close">Zamknij wyszukiwanie</string>
+    <string name="viewer_find_no_matches">Brak dopasowań</string>
+    <string name="viewer_copy">Skopiuj wszystko</string>
+    <string name="viewer_copied">Skopiowano</string>
+    <string name="viewer_copied_part">Skopiowano (tylko początek)</string>
+    <string name="viewer_copy_failed">Zbyt duży, aby go skopiować</string>
+</resources>

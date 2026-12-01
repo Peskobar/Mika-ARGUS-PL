@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="call_instructions_title">Zadzwoń do instrukcji</string>
+    <string name="call_instructions_intro">Zapisane instrukcje dotyczą przyszłych połączeń. Wszystkie aktywne instrukcje są wysyłane do wybranej usługi głosowej w momencie przygotowania sesji połączenia AI, nawet jeśli połączenie nie zostanie odebrane. Wyciągi rozmówcy ich nie zmieniają.</string>
+    <string name="call_instructions_add">Dodaj instrukcję</string>
+    <string name="call_instructions_empty">Dodaj, co może powiedzieć asystent i o co ma zapytać. Zmiany obowiązują od następnego połączenia.</string>
+    <string name="call_instructions_heading">Tytuł</string>
+    <string name="call_instructions_situation">Kiedy to ma zastosowanie</string>
+    <string name="call_instructions_response">Jak odpowiedzieć</string>
+    <string name="call_instructions_save">Zapisz instrukcję</string>
+    <string name="call_instructions_cancel">Anuluj</string>
+    <string name="call_instructions_edit">Edytuj</string>
+    <string name="call_instructions_delete">Usuń</string>
+    <string name="call_instructions_delete_confirm">Usunąć tę instrukcję? Nie będzie to już miało zastosowania do przyszłych połączeń.</string>
+    <string name="call_instructions_expiry">Ważne dla</string>
+    <string name="call_instructions_forever">Dopóki tego nie zmienię</string>
+    <string name="call_instructions_today">Aż do dzisiejszego wieczoru</string>
+    <string name="call_instructions_two_hours">Dwie godziny</string>
+    <string name="call_instructions_expired">Wygasło</string>
+    <string name="call_instructions_saved">Zapisano na tym telefonie</string>
+    <string name="call_instructions_failed">Nie udało się zapisać. Twoja wersja robocza nadal tu jest.</string>
+    <string name="call_instructions_presets">Zacznij od scenariusza</string>
+    <string name="call_instructions_delivery">Dostawa</string>
+    <string name="call_instructions_delivery_when">Dzwoni kurier lub kierowca dostawczy</string>
+    <string name="call_instructions_delivery_reply">Zapytaj, gdzie jest przesyłka i czy potrzebny jest oddzwonienie. Nie wymyślaj adresu i nie udzielaj dostępu.</string>
+    <string name="call_instructions_business">Zapytanie biznesowe</string>
+    <string name="call_instructions_business_when">Klient pyta o produkt, usługę lub spotkanie</string>
+    <string name="call_instructions_business_reply">Zapytaj, czego potrzebują, ilości lub preferowanych terminów oraz sposobu kontaktu. Odbierz wiadomość bez ustalania ceny lub terminu.</string>
+    <string name="call_instructions_review_limit">Przejrzyj odpowiedź i przed zapisaniem zachowaj instrukcję zawierającą mniej niż 800 znaków.</string>
+</resources>

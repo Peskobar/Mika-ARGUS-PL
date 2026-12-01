@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="assistant_hint">Zapytaj Mika…</string>
+    <string name="assistant_this_screen">ten ekran</string>
+    <string name="assistant_screen_reading">Czytanie ekranu…</string>
+    <string name="assistant_screen_of">Zostanie wysłany ekran %1$s</string>
+    <string name="assistant_screen_dropped">Ekran %1$s nie zostanie wysłany</string>
+    <string name="assistant_screen_blocked">Nie widać ekranu %1$s</string>
+    <string name="assistant_screen_remove">Nie wysyłaj</string>
+    <string name="assistant_screen_add">Wyślij ekran</string>
+    <string name="assistant_share_blocked">%1$s nie jest jeszcze udostępniony Mika</string>
+    <string name="assistant_mic">Przytrzymaj, aby porozmawiać, dotknij, aby dyktować</string>
+    <string name="assistant_role_title">Domyślny asystent cyfrowy</string>
+    <string name="assistant_role_on">Naciśnij długo przycisk zasilania lub przycisk Home, aby wywołać Mika na bieżącym ekranie</string>
+    <string name="assistant_role_off">Ustaw Mika jako domyślnego asystenta cyfrowego, aby wywołać go długim naciśnięciem, bez potrzeby stosowania kapsułki</string>
+    <string name="assistant_role_held">Włączone</string>
+    <string name="assistant_role_not_held">Wyłączone</string>
+    <string name="assistant_role_set_now">Ustaw go za pomocą wbudowanego pomocnika</string>
+    <string name="assistant_role_set_failed">Nie udało się tego ustawić. Zamiast tego wybierz Mika w ustawieniach systemu.</string>
+</resources>

@@ -1,0 +1,33 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="calls_dtmf_status_label">Stan połączenia</string>
+    <string name="calls_dtmf_title">Klawiatura wywołania</string>
+    <string name="calls_dtmf_close">Zamknij</string>
+    <string name="calls_dtmf_batch">Wprowadź sekwencję</string>
+    <string name="calls_dtmf_hint">Każdy klucz wysyłany jest natychmiast. Postępuj zgodnie z instrukcjami głosowymi.</string>
+    <string name="calls_dtmf_batch_hint">Wprowadź maksymalnie 32 klucze, a następnie dotknij opcji Wyślij.</string>
+    <string name="calls_dtmf_input">0–9, * lub #</string>
+    <string name="calls_dtmf_delete">Usuń</string>
+    <string name="calls_dtmf_send">Wyślij</string>
+    <string name="calls_dtmf_sending">Wysyłam…</string>
+    <string name="calls_dtmf_sent">Klucze przesłane; poczekaj na odpowiedź</string>
+    <string name="calls_dtmf_failed">Nie można dokończyć przesyłania. Zanim podejmiesz kolejne działania, poczekaj na odpowiedź.</string>
+    <string name="calls_dtmf_invalid">Używaj tylko klawiszy 0–9, * i #, maksymalnie 32 klawiszy.</string>
+    <string name="calls_voice_briefing_start">Opisz zadanie głosem</string>
+    <string name="calls_voice_briefing_note">Mów po mandaryńsku. Aby autoryzować wybieranie, po opisaniu zadania powiedz samo „%1$s”.</string>
+    <string name="calls_voice_briefing_stopped">Odprawa została zatrzymana; nie wykonano żadnego połączenia</string>
+    <string name="calls_voice_briefing_authorized">Zadanie autoryzowane; przesłanie połączenia</string>
+    <string name="calls_voice_briefing_permission_granted">Mikrofon dozwolony. Aby rozpocząć, ponownie dotknij przycisku głosowego.</string>
+    <string name="calls_voice_briefing_permission_denied">Nie przyznano pozwolenia na korzystanie z mikrofonu. Możesz skorzystać z formularza zadania tekstowego.</string>
+    <string name="calls_voice_briefing_incomplete">Przed rozpoczęciem uzupełnij lub wyczyść istniejące instrukcje tekstowe.</string>
+    <string name="calls_voice_briefing_configure">Najpierw skonfiguruj głos w czasie rzeczywistym w Ustawieniach.</string>
+    <string name="calls_owner_ask_title">Rozmówca czeka na Twoją odpowiedź</string>
+    <string name="calls_owner_ask_reply">Odpowiedz</string>
+    <string name="calls_owner_ask_hint">Twoja odpowiedź</string>
+    <string name="calls_transcript_owner_unrelayed">Odpowiedź właściciela (nieprzekazana)</string>
+    <string name="calls_owner_ask_channel">Pytania z rozmów</string>
+    <string name="calls_owner_ask_line">Drugi rozmówca pyta: %1$s\nOdpowiedz tutaj, a przekażę dalej.</string>
+    <string name="calls_owner_ask_notify_off">Powiadomienia o pytaniach telefonicznych są wyłączone, więc możesz je przegapić. Włącz je w Ustawieniach systemowych → Powiadomienia.</string>
+    <string name="calls_owner_ask_answered">Przekazano do rozmowy.</string>
+    <string name="calls_owner_ask_withdrawn">Rozmowa została zakończona, więc to pytanie zostaje wycofane. Nie ma potrzeby odpowiadać.</string>
+</resources>

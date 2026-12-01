@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="capsule_edge_reveal">Pokaż kapsułę</string>
+    <string name="capsule_hide_at_edge">Automatyczne ukrywanie na krawędzi ekranu</string>
+    <string name="capsule_hide_fullscreen">Ukryj kapsułę na pełnym ekranie</string>
+    <string name="capsule_tile_label">Kapsuła Mika</string>
+    <string name="capsule_tile_enabled">Dostępne w Szybkich ustawieniach</string>
+    <string name="capsule_tile_setup">Otwórz Mika i skonfiguruj sterowanie telefonem, aby korzystać z pływającej kapsuły.</string>
+    <string name="pip_size_smaller">Mniejszy podgląd</string>
+    <string name="pip_size_larger">Większy podgląd</string>
+    <string name="pip_size_reset">Zresetuj rozmiar podglądu</string>
+</resources>

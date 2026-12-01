@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="web_search_title">Wyszukiwanie w Internecie</string>
+    <string name="web_search_provider">Usługa wyszukiwania</string>
+    <string name="web_search_note_you">Działa bez klucza (bezpłatnie, 100 wyszukiwań dziennie); z kluczem korzysta z płatnego API.</string>
+    <string name="web_search_searxng_url">Adres URL instancji</string>
+    <string name="web_search_note_jina">Potrzebuje klucza API. Wyniki pochodzą z wyszukiwania Jina (s.jina.ai).</string>
+    <string name="web_search_note_exa">Potrzebuje klucza API. Wyniki pochodzą z wyszukiwania Exa (api.exa.ai).</string>
+    <string name="web_search_note_deepseek">Potrzebuje klucza API (ten sam działa na czacie). Wyniki pochodzą z wyszukiwania DeepSeek (api.deepseek.com).</string>
+    <string name="web_search_note_searxng">Twoja własna instancja SearXNG; brak klucza. Instancja musi umożliwiać wyjście JSON (dodaj json do search.formats w pliku settings.yml).</string>
+    <string name="web_search_api_key_required">Klucz API (wymagany)</string>
+    <string name="web_search_missing_key">%1$s potrzebuje klucza API do działania.</string>
+    <string name="web_search_get_key">Zdobądź klucz API</string>
+    <string name="web_search_privacy">Klucz jest przechowywany w postaci zaszyfrowanej na tym telefonie. Wyniki wyszukiwania są traktowane jako niezaufane.</string>
+    <string name="web_search_enabled">Włącz wyszukiwanie w Internecie</string>
+    <string name="web_search_api_key">Klucz API (opcjonalnie)</string>
+    <string name="web_search_invalid_endpoint">Wprowadź adres URL HTTP lub HTTPS bez parametrów zapytania.</string>
+    <string name="web_search_action">Przeszukaj internet</string>
+    <string name="web_search_google_grounding_toggle">Uziemienie wyszukiwarki Google (Bliźnięta)</string>
+    <string name="web_search_note_google">Wykorzystuje Twój istniejący klucz Gemini API (narzędzia: [{googleSearch: {}}]). 5000 bezpłatnych, uziemionych podpowiedzi miesięcznie, następnie 14 USD za 1000 zapytań; jedno pytanie może wywołać kilka wyszukiwań.</string>
+    <string name="web_search_google_unavailable_provider">Uziemienie wyszukiwarki Google nie jest dostępne w modelu %1$s. Wymaga głównego modelu Gemini.</string>
+    <string name="web_search_google_unavailable_none">Uziemienie wyszukiwarki Google wymaga głównego modelu Gemini w Ustawieniach &gt; Modele.</string>
+    <string name="web_search_google_unavailable_value">Niedostępne</string>
+</resources>

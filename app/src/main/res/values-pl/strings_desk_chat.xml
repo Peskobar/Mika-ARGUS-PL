@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="desk_tool_added">Dodano do „%1$s”</string>
+    <string name="desk_tool_answered">Odpowiedziano „%1$s”</string>
+    <string name="desk_tool_cancelled">Anulowano „%1$s”</string>
+    <string name="desk_reply_failed">Nie udało mi się teraz odpowiedzieć. Powiedz to jeszcze raz?</string>
+    <string name="desk_thinking">Myślenie</string>
+    <string name="desk_phase_running">Na tym</string>
+    <string name="desk_phase_queued">W kolejce</string>
+    <string name="desk_phase_queued_at">W kolejce · #%1$d</string>
+    <string name="desk_phase_needs_you">Potrzebuje cię</string>
+    <string name="desk_phase_done">Gotowe</string>
+    <string name="desk_phase_failed">Nie wyszło</string>
+    <string name="desk_phase_cancelled">Anulowano</string>
+    <string name="desk_tray_expand">Pokaż zadania</string>
+    <string name="desk_tray_collapse">Ukryj zadania</string>
+    <string name="chat_time_yesterday">Wczoraj %1$s</string>
+    <string name="desk_need_choose">Wybierz jeden · %1$s</string>
+    <string name="desk_need_answer">Potrzebuje Twojej odpowiedzi · %1$s</string>
+    <string name="desk_need_takeover">Przejmij · %1$s</string>
+    <string name="desk_need_handle">Potrzebuje Cię · %1$s</string>
+    <string name="desk_need_choose_foot">Żadne z nich? Wpisz poniżej lub przytrzymaj, aby porozmawiać.</string>
+    <string name="desk_need_answer_foot">Wpisz poniżej lub przytrzymaj, aby porozmawiać.</string>
+    <string name="desk_need_takeover_foot">Gdy już dotkniesz ekranu, przejdę dalej.</string>
+    <string name="desk_need_stop">Zatrzymaj to zadanie</string>
+    <string name="desk_tray_stop">Zatrzymaj się</string>
+    <string name="desk_tray_detail">Zobacz cały proces ›</string>
+    <string name="chat_menu_tasks">Zadania na tym czacie</string>
+    <string name="desk_tasks_empty">Żadne zadania nie zostały jeszcze przekazane na tym czacie.</string>
+</resources>

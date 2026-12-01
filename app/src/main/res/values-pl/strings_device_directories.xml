@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="device_dirs_title">Foldery urządzeń</string>
+    <string name="device_dirs_explanation">Wskazówki dotyczące folderów pomagają Mika znaleźć pliki. Dodanie podpowiedzi nie zapewnia dostępu; autoryzuj każdy zapisany folder osobno.</string>
+    <string name="device_dirs_authorize">Zezwól na odczyt tego katalogu</string>
+    <string name="device_dirs_recursive">Uwzględnij podfoldery</string>
+    <string name="device_dirs_not_synced">Autoryzacja nie jest zsynchronizowana</string>
+    <string name="device_dirs_synced">Autoryzacja zsynchronizowana</string>
+    <string name="device_dirs_retry_sync">Ponów próbę synchronizacji</string>
+    <string name="device_dirs_edit_path">Edytuj ścieżkę folderu i spróbuj ponownie.</string>
+    <string name="device_dirs_not_authorized">Nieautoryzowany</string>
+    <string name="device_dirs_write_failed">Nie można zapisać ustawień folderu. Uruchom ponownie aplikację i spróbuj ponownie.</string>
+    <string name="device_dirs_add">Dodaj wskazówkę dotyczącą folderu</string>
+    <string name="device_dirs_edit">Wskazówka dotycząca folderu</string>
+    <string name="device_dirs_name">Imię</string>
+    <string name="device_dirs_path">Ścieżka urządzenia</string>
+    <string name="device_dirs_description">Opis</string>
+    <string name="device_dirs_invalid">Wprowadź nazwę i unikalną ścieżkę do pamięci współdzielonej.</string>
+    <string name="device_dirs_delete">Usuń wskazówkę</string>
+    <string name="device_dirs_save">Zapisz</string>
+    <string name="device_dirs_cancel">Anuluj</string>
+    <string name="device_dirs_available">Tylko do odczytu/importu</string>
+    <string name="device_dirs_missing">Nie znaleziono folderu</string>
+    <string name="device_dirs_denied">Odmowa dostępu</string>
+    <string name="device_dirs_unknown">Stan niedostępny</string>
+    <string name="device_dirs_entry">Wskazówki dotyczące folderów</string>
+    <string name="device_dirs_source_preset">Wstępnie ustawione</string>
+    <string name="device_dirs_source_user">Edytowane przez Ciebie</string>
+    <string name="device_dirs_source_mika">Edytowany przez Mika</string>
+</resources>

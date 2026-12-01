@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="calls_task_dial_now">Wybierz teraz</string>
+    <string name="calls_task_dial_locked">Wybierz po zablokowaniu</string>
+    <string name="calls_task_dial_locked_note">Zablokuj ten telefon w ciągu 45 sekund. Mika podejmie jedną próbę z tym numerem, kartą SIM i zadaniem. Możesz anulować powiadomienie. Wyłączenie ekranu bez faktycznego zablokowania telefonu nie spowoduje wybrania numeru.</string>
+    <string name="calls_task_dial_locked_confirm">Potwierdź i poczekaj na blokadę</string>
+</resources>

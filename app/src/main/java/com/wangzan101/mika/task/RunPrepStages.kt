@@ -195,7 +195,10 @@ internal suspend fun TaskRun.assemblePrompt(a: RunAssembly, priorTurns: List<Tur
     val personaLayer = persona?.let { PersonaPrompt.layer(it.name, it.prompt, it.style, assistant) }
     val appLang = AppLanguage.current(service)
     val promptWithPersona = SystemPrompt.withPersona(SystemPrompt.identity(assistant), personaLayer)
-    val basePrompt = SystemPrompt.withLanguage(promptWithPersona, appLang.tag)
+    val languageTag = if (appLang == AppLanguage.System && AppLanguage.resolved(service) == AppLanguage.Polish) {
+        AppLanguage.Polish.tag
+    } else appLang.tag
+    val basePrompt = SystemPrompt.withLanguage(promptWithPersona, languageTag)
     // 这一轮用了人格:拼出了人格层,或者只改了称呼;两样都没有就不记
     val personaLabel = if (persona != null && (personaLayer != null || assistant != PersonaPrompt.DEFAULT_NICKNAME)) {
         Redactor.text("${persona.name} · v${persona.revision}")

@@ -88,6 +88,7 @@ class PersonalAgent(
     private val model: () -> ChatModel?, private val actions: PersonalActions,
     private val clock: () -> Long = System::currentTimeMillis,
     private val ids: () -> String = { UUID.randomUUID().toString() },
+    private val userInstructions: () -> String = { "" },
 ) {
     val state get() = store.state
     private val _busy = MutableStateFlow(false)
@@ -164,7 +165,9 @@ class PersonalAgent(
                 val client = model() ?: throw PersonalSystemException("no_model", "请先在设置里选择主模型，再回来接着聊。")
                 compact(client)
                 val snapshot = state.value
-                val system = system(snapshot, actions.memory(), waiting.last().at)
+                val base = system(snapshot, actions.memory(), waiting.last().at)
+                val instructions = userInstructions()
+                val system = if (instructions.isBlank()) base else "$instructions\n\n$base"
                 var remaining = (client.capabilities.contextTokens - TokenEstimate.of(system)
                     - TOOLS.sumOf { TokenEstimate.of(it.parametersJsonSchema) } - 2000).coerceAtLeast(1200)
                 fun fits(text: String): Boolean {

@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="calls_ready_title">Gotowy</string>
+    <string name="calls_ready_standby">Automatyczne odbieranie w trybie gotowości · dopasowywanie połączeń odebranych po %1$d s</string>
+    <string name="calls_ready_manual">Możesz uzyskać odpowiedź AI lub zadzwonić ręcznie</string>
+    <string name="calls_ready_missing">Pozostało jeszcze kilka kroków %1$d, zanim zacznie działać</string>
+    <string name="calls_ready_view">Zobacz</string>
+    <string name="calls_ready_finish">Zakończ</string>
+    <string name="calls_step_voice">Słuchaj i mów</string>
+    <string name="calls_step_voice_missing">Wybierz model słuchania online i model mówienia dla połączeń</string>
+    <string name="calls_step_phone">Pozwolenia na telefon i powiadomienia</string>
+    <string name="calls_step_phone_sub">Czytaj stan połączeń, nawiązuj połączenia, powiadomienia o połączeniach przychodzących</string>
+    <string name="calls_step_helper_sub">Sztuczna inteligencja potrzebuje go do słuchania i mówienia podczas połączeń</string>
+    <string name="calls_step_audio">Przetestuj jedno połączenie</string>
+    <string name="calls_step_audio_sub">Wykonaj połączenie testowe i sprawdź, czy obie strony się słyszą</string>
+    <string name="calls_step_standby">Tryb gotowości w tle</string>
+    <string name="calls_step_standby_sub">Funkcja automatycznego odbierania działa przy zablokowanym ekranie lub aplikacji działającej w tle</string>
+    <string name="calls_step_go">Skonfiguruj</string>
+    <string name="calls_step_test">Testuj</string>
+    <string name="calls_step_change">Zmień</string>
+    <string name="calls_checklist_title">Lista kontrolna konfiguracji</string>
+    <string name="calls_checklist_lead">Wszystko, co AI nazywa potrzebą, znajduje się na tej stronie. Przeanalizuj listę i gotowe.</string>
+    <string name="calls_checklist_note">Zmiana trybu audio połączenia kasuje test; funkcja automatycznego odbierania pozostaje wyłączona do czasu sprawdzenia połączenia.</string>
+    <string name="calls_checklist_left">%1$d robi kroki w lewo</string>
+    <string name="calls_checklist_done">Wszystko gotowe</string>
+    <string name="calls_settings_title">Ustawienia telefonu</string>
+    <string name="calls_settings_sound">Głos</string>
+    <string name="calls_settings_this_phone">Ten telefon</string>
+    <string name="calls_settings_records">Rekordy</string>
+    <string name="calls_voice_needs_change">Zmień</string>
+    <string name="calls_disable_sub">Połączenia przychodzące i wybierane numery wracają do telefonu systemowego</string>
+    <string name="calls_how_to_talk">Kiedy odpowie</string>
+    <string name="calls_stage_listen">Słuchaj</string>
+    <string name="calls_stage_think">Pomyśl</string>
+    <string name="calls_stage_speak">Mów</string>
+    <string name="calls_stage_now">Teraz: %1$s</string>
+</resources>

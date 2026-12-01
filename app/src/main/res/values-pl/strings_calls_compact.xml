@@ -1,0 +1,18 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="calls_auto_off_short">Wyłączone</string>
+    <string name="calls_auto_standby_short">Stojący obok</string>
+    <string name="calls_rule_delay">Odpowiedź po</string>
+    <string name="calls_seconds_value">%1$d s</string>
+    <string name="calls_none_added">Żadne</string>
+    <string name="calls_not_set">Nie ustawiono</string>
+    <string name="calls_is_set">Zestaw</string>
+    <string name="calls_numbers_count">Numery %1$d</string>
+    <string name="calls_scope_all_short">Wszystkie połączenia</string>
+    <string name="calls_scope_strangers_short">Nieznane numery</string>
+    <string name="calls_allowlist_empty_short">Lista pusta</string>
+    <string name="calls_list_count_short">%1$d na liście</string>
+    <string name="calls_not_confirmed">Nie potwierdzono</string>
+    <string name="calls_task_more">Pytania, tło, ograniczenia</string>
+    <string name="calls_this_call">To wezwanie</string>
+</resources>

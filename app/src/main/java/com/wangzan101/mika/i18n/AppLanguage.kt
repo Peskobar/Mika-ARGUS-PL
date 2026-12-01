@@ -34,7 +34,8 @@ enum class AppLanguage(val tag: String?, val speechTag: String?) {
     Russian("ru", "ru-RU"),
     Indonesian("id", "id-ID"),
     Turkish("tr", "tr-TR"),
-    Vietnamese("vi", "vi-VN");
+    Vietnamese("vi", "vi-VN"),
+    Polish("pl", "pl-PL");
 
     /** 语言代码(不带文字体系和地区);跟随系统时为 null。 */
     val language: String? get() = tag?.let { Locale.forLanguageTag(it).language.let(::modernCode) }
@@ -42,6 +43,7 @@ enum class AppLanguage(val tag: String?, val speechTag: String?) {
     companion object {
         private const val PREFS = "app_language"
         private const val KEY_TAG = "tag"
+        private const val KEY_DEFAULT_SET = "personal_default_set"
         private const val KEY_PROMPTED = "language_prompted"
 
         /** 是否已经向用户展示过初次/更新语言选择提示。 */
@@ -64,6 +66,23 @@ enum class AppLanguage(val tag: String?, val speechTag: String?) {
         private var cached: Pair<String, Resources>? = null
 
         private val systemManaged get() = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU
+
+        /** Select the edition default once, preserving both a system choice and later opt-outs. */
+        fun initializePersonalDefault(context: Context) {
+            val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+            if (prefs.getBoolean(KEY_DEFAULT_SET, false)) return
+            if (systemManaged) {
+                val manager = context.getSystemService(LocaleManager::class.java)
+                if (manager.applicationLocales.isEmpty) {
+                    manager.applicationLocales = LocaleList.forLanguageTags(checkNotNull(Polish.tag))
+                }
+            } else if (!prefs.contains(KEY_TAG) && !hasPrompted(context)) {
+                prefs.edit().putString(KEY_TAG, Polish.tag).commit()
+                legacyLoaded = false
+                cached = null
+            }
+            prefs.edit().putBoolean(KEY_DEFAULT_SET, true).commit()
+        }
 
         fun current(context: Context): AppLanguage = fromTag(
             if (systemManaged) {

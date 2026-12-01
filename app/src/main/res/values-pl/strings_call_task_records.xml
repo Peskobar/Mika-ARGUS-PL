@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="calls_record_brief">Krótkie zadanie</string>
+    <string name="calls_record_goal">Pożądany wynik</string>
+    <string name="calls_record_questions">Pytania, które należy zadać</string>
+    <string name="calls_record_context">Tło</string>
+    <string name="calls_record_constraints">Ograniczenia obietnic i działań</string>
+    <string name="calls_record_reuse">Użyj jako nowego zadania</string>
+    <string name="calls_record_result_unconfirmed">Rozmowa zakończyła się. Sprawdź transkrypcję, aby potwierdzić wynik; oznaczenie, że zostało zrealizowane, nie oznacza, że ​​cel został osiągnięty.</string>
+</resources>

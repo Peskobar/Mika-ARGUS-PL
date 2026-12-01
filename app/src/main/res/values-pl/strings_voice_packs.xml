@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="voice_packs_title">Pakiety głosowe offline</string>
+    <string name="voice_packs_lead">Po pobraniu mowa zamienia się w tekst bez połączenia sieciowego, a Twój głos pozostaje w telefonie. Jeśli nie można użyć wbudowanego rozpoznawania telefonu, funkcja Auto korzysta z zainstalowanego pakietu głosowego.</string>
+    <string name="voice_packs_entry_sub">Mowa na tekst bez sieci</string>
+    <string name="voice_pack_recommended">Zalecane</string>
+    <string name="voice_pack_languages_count">Języki %1$d</string>
+    <string name="voice_pack_meta">%1$s · %2$s · %3$s licencja</string>
+    <string name="voice_pack_status_not_installed">Nie pobrano</string>
+    <string name="voice_pack_status_downloading">Pobieranie</string>
+    <string name="voice_pack_status_downloading_percent">Pobieranie %1$d%%</string>
+    <string name="voice_pack_status_installed">Zainstalowano · wersja %1$d · %2$s</string>
+    <string name="voice_pack_status_corrupt">Uszkodzony, wymaga ponownego pobrania</string>
+    <string name="voice_pack_status_update">Dostępna nowa wersja; stary nadal działa</string>
+    <string name="voice_pack_status_importing">Importuję…</string>
+    <string name="voice_pack_download">Pobierz</string>
+    <string name="voice_pack_redownload">Pobierz ponownie</string>
+    <string name="voice_pack_update">Aktualizacja</string>
+    <string name="voice_pack_cancel">Anuluj pobieranie</string>
+    <string name="voice_pack_delete">Usuń</string>
+    <string name="voice_pack_import">Importuj z plików</string>
+    <string name="voice_pack_copy_urls">Skopiuj linki do pobrania</string>
+    <string name="voice_pack_download_failed">Pobieranie nie zostało zakończone. Spróbuj ponownie lub pobierz pliki na komputer i zaimportuj je.</string>
+    <string name="voice_pack_mirror">Pobierz za pośrednictwem serwerów lustrzanych</string>
+    <string name="voice_pack_mirror_note">Włącz, gdy GitHub jest powolny lub nieosiągalny. Lustra są prowadzone przez strony trzecie; każdy plik jest nadal sprawdzany pod kątem sumy kontrolnej. To samo ustawienie, co „Użyj kopii lustrzanych do pobierania” w Informacje o Mika.</string>
+    <string name="voice_pack_download_failed_mirror_off">Pobieranie nie powiodło się. Jeśli GitHub działa wolno lub jest nieosiągalny, włącz opcję „Pobierz przez serwery lustrzane” powyżej i spróbuj ponownie lub pobierz na komputer i zaimportuj z plików.</string>
+    <string name="voice_pack_metered_title">Pobierać przez mobilną transmisję danych?</string>
+    <string name="voice_pack_metered_body">Ten pakiet głosowy dotyczy %1$s. Korzystasz z sieci płatnej (np. komórkowej transmisji danych lub hotspotu).</string>
+    <string name="voice_pack_metered_confirm">Pobierz mimo to</string>
+    <string name="voice_pack_delete_title">Usunąć pakiet głosowy?</string>
+    <string name="voice_pack_delete_body">%1$s zostanie usunięty z tego telefonu. Jeśli korzysta z wprowadzania głosowego, powraca do trybu Auto.</string>
+    <string name="voice_pack_no_space">Za mało miejsca: potrzebny %1$s, wolny jest tylko %2$s.</string>
+    <string name="voice_pack_unsupported">To urządzenie nie może uruchomić tego pakietu głosowego.</string>
+    <string name="voice_pack_not_started">Nie można rozpocząć pobierania: być może trwa już pobieranie lub importowanie albo żaden link do pobierania nie jest użyteczny.</string>
+    <string name="voice_pack_import_done">Importowane. Gotowy do użycia.</string>
+    <string name="voice_pack_import_missing">Brakuje wybranych plików: %1$s</string>
+    <string name="voice_pack_import_mismatch">%1$s nie pasuje do katalogu (inny rozmiar lub suma kontrolna), więc nic nie zostało zaimportowane.</string>
+    <string name="voice_pack_import_busy">Ten pakiet głosowy już się pobiera lub importuje. Spróbuj ponownie, gdy wszystko będzie gotowe.</string>
+    <string name="voice_pack_import_failed">Nie można zaimportować: nie można odczytać plików lub zapisać ich w telefonie.</string>
+    <string name="voice_pack_delete_failed">Nie udało się usunąć wszystkiego. Spróbuj ponownie później.</string>
+    <string name="voice_pack_copied">Linki do pobrania skopiowane.</string>
+    <string name="voice_pack_needs_download">Wymaga pobrania</string>
+    <string name="voice_pack_corrupt_error">Pakiet głosowy jest uszkodzony. Pobierz go ponownie.</string>
+    <string name="voice_on_device_failed">Rozpoznawanie offline nie powiodło się. Spróbuj ponownie.</string>
+    <string name="voice_go_voice_packs">Pobierz pakiet głosowy offline</string>
+</resources>

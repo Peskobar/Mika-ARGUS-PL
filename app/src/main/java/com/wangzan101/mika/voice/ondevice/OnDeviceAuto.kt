@@ -7,7 +7,7 @@ import java.util.Locale
 /**
  * 「自动」在手机自带识别用不了时挑哪个语音包:推荐给这次识别语言的那个装了就用它,
  * 否则用清单里第一个装了的(模型不支持这种语言时由它自己判断),都没装就是 null。
- * 只在手机自带识别不能用时才问这里(见 [com.wangzan101.mika.voice.SpeechResolver])。
+ * For Polish, Auto only chooses packs that support Polish.
  */
 object OnDeviceAuto {
 
@@ -24,6 +24,9 @@ object OnDeviceAuto {
         val language = speechTag?.takeIf { it.isNotBlank() }?.let { OnDeviceLanguage.appLanguageFor(Locale.forLanguageTag(it)) } ?: app
         val recommended = OnDeviceLanguage.recommended(catalog, language)
         if (recommended != null && installed(recommended)) return recommended
+        if (language == AppLanguage.Polish) {
+            return catalog.packs.firstOrNull { "pl" in it.languages && installed(it) }
+        }
         return catalog.packs.firstOrNull(installed)
     }
 

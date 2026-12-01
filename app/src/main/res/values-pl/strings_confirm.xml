@@ -1,0 +1,15 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="confirm_note">Wszystko, co wydaje pieniądze, wymaga Twojej zgody za każdym razem.</string>
+    <string name="confirm_pay">Zapłać</string>
+    <string name="confirm_delete">Usuń</string>
+    <string name="confirm_order">Złóż zamówienie</string>
+    <string name="confirm_submit">Prześlij</string>
+    <string name="confirm_other">Inne działanie</string>
+    <string name="confirm_root">Polecenie rootowania</string>
+    <string name="confirm_root_where">cały telefon (root)</string>
+    <string name="confirm_title">Potrzebuje Twojej zgody: %1$s</string>
+    <string name="confirm_in_app">W %1$s</string>
+    <string name="confirm_target">Do: %1$s</string>
+    <string name="confirm_content">Treść: %1$s</string>
+</resources>

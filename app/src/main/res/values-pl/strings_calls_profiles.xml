@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="calls_voice_service">Usługa głosowa w czasie rzeczywistym</string>
+    <string name="calls_voice_profiles_intro">Zapisz wiele konfiguracji głosowych w czasie rzeczywistym. Połączenia przychodzące i wychodzące korzystają z ustawień domyślnych; jedno połączenie wychodzące może korzystać z innego. Testowanie połączenia i weryfikacja dźwięku połączenia na urządzeniu to odrębne kwestie.</string>
+    <string name="calls_voice_profile_subtitle">%1$s · %2$s</string>
+    <string name="calls_voice_audio_verified">Dźwięk w telefonie zweryfikowany</string>
+    <string name="calls_voice_audio_unverified">Dźwięk w telefonie nie został zweryfikowany</string>
+    <string name="calls_voice_selected">Konfiguracja domyślna</string>
+    <string name="calls_voice_status_untested">Wymagany test połączenia</string>
+    <string name="calls_voice_status_tested">Połączenie przetestowane</string>
+    <string name="calls_voice_select">Użyj jako domyślnego</string>
+    <string name="calls_voice_delete">Usuń konfigurację</string>
+    <string name="calls_voice_delete_confirm">Usunąć %1$s i jego lokalnie przechowywane poświadczenia? Istniejące zapisy połączeń nie są usuwane.</string>
+    <string name="calls_voice_test">Połączenie testowe</string>
+    <string name="calls_voice_testing">Testowanie…</string>
+    <string name="calls_voice_add">Dodaj konfigurację głosową w czasie rzeczywistym</string>
+    <string name="calls_voice_edit">Edytuj konfigurację głosu w czasie rzeczywistym</string>
+    <string name="calls_voice_test_note">Pomyślny test połączenia nie sprawdza dwukierunkowego dźwięku połączenia operatora. Wykonaj prawdziwe połączenie testowe przed włączeniem automatycznego odbierania.</string>
+    <string name="calls_voice_name">Nazwa konfiguracji</string>
+    <string name="calls_voice_endpoint">Punkt końcowy (wss)</string>
+    <string name="calls_voice_model">Model dialogu w czasie rzeczywistym</string>
+    <string name="calls_voice_default_name">Domyślny głos w czasie rzeczywistym</string>
+    <string name="calls_voice_protocol">Zintegrowany głos w czasie rzeczywistym: rozpoznawanie, dialog i mowa są obsługiwane przez jedną usługę.</string>
+    <string name="calls_voice_credentials_keep">Pozostaw puste, aby zachować zapisane poświadczenia; wprowadzenie nowych danych uwierzytelniających zastępuje je i wymaga kolejnego testu połączenia.</string>
+</resources>

@@ -48,6 +48,15 @@ class OnDeviceLanguageTest {
     }
 
     @Test
+    fun polishAutoOnlyUsesPacksThatSupportPolish() {
+        assertEquals("whisper-base-int8", OnDeviceAuto.pick("pl-PL", AppLanguage.System, catalog) { true }?.id)
+        assertEquals("whisper-small-int8", OnDeviceAuto.pick("pl-PL", AppLanguage.System, catalog) {
+            it.id != "whisper-base-int8"
+        }?.id)
+        assertNull(OnDeviceAuto.pick("pl-PL", AppLanguage.System, catalog) { it.id == "sensevoice-small-int8" })
+    }
+
+    @Test
     fun everyAppLanguageHasRecommendation() {
         AppLanguage.entries.filter { it.tag != null }.forEach {
             assertEquals(it.name, true, OnDeviceLanguage.recommended(catalog, it) != null)

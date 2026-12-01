@@ -47,6 +47,8 @@ class SystemTtsModelTest {
         var languageResult = TextToSpeech.LANG_AVAILABLE
         var language: Locale? = null
         var rate: Float? = null
+        var requestedPitch: Float? = null
+        var offlineLocale: Locale? = null
         var synthesisResult = TextToSpeech.SUCCESS
         var outputBytes: ByteArray = byteArrayOf(0x52, 0x49, 0x46, 0x46)
         var fireErrorOnSynthesize = false
@@ -66,6 +68,15 @@ class SystemTtsModelTest {
         override fun setLanguage(locale: Locale): Int {
             language = locale
             return languageResult
+        }
+
+        override fun preferOfflineVoice(locale: Locale) {
+            offlineLocale = locale
+        }
+
+        override fun setPitch(pitch: Float): Int {
+            requestedPitch = pitch
+            return TextToSpeech.SUCCESS
         }
 
         override fun setSpeechRate(rate: Float): Int {
@@ -119,6 +130,16 @@ class SystemTtsModelTest {
         initTimeoutMs = 1_000,
         synthesisTimeoutMs = 5_000,
     )
+
+    @Test
+    fun `polish default synthesis prefers an offline voice and a lower pitch`() = runTest {
+        val engine = FakeEngine()
+        model(engine) { AppLanguage.Polish }.synthesize(TtsRequest("Dzień dobry"))
+
+        assertEquals(Locale.forLanguageTag("pl-PL"), engine.language)
+        assertEquals(engine.language, engine.offlineLocale)
+        assertEquals(0.88f, requireNotNull(engine.requestedPitch), 0.001f)
+    }
 
     @Test
     fun `synthesis produces a complete wav and shuts the engine down`() = runTest {

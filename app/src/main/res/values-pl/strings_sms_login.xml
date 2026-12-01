@@ -1,0 +1,26 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="sms_login_title">Logowanie SMS (eksperymentalne)</string>
+    <string name="sms_login_enable">Zezwól na logowanie SMS</string>
+    <string name="sms_login_default_off">Domyślnie wyłączone · zaufane profile lokalne</string>
+    <string name="sms_login_limits">Automatyczne logowanie do skonfigurowanych aplikacji natywnych: dokładny podpis aplikacji, nadawca, dopasowanie usługi i konta. Brak potwierdzenia logowania. Brak tożsamości, pozwolenia lub zweryfikowanego sukcesu pozostaje ręczny. Obserwacja tekstu natywnego zostaje wznowiona po weryfikacji; obrazy pozostają lokalne podczas tego przebiegu.</string>
+    <string name="sms_login_permission">Uprawnienie Android SMS</string>
+    <string name="sms_login_error">Uprawnienie lub zapisanie nie powiodło się. Zachowaj ręczne logowanie; sprawdź uprawnienia aplikacji Android.</string>
+    <string name="sms_login_disclosure">Włącz automatyczne logowanie SMS tylko dla kont i podpisanych aplikacji, które konfigurujesz tutaj. Mika może poprosić o wypełnienie i przesłanie loginu bez ponownego pytania, a następnie zweryfikować konto lokalnie. Żadnych płatności, odzyskiwania ani rejestracji. SMS i kody nigdy nie są zapisywane ani wysyłane do modelu. Wyłącz lub usuń profil, który chcesz anulować.</string>
+    <string name="sms_login_sender">Dokładny nadawca SMS</string>
+    <string name="sms_login_signature">Nazwa usługi w nawiasach</string>
+    <string name="sms_login_account">Pasujące cyfry konta (4–11)</string>
+    <string name="sms_login_listening">Automatyczne żądanie, wypełnienie i weryfikacja skonfigurowanego konta. Anuluj zatrzymuje tę próbę.</string>
+    <string name="sms_login_tool">Logowanie SMS</string>
+    <string name="sms_profile_title">Zaufane usługi i konta</string>
+    <string name="sms_profile_help">Skonfiguruj raz. Zapisz autoryzuje automatyczne żądanie kodu, wprowadzenie konta/kodu, ostateczne logowanie i weryfikację konta dla tej podpisanej aplikacji. Mapowanie wymaga sprawdzonych natywnych identyfikatorów zasobów i unikalnego wskaźnika zalogowanego konta. Jedno konto na aplikację; edytować lub usunąć, aby odwołać. Przechowywane lokalnie z szyfrowaniem magazynu kluczy Android.</string>
+    <string name="sms_profile_accountvalue">Numer konta (przechowywany na tym urządzeniu)</string>
+    <string name="sms_profile_package">Zainstalowany pakiet aplikacji</string>
+    <string name="sms_profile_accountfield">Identyfikator zasobu edytora konta</string>
+    <string name="sms_profile_codefield">Identyfikator zasobu edytora kodu</string>
+    <string name="sms_profile_sendbutton">Identyfikator zasobu przycisku kodu żądania</string>
+    <string name="sms_profile_loginbutton">Ostateczny identyfikator zasobu przycisku logowania</string>
+    <string name="sms_profile_successview">Identyfikator zasobu wskaźnika zalogowania</string>
+    <string name="sms_profile_successtext">Dokładny tekst wskaźnika zalogowania</string>
+    <string name="sms_profile_successaccount">Zalogowany identyfikator zasobu widoku konta</string>
+</resources>

@@ -72,7 +72,7 @@ class VoiceInput(
     private fun legacySpec(): SpeechEngineSpec =
         SpeechResolver.resolve(settings.choice.value, systemCapability(), providers.providers.value)
 
-    /** [speechTag] 只在「自动」要挑语音包时才取(取界面语言要碰系统)。 */
+    /** Auto prefers an installed Polish pack. Other languages retain the system-first order. */
     private fun migratedSpec(speechTag: () -> String?): SpeechEngineSpec {
         if (voiceModels.stt.catalog.state.value.error != null) {
             throw VoiceModelError.IncompleteConfig("Voice catalog is not readable")
@@ -80,9 +80,11 @@ class VoiceInput(
         return when (val selection = voiceModels.stt.current()) {
             SttSelection.Auto -> {
                 val system = systemCapability()
-                // 自带识别能用时不去看语音包:不让「自动」悄悄换成离线模型
-                val pack = if (system.usable) null else autoPack(speechTag())
-                SpeechResolver.resolve(SpeechChoice.Auto, system, emptyList(), pack)
+                val tag = speechTag()
+                val polish = tag != null && java.util.Locale.forLanguageTag(tag).language == "pl"
+                val pack = if (!system.usable || polish) autoPack(tag) else null
+                if (polish && pack != null) SpeechEngineSpec.OnDevice(pack)
+                else SpeechResolver.resolve(SpeechChoice.Auto, system, emptyList(), pack)
             }
             SttSelection.Off -> SpeechEngineSpec.Unavailable(SpeechEngineSpec.Why.Off)
             is SttSelection.Model -> if (selection.ref == SttSelectionController.SYSTEM_STT_REF) {

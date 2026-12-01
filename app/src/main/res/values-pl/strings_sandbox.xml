@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="install_check">Sprawdzanie urządzenia</string>
+    <string name="install_extract">Rozpakowywanie</string>
+    <string name="install_configure">Konfigurowanie</string>
+    <string name="install_skills">Synchronizowanie skryptów umiejętności</string>
+    <string name="install_interrupted">Instalacja została przerwana; możesz spróbować ponownie</string>
+    <string name="install_checksum">Niezgodność sumy kontrolnej pliku</string>
+    <string name="install_unpack_failed">Nie można rozpakować środowiska; zainstaluj ponownie Mika: %1$s</string>
+    <string name="install_unsupported">Nieobsługiwane na tym urządzeniu (wymaga arm64)</string>
+    <string name="install_no_space">Za mało miejsca: wymaga %1$d MB (%2$d MB jest wolny)</string>
+    <string name="install_cannot_start">Środowisko nie uruchamia się: %1$s</string>
+    <string name="install_exit_code">kod wyjścia %1$d</string>
+    <string name="install_no_client">Brakuje polecenia mika (niekompletny pakiet)</string>
+    <string name="sandbox_resetting">Resetowanie</string>
+    <string name="sandbox_reset_failed">Resetowanie nie powiodło się: %1$s</string>
+    <string name="sandbox_incomplete">Pliki środowiska są niekompletne; możesz go zresetować w Ustawieniach → Zaawansowane</string>
+    <string name="sandbox_not_finished">Instalacja nie została ukończona; możesz spróbować ponownie</string>
+    <string name="sandbox_network">Zezwól skryptom na przejście do trybu online</string>
+    <string name="sandbox_network_sub">Domyślnie włączone</string>
+    <string name="sandbox_network_explain">Domyślnie Mika współpracuje z plikami i uruchamia skrypty online. Po włączeniu tej opcji skrypty mogą korzystać z sieci (na przykład w celu wyszukiwania dokumentów lub map), a także mogą wysyłać pliki z czatu.</string>
+    <string name="sandbox_isolation_unavailable">To urządzenie nie może utrzymywać skryptów w trybie offline: Mika może pracować z plikami i uruchamiać skrypty tylko wtedy, gdy włączona jest opcja „Zezwól skryptom na przejście do trybu online”</string>
+    <string name="sandbox_reset_title">Zresetować środowisko?</string>
+    <string name="sandbox_reset_body">Usuwa środowisko, którego Mika używa do przechowywania plików i skryptów, a także pliki utworzone na każdym czacie (w tym te, które załączyłeś), a następnie konfiguruje je ponownie automatycznie. Nie ma to wpływu na czaty i ustawienia.</string>
+    <string name="sandbox_broken">Instalacja nie została ukończona: %1$s</string>
+    <string name="sandbox_reset_sub">Gdy coś jest nie tak: usuwa to i konfiguruje ponownie</string>
+    <string name="sandbox_reset">Zresetuj środowisko</string>
+    <string name="reset">Zresetuj</string>
+</resources>

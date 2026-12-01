@@ -1,0 +1,37 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="trace_switch">Zapisz szczegółowy ślad</string>
+    <string name="trace_switch_detail">Na nowe biegi. Tekst żądania może zawierać informacje prywatne. Wyłączenie tej opcji powoduje natychmiastowe zatrzymanie przechwytywania.</string>
+    <string name="trace_storage_limit">Limit przechowywania śledzenia</string>
+    <string name="trace_storage_hint">Starsze wykończone ślady są usuwane, gdy potrzebne jest miejsce.</string>
+    <string name="trace_storage_value">%1$d MiB</string>
+    <string name="trace_title">Szczegółowy ślad</string>
+    <string name="trace_partial">Częściowy zapis</string>
+    <string name="trace_recorded">Nagrano na tym urządzeniu</string>
+    <string name="trace_unknown">Niezgłoszone</string>
+    <string name="trace_ok">OK</string>
+    <string name="trace_error">Błąd</string>
+    <string name="trace_cancelled">Anulowano</string>
+    <string name="trace_attempt">Krok %1$d · Próba %2$d · %3$s</string>
+    <string name="trace_tool">Krok %1$d · %2$s</string>
+    <string name="trace_counts">Dane wejściowe %1$s · Buforowane %2$s · Nie buforowane %3$s · Dane wyjściowe %4$s</string>
+    <string name="trace_largest">Większość niebuforowanych danych wejściowych</string>
+    <string name="trace_diff">Pierwsza różnica: %1$s</string>
+    <string name="trace_no_body">Treść żądania nie została przechwycona</string>
+    <string name="trace_attach">Dołącz zredagowany tekst</string>
+    <string name="trace_attach_hint">Tylko lokalny kod pocztowy. Przed zapisaniem przejrzyj powyższy tekst żądania.</string>
+    <string name="trace_save">Zapisz ten ślad</string>
+    <string name="trace_saved">Ślad został zapisany</string>
+    <string name="trace_failed">Eksport śledzenia nie powiódł się</string>
+    <string name="trace_send">Wyślij przez OTLP/HTTP</string>
+    <string name="trace_network_hint">Wyślij tylko metadane tego śledzenia.</string>
+    <string name="trace_endpoint">Śledzi punkt końcowy</string>
+    <string name="trace_endpoint_hint">Użyj HTTPS dla adresów publicznych. HTTP jest dozwolony na hoście lokalnym i sieci lokalnej.</string>
+    <string name="trace_header_name">Nazwa nagłówka uwierzytelniania</string>
+    <string name="trace_header_value">Wartość nagłówka uwierzytelniania (opcjonalnie)</string>
+    <string name="trace_sent">Ślad zaakceptowany</string>
+    <string name="trace_sent_warning">Trasa zaakceptowana z ostrzeżeniem dla odbiornika</string>
+    <string name="trace_rejected">Odbiornik odrzucił zakresy %1$d</string>
+    <string name="trace_http_error">Odbiorca zwrócił HTTP %1$d</string>
+    <string name="trace_send_failed">Nie można wysłać śledzenia</string>
+</resources>

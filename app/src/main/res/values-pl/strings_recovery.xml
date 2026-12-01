@@ -1,0 +1,28 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="rec_a11y">Włącz dostępność dla mnie</string>
+    <string name="rec_default_on">Domyślnie włączone</string>
+    <string name="rec_learn_what">Co oni robią?</string>
+    <string name="rec_a11y_body">Mika korzysta z funkcji Dostępność do odczytywania tekstu i przycisków na ekranie. Po włączeniu tej opcji Mika włącza dla Ciebie własną usługę ułatwień dostępu w ustawieniach systemu; nie ma to wpływu na inne usługi ułatwień dostępu, z których korzystasz. Wyłącz tę opcję, a Mika wyłączy własną usługę.</string>
+    <string name="rec_battery">Nieograniczona bateria</string>
+    <string name="rec_battery_body">Po włączeniu tej opcji Mika dodaje się do wyjątków optymalizacji baterii systemu, dzięki czemu nie jest zatrzymywany w tle w celu oszczędzania energii, a kontrola telefonu rzadziej spada. Może zużywać nieco więcej baterii. Wyłącz tę opcję, aby powrócić do ustawień domyślnych systemu.</string>
+    <string name="rec_boot">Przywróć po ponownym uruchomieniu</string>
+    <string name="rec_boot_body">„Debugowanie bezprzewodowe” wyłącza się po ponownym uruchomieniu. Po włączeniu tej opcji Mika włącza ją ponownie przy uruchomieniu i ponownie łączy. Wymaga to uprawnienia „Modyfikuj ustawienia systemu”, używanego tylko do włączania debugowania bezprzewodowego i działa tylko na zaufanym modelu Wi-Fi. Wyłączenie tej opcji lub rozparowanie powoduje zwrócenie pozwolenia.</string>
+    <string name="rec_auto_wireless">Włącz automatycznie debugowanie sieci bezprzewodowej</string>
+    <string name="rec_auto_wireless_body">Po upadku Wi-Fi lub ponownym uruchomieniu telefonu system wyłącza „Debugowanie bezprzewodowe”. Sterowanie telefonem zwykle tego nie wymaga — tylko podczas ponownego uruchamiania (na przykład po aktualizacji Mika). Gdy ta funkcja jest włączona, w takich momentach i podczas działania Wi-Fi, Mika włącza ją i ponownie łączy, ale nigdy jej nie wyłącza. Używa tego samego uprawnienia „Modyfikuj ustawienia systemu”, co „Przywróć po ponownym uruchomieniu” i działa tylko na Wi-Fi, na który zezwoliłeś. Wyłącz go, a Mika przestanie to robić.</string>
+    <string name="rec_need_setup">Najpierw zakończ konfigurację sterowania telefonem</string>
+    <string name="rec_failed">Nie udało się dokończyć. Upewnij się, że sterowanie telefonem jest gotowe i spróbuj ponownie.</string>
+    <string name="rec_working">Pracuję…</string>
+    <string name="rec_restarted_at">Usługa ułatwień dostępu została automatycznie uruchomiona ponownie pod adresem %1$s.</string>
+    <string name="rec_not_allowed_here">Debugowanie bezprzewodowe nie jest jeszcze dozwolone w tym Wi-Fi, więc Mika nie może go włączyć. Włącz tę opcję samodzielnie i zaznacz „Zawsze zezwalaj w tej sieci”, gdy zostaniesz o to poproszony; następnie Mika może go sam włączyć.</string>
+    <string name="rec_refused">Ten telefon nie pozwala Mika na włączenie debugowania bezprzewodowego. Włącz go samodzielnie, jeśli zajdzie taka potrzeba, a Mika się połączy.</string>
+    <string name="rec_gave_up">Mika włączył kilka razy debugowanie bezprzewodowe, ale sterowanie telefonem nadal się nie uruchamiało, więc przestało. Przełącz Wi-Fi lub dotknij opcji Ponów próbę w obszarze Sterowanie telefonem, a Mika spróbuje ponownie.</string>
+    <string name="rec_permission_missing">Przy ostatnim uruchomieniu uprawnienia zniknęły, więc nie można było ich przywrócić. Wyłącz ten przełącznik i włącz go ponownie.</string>
+    <string name="rec_setting_unavailable">Ten telefon nie pozwala Mika na włączenie debugowania bezprzewodowego przy uruchomieniu. Po ponownym uruchomieniu włącz go samodzielnie, a Mika się połączy.</string>
+    <string name="rec_not_recovered">Nie można było ponownie połączyć się automatycznie przy ostatnim uruchomieniu. Upewnij się, że korzystasz z zaufanego Wi-Fi z włączonym debugowaniem bezprzewodowym, a Mika się połączy.</string>
+    <string name="rec_needs_pairing">Działa tylko po sparowaniu debugowania bezprzewodowego. Pomocnik został uruchomiony za pomocą polecenia USB, więc uruchom to polecenie ponownie po ponownym uruchomieniu telefonu.</string>
+    <string name="rec_shizuku_no_wireless">Debugowanie bezprzewodowe nie jest używane, gdy wybrano Shizuku. Mika ponownie łączy się poprzez Shizuku po uruchomieniu Shizuku.</string>
+    <string name="rec_exclude_recents">Ukryj przed ostatnimi</string>
+    <string name="rec_exclude_recents_sub">Nie pokazuj Mika na liście ostatnich aplikacji systemowych.</string>
+    <string name="rec_exclude_recents_failed">Nie udało się zmienić widoczności Ostatnich. Twój zapisany wybór pozostaje niezmieniony; spróbuj ponownie.</string>
+</resources>

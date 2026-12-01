@@ -1,0 +1,24 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="personal_system_interrupted">Poprzednia odpowiedź została przerwana. Twoja historia czatów została zapisana i możesz kontynuować rozmowę. Istniejące zadania są dostępne w Aktywności.</string>
+    <string name="personal_system_timeout">Upłynął limit czasu tej odpowiedzi. Istniejące zadania nie zostaną z tego powodu powtórzone i będziesz mógł kontynuować wysyłanie wiadomości.</string>
+    <string name="personal_system_reply_failed">Odpowiedź nie powiodła się. Spróbuj ponownie później.</string>
+    <string name="personal_system_task_start_failed">Nie udało się uruchomić zadania</string>
+    <string name="personal_system_task_cancelled">Zadanie anulowane</string>
+    <string name="personal_system_no_model">Wybierz model podstawowy w Ustawieniach, a następnie wróć, aby kontynuować rozmowę.</string>
+    <string name="personal_system_context_long">Ta wiadomość przekracza limit kontekstu bieżącego modelu. Proszę podzielić to na kilka wiadomości.</string>
+    <string name="personal_system_empty_reply">Model nie zwrócił odpowiedzi, którą można wyświetlić. Spróbuj ponownie.</string>
+    <string name="personal_system_too_many_actions">Ta tura wymagała wielu działań, więc przetwarzanie zostało zatrzymane. Utworzone zadania są nadal dostępne w Aktywności.</string>
+    <string name="personal_system_message_long">Ta wiadomość jest za długa. Proszę podzielić to na kilka wiadomości.</string>
+    <string name="personal_system_task_done_detail">Zadanie zostało zakończone. Otwórz go, aby zobaczyć wynik.</string>
+    <string name="personal_system_task_stopped_detail">Zadanie zostało zatrzymane. Bieżący postęp jest zachowywany w zapisie zadania.</string>
+    <string name="personal_system_task_failed_detail">Zadanie nie mogło zostać ukończone. Otwórz i zobacz dlaczego.</string>
+    <string name="personal_system_history_unreadable">W tej chwili nie można odczytać historii czatów. Zachowano kopię zapasową oryginalnego pliku. Możesz kontynuować rozmowę; proszę zachować kopię zapasową w celu odzyskania.</string>
+    <string name="personal_system_task_interrupted">Poprzedni bieg został przerwany. Zapisy czatu i zadań zostały zachowane i możesz ponownie wyjaśnić żądanie.</string>
+    <string name="personal_system_wait_confirmation">Potrzebujemy Twojego potwierdzenia. Otwórz zadanie, aby odpowiedzieć.</string>
+    <string name="personal_system_saving">Zapisywanie wyniku</string>
+    <string name="personal_system_waiting">Czekam na start</string>
+    <string name="personal_system_stop_not_ready">Zadanie nie jest gotowe lub zostało już zakończone. Otwórz zadanie, aby sprawdzić jego szczegóły.</string>
+    <string name="personal_system_stop_failed">Nie można zatrzymać zadania. Otwórz zadanie i spróbuj ponownie.</string>
+    <string name="personal_system_task_amendment">Dodatkowa instrukcja: %1$s</string>
+</resources>

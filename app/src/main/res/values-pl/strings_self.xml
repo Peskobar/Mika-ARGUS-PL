@@ -1,0 +1,22 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="settings_self_operate">Pozwól Mika obsługiwać własne ekrany</string>
+    <string name="settings_self_operate_sub">Nadal pyta przed otwarciem linków w przeglądarce.</string>
+    <string name="settings_pip_operate">Obsługuj bezpośrednio mały widok</string>
+    <string name="settings_external_schedule">Pozwól skryptom tworzyć zaplanowane zadania</string>
+    <string name="settings_external_schedule_sub">Inne aplikacje mogą przesyłać zadania poprzez transmisję, z ograniczoną szybkością i oznaczane jako utworzone przez skrypt.</string>
+    <string name="self_notify_channel">Działania Mika</string>
+    <string name="self_notify_channel_desc">Co Mika otwiera lub prosi o wyświetlenie</string>
+    <string name="self_notify_open">Zobacz</string>
+    <string name="self_screen_notice">Mika chce pokazać Ci %1$s</string>
+    <string name="self_file_notice">Mika ma plik do pokazania</string>
+    <string name="self_file_failed">Nie można otworzyć tego pliku</string>
+    <string name="self_consent_open">Mika chce otworzyć tę stronę w Twojej przeglądarce. Zezwolić?\n%1$s</string>
+    <string name="self_consent_search">Mika chce wyszukać „%1$s” w Twojej przeglądarce. Umożliwić?</string>
+    <string name="self_consent_login">Mika chce otworzyć %1$s, abyś mógł się zalogować. Zezwolić?</string>
+    <string name="self_consent_replace">Spowoduje to zastąpienie otwartej strony.</string>
+    <string name="self_consent_allow">Otwórz</string>
+    <string name="self_consent_deny">Nie otwieraj</string>
+    <string name="self_browser_notice">Stuknij, aby otworzyć %1$s w przeglądarce</string>
+    <string name="self_browser_failed">Nie można otworzyć tej strony</string>
+</resources>

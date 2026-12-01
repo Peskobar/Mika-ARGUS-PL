@@ -1,0 +1,23 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="backup_title">Kopia zapasowa i dane</string>
+    <string name="backup_warning_title">Kopia bez szyfrowania</string>
+    <string name="backup_warning_body">ZIP zawiera klucze API, tokeny OAuth i dane logowania. Przechowuj go prywatnie, nie udostępniaj i usuń po imporcie.</string>
+    <string name="backup_included_label">Co zawiera kopia</string>
+    <string name="backup_included_body">Dostawcy i klucze, czaty, profile, umiejętności, pamięć, procedury, historia zadań i ustawienia.</string>
+    <string name="backup_excluded_body">Po przywróceniu sparuj debugowanie bezprzewodowe, ponownie włącz usługę ułatwień dostępu i pobierz pakiety głosowe offline. Kopia pomija pliki piaskownicy i załączniki z biblioteki.</string>
+    <string name="backup_export">Eksportuj kopię</string>
+    <string name="backup_import">Importuj kopię</string>
+    <string name="backup_exported">Zapisano pliki kopii (%1$d).</string>
+    <string name="backup_exported_skipped">Zapisano pliki kopii (%1$d). Pominięto klucze, których nie udało się odszyfrować (%2$d).</string>
+    <string name="backup_export_failed">Nie można zapisać kopii zapasowej.</string>
+    <string name="backup_import_failed">Nie udało się zaimportować kopii.</string>
+    <string name="backup_import_confirm_title">Zastąpić bieżące dane?</string>
+    <string name="backup_import_confirm_body">Import zastąpi zapisane czaty i dane dostawców w tej instalacji.</string>
+    <string name="backup_replace">Zastąp dane</string>
+    <string name="backup_imported_title">Kopia zapasowa przywrócona</string>
+    <string name="backup_imported_body">Przywrócono pliki (%1$d).</string>
+    <string name="backup_after_import_body">Uruchom aplikację ponownie. Potem sparuj debugowanie bezprzewodowe, włącz usługę ułatwień dostępu w ustawieniach Androida i usuń plik ZIP.</string>
+    <string name="backup_close_app">Zamknij Mika</string>
+    <string name="backup_restart_note">Wyeksportuj kopię przed odinstalowaniem. Tylko ta instalacja może odszyfrować swoje dane.</string>
+</resources>

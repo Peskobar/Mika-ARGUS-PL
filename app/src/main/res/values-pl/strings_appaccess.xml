@@ -1,0 +1,47 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="appaccess_title">Dostęp do aplikacji</string>
+    <string name="appaccess_intro">Wybierz aplikacje, które Mika może czytać i obsługiwać za pomocą standardowych narzędzi telefonicznych. Polecenia powłoki, piaskownica i dostęp do komputera (MCP) nie są ograniczone przez to ustawienie.</string>
+    <string name="appaccess_privacy">Kategoryzacja wysyła nazwy aplikacji i pakietów do modelu AI; Najpierw pojawi się pytanie „Odśwież listę aplikacji”.</string>
+    <string name="appaccess_unavailable">Nie można odczytać ustawień dostępu aplikacji, więc standardowy dostęp przez telefon jest wstrzymany. Resetowanie usuwa zapisane uprawnienia i kategorie.</string>
+    <string name="appaccess_reset">Zresetuj dostęp aplikacji</string>
+    <string name="appaccess_search">Wyszukaj nazwę lub pakiet</string>
+    <string name="appaccess_refreshing">Kategoryzacja…</string>
+    <string name="appaccess_refresh">Odśwież listę aplikacji</string>
+    <string name="appaccess_recommend">Zalecane do blokowania</string>
+    <string name="appaccess_recommend_count">Zalecane do blokowania · %1$d</string>
+    <string name="appaccess_allow_all">Zezwalaj na wszystko</string>
+    <string name="appaccess_risk_note">Praca automatyczna może nałożyć na nie limity konta; zablokuj te, których nie potrzebujesz.</string>
+    <string name="appaccess_blocked">Zablokowano</string>
+    <string name="appaccess_allowed">Dozwolone</string>
+    <string name="appaccess_revoke_share">Anuluj udostępnianie ekranu dla %1$s</string>
+    <string name="appaccess_send_title">Wysłać listę aplikacji do AI?</string>
+    <string name="appaccess_send_body">Odświeżanie odczytuje zainstalowane aplikacje i wysyła ich nazwy oraz nazwy pakietów do skonfigurowanego modelu AI, aby ocenić kategorię ryzyka. Nic wewnątrz aplikacji nie jest wysyłane.</string>
+    <string name="appaccess_send_confirm">Kontynuuj i kategoryzuj</string>
+    <string name="appaccess_cancel">Anuluj</string>
+    <string name="appaccess_recommend_title">Zalecane do blokowania: aplikacji finansowych</string>
+    <string name="appaccess_recommend_body">Te aplikacje są klasyfikowane jako finanse lub płatności i Mika nadal może z nich korzystać. Blokuj je pojedynczo lub wszystkie na raz.</string>
+    <string name="appaccess_recommend_empty">Nie ma nic do blokowania.</string>
+    <string name="appaccess_block">Blok</string>
+    <string name="appaccess_block_all">Zablokuj wszystko</string>
+    <string name="appaccess_edit_category">Zmień kategorię</string>
+    <string name="appaccess_category_manual">Ustaw przez Ciebie</string>
+    <string name="appaccess_error_save">Nie udało się zapisać</string>
+    <string name="appaccess_error_no_model">Żaden model nie jest dostępny. Lista aplikacji została odświeżona, ale nie można jej kategoryzować.</string>
+    <string name="appaccess_error_refresh">Odświeżanie nie powiodło się</string>
+    <string name="appaccess_error_load">Nie udało się odczytać listy aplikacji</string>
+    <string name="appaccess_category_finance">Finanse</string>
+    <string name="appaccess_category_social">Społeczny</string>
+    <string name="appaccess_category_game">Gry</string>
+    <string name="appaccess_category_shopping">Zakupy</string>
+    <string name="appaccess_category_productivity">Produktywność</string>
+    <string name="appaccess_category_media">Media</string>
+    <string name="appaccess_category_other">Inne</string>
+    <string name="appaccess_category_unknown">Bez kategorii</string>
+    <string name="appaccess_share_title">Udostępnij ekran %1$s</string>
+    <string name="appaccess_share_body">Ta aplikacja jest zablokowana. Udostępnianie ekranu umożliwia udostępnianie go celowo; automatyczny odczyt i obsługa pozostają zablokowane.</string>
+    <string name="appaccess_share_allow">Zezwalaj tylko na udostępnianie ekranu</string>
+    <string name="appaccess_share_unblock">Usuń z zablokowanych</string>
+    <string name="appaccess_share_cancel">Anuluj udostępnianie</string>
+    <string name="appaccess_share_expired">Pozwolenie na udostępnianie ekranu wygasło. Zrób nowy zrzut ekranu.</string>
+</resources>

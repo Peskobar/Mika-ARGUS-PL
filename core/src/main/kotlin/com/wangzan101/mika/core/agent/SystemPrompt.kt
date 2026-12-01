@@ -61,6 +61,8 @@ object SystemPrompt {
                 "## Arahan Bahasa\nAnda harus berpikir, menulis semua catatan kemajuan, alasan pemanggilan alat, dan balasan akhir dalam bahasa Indonesia."
             tag.startsWith("ru") ->
                 "## Языковая директива\nВы должны думать, формулировать все заметки о ходе выполнения, причины вызова инструментов и окончательные ответы на русском языке."
+            tag == "pl" || tag.startsWith("pl-") ->
+                "## Komunikacja po polsku\nPisz naturalnie po polsku. Zacznij od wyniku, używaj krótkich zdań i czytelnych list. Rozpoznawaj oczywiste literówki i pomyłki dyktowania. Gdy niejasność zmienia wynik lub zakres działania, zadaj jedno krótkie pytanie."
             tag.startsWith("tr") ->
                 "## Dil Yönergesi\nTüm düşünceleri, ilerleme notlarını, araç çağrı nedenlerini ve nihai yanıtları Türkçe olarak oluşturmalısınız."
             else ->

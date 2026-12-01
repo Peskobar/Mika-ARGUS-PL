@@ -5,12 +5,16 @@ import android.util.AtomicFile
 import com.wangzan101.mika.MikaApp
 import com.wangzan101.mika.capsule.previewFrames
 import com.wangzan101.mika.capsule.sameFrame
+import com.wangzan101.mika.core.agent.SystemPrompt
 import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.core.learn.memory.*
 import com.wangzan101.mika.core.model.ModelRole
 import com.wangzan101.mika.core.model.ModelSession
 import com.wangzan101.mika.core.personal.*
 import com.wangzan101.mika.core.run.RunPhase
+import com.wangzan101.mika.i18n.AppLanguage
+import com.wangzan101.mika.settings.FeatureFlags
+import com.wangzan101.mika.settings.PersonaStore
 import com.wangzan101.mika.takeover.Takeover
 import com.wangzan101.mika.task.TaskRun
 import com.wangzan101.mika.task.TaskService
@@ -96,7 +100,20 @@ class PersonalRuntime(private val app: MikaApp) {
             return personalMemoryText(app.memory.store().items.value)
         }
     }
-    val agent = PersonalAgent(store, scope, { app.tasks.modelFactory(app, ModelSession.of("personal-main")) }, actions)
+    val agent = PersonalAgent(
+        store, scope, { app.tasks.modelFactory(app, ModelSession.of("personal-main")) }, actions,
+        userInstructions = {
+            val language = AppLanguage.resolved(app)
+            val polish = if (language == AppLanguage.Polish) {
+                SystemPrompt.languageDirective(language.tag)
+            } else ""
+            val reuse = if (FeatureFlags.get(app).persona() &&
+                app.personas.activeId.value == PersonaStore.REUSE_FIRST_ID) {
+                app.personas.active()?.prompt.orEmpty()
+            } else ""
+            listOf(polish, reuse).filter { it.isNotBlank() }.joinToString("\n\n")
+        },
+    )
     private val _error = MutableStateFlow<Throwable?>(null)
     val error = _error.asStateFlow()
     fun clearError() { _error.value = null }

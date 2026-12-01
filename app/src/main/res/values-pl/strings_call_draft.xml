@@ -1,0 +1,10 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="calls_draft_title">Kolejna wersja robocza WeChat</string>
+    <string name="calls_draft_edit">Edytuj</string>
+    <string name="calls_draft_copy">Kopiuj</string>
+    <string name="calls_draft_copied">Skopiowano</string>
+    <string name="calls_draft_saved">Wersja robocza zapisana</string>
+    <string name="calls_draft_save_failed">Nie udało się zapisać wersji roboczej. Spróbuj ponownie.</string>
+    <string name="calls_draft_create">Napisz wiadomość uzupełniającą</string>
+</resources>

@@ -1,0 +1,57 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="card_approve_once">Zatwierdź tylko ten jeden raz</string>
+    <string name="card_see_process">Aby zapoznać się z pełnym procesem, wróć do Mika</string>
+    <string name="card_back_to_mika">Powrót do Mika</string>
+    <string name="card_continue_last">Kontynuuj ostatni czat</string>
+    <string name="card_screen">Ekran tła. Kliknij, aby powiększyć</string>
+    <string name="card_screen_label">Tło</string>
+    <string name="card_zoomed">Powiększony ekran tła. Kliknij, aby zamknąć</string>
+    <string name="card_zoom_hint">Mika działa w tle · dotknij, aby zamknąć</string>
+    <string name="card_continuing">Kontynuuj „%1$s”</string>
+    <string name="card_queued_ahead">Najpierw dokończ drugie przejęcie, potem to</string>
+    <string name="card_hint_answer">Odpowiedź Mika…</string>
+    <string name="card_hint_continue">Mów dalej…</string>
+    <plurals name="capsule_behind">
+        <item quantity="one">Po tym czeka jeszcze %1$d zadanie</item>
+        <item quantity="few">Po tym czekają jeszcze %1$d zadania</item>
+        <item quantity="many">Po tym czeka jeszcze %1$d zadań</item>
+        <item quantity="other">Po tym czeka jeszcze %1$d zadania</item>
+    </plurals>
+    <string name="capsule_hold">Wstrzymane</string>
+    <string name="capsule_handed_over">Jesteś na tym</string>
+    <string name="capsule_running">Pracujący</string>
+    <string name="capsule_done">Gotowe</string>
+    <string name="capsule_failed">Nie wyszło</string>
+    <string name="capsule_stopped">Zatrzymany</string>
+    <string name="capsule_stop">Przestań to robić</string>
+    <string name="capsule_expand">Rozwiń to zadanie</string>
+    <string name="capsule_talk">Porozmawiaj z Mika</string>
+    <string name="capsule_swap_side">Przejdź na drugą stronę</string>
+    <string name="capsule_desc_needs">%1$s, dotknij, aby obsłużyć</string>
+    <string name="capsule_desc_running">Mika działa: %1$s, dotknij, aby uzyskać szczegółowe informacje</string>
+    <string name="capsule_desc_other">Mika: %1$s, dotknij, aby uzyskać szczegółowe informacje</string>
+    <string name="capsule_then_tap_right">Po zakończeniu dotknij prawej strony</string>
+    <string name="capsule_need_of_total">%1$d cię potrzebuje · %2$d w sumie</string>
+    <string name="capsule_of_total">%1$s · %2$d łącznie</string>
+    <string name="capsule_done_tap">Gotowe · dotknij, aby zobaczyć wynik</string>
+    <string name="capsule_failed_tap">Nie wyszło · dotknij, aby zobaczyć dlaczego</string>
+    <string name="capsule_needs_you">Potrzebuje Cię: %1$s</string>
+    <string name="capsule_handle_it">spójrz</string>
+    <string name="capsule_needs_ok">Potrzebuje Twojej zgody: %1$s</string>
+    <string name="capsule_asks">Mika pyta: %1$s</string>
+    <string name="capsule_hold_why">Wstrzymane: %1$s</string>
+    <string name="capsule_you_handle">Twoja kolej</string>
+    <string name="capsule_thinking">Myśląc o następnym kroku</string>
+    <string name="capsule_continuing">Kontynuacja</string>
+    <string name="capsule_replay">Podążanie trasą %1$d/%2$d</string>
+    <plurals name="capsule_batch">
+        <item quantity="one">%1$d krok naraz</item>
+        <item quantity="few">%1$d kroki naraz</item>
+        <item quantity="many">%1$d kroków naraz</item>
+        <item quantity="other">%1$d kroku naraz</item>
+    </plurals>
+    <string name="and_more">„i więcej”</string>
+    <string name="capsule_hide">Wyłącz kapsułę</string>
+    <string name="capsule_hidden_hint">Pływająca kapsuła wyłączona. Możesz go ponownie włączyć w %1$s › %2$s.</string>
+</resources>

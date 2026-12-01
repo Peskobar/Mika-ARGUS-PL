@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="phone_data_group">Dane telefonu</string>
+    <string name="phone_data_grant">Udziel wszystkiego na raz</string>
+    <string name="phone_data_grant_sub">Gotowe grupy danych %1$d z %2$d</string>
+    <string name="phone_data_grant_done">Wszystko przyznane</string>
+    <string name="phone_data_grant_missing">Nie przyznano: %1$s</string>
+    <string name="phone_data_footer">Pozwala Mika czytać i zmieniać bezpośrednio SMS, rejestr połączeń, kontakty, kalendarz, stan zdrowia, pliki, lokalizację, użytkowanie i ustawienia. Wbudowany pomocnik przyznaje uprawnienia jednorazowo; bez nich Mika nadal działa na ekranach aplikacji.</string>
+</resources>

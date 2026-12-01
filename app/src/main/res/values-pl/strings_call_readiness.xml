@@ -1,0 +1,25 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="calls_device_allow_notifications">Zezwalaj na powiadomienia</string>
+    <string name="calls_device_allow_phone">Zezwól na uprawnienia telefonu</string>
+    <string name="calls_device_open_app_settings">Otwórz ustawienia uprawnień aplikacji</string>
+    <string name="calls_device_system_settings_failed">Nie można otworzyć ustawień systemowych. Otwórz stronę z informacjami o aplikacji w Ustawieniach Android.</string>
+    <string name="calls_background_auto_off">Automatyczna odpowiedź jest wyłączona</string>
+    <string name="calls_background_battery">Aktywność baterii i tła</string>
+    <string name="calls_background_battery_managed">Android stosuje optymalizację baterii</string>
+    <string name="calls_background_battery_restricted">Android zgłasza, że aktywność w tle jest ograniczona</string>
+    <string name="calls_background_battery_unknown">Nie można sprawdzić zasad dotyczących baterii</string>
+    <string name="calls_background_battery_unrestricted">Android zgłasza zwolnienie z optymalizacji baterii</string>
+    <string name="calls_background_lock_screen_note">W przypadku połączeń przychodzących zezwól na powiadomienia o połączeniach na ekranie blokady. Jeśli tryb gotowości ciągle się zatrzymuje, sprawdź ustawienia baterii i tła. Działająca usługa nie potwierdza, że ​​połączenia można odbierać, gdy są zablokowane.</string>
+    <string name="calls_background_not_running">Zatrzymano · automatyczna odpowiedź działa tylko wtedy, gdy aplikacja jest widoczna i odblokowana</string>
+    <string name="calls_background_open_battery">Otwórz ustawienia baterii</string>
+    <string name="calls_background_running">Biegnę teraz</string>
+    <string name="calls_background_service">Połączenie przychodzące w trybie gotowości</string>
+    <string name="calls_background_settings">Tło i ekran blokady</string>
+    <string name="calls_background_start">Uruchom tryb gotowości w tle</string>
+    <string name="calls_background_starting">Zaczynam…</string>
+    <string name="calls_device_locked_dial_pending">Wybierz po zablokowaniu</string>
+    <string name="calls_device_locked_dial_remaining">Zablokuj telefon w %1$d s</string>
+    <string name="calls_device_locked_dial_preparing">Przygotowanie połączenia na zablokowanym ekranie</string>
+    <string name="calls_device_locked_dial_cancel">Anuluj</string>
+</resources>

@@ -104,6 +104,7 @@ fun AboutScreen(
     mirrorCount: Int = 0,
     onMirrorEnabled: (Boolean) -> Unit = {},
     onOpenMirrors: () -> Unit = {},
+    upstreamVersion: String? = null,
 ) {
     val c = MikaTheme.colors
     val context = LocalContext.current
@@ -125,12 +126,15 @@ fun AboutScreen(
         Toast.makeText(context, if (onSaveQr()) AboutCopy.QR_SAVED else AboutCopy.QR_SAVE_FAILED, Toast.LENGTH_SHORT).show()
     }
     PageScaffold(AboutCopy.TITLE, onBack) {
-        Hero(versionName, build, beta)
+        Hero(versionName, build, beta, upstreamVersion)
 
         GroupCard {
             val v = AboutCopy.checkValue(update)
             ListRow(
-                MikaIcons.Refresh, AboutCopy.CHECK, if (update.hasUpdate) AboutCopy.CHECK_SUB_NEW else AboutCopy.CHECK_SUB, first = true,
+                MikaIcons.Refresh, AboutCopy.CHECK,
+                if (upstreamVersion != null) stringResource(R.string.argus_upstream_check)
+                else if (update.hasUpdate) AboutCopy.CHECK_SUB_NEW else AboutCopy.CHECK_SUB,
+                first = true,
                 onClick = {
                     if (update.hasUpdate) sheet = AboutSheet.Update
                     else if (update.status != CheckStatus.Checking) {
@@ -142,7 +146,7 @@ fun AboutScreen(
                 TrailingValue(v)
                 RowChevron()
             }
-            ListRow(
+            if (upstreamVersion == null) ListRow(
                 MikaIcons.Refresh,
                 stringResource(R.string.about_auto_update),
                 note = stringResource(R.string.about_auto_update_detail),
@@ -203,7 +207,8 @@ fun AboutScreen(
     val close = { sheet = null }
     when (sheet) {
         AboutSheet.Update -> update.update?.let { r ->
-            UpdateSheet(r, versionName, beta, onOpenUrl = { close(); onOpenUrl(it) }, onDismiss = close)
+            UpdateSheet(r, upstreamVersion ?: versionName, beta, onOpenUrl = { close(); onOpenUrl(it) },
+                onDismiss = close, upstreamOnly = upstreamVersion != null)
         }
         AboutSheet.Changelog -> ChangelogSheet(update.latest, onOpenAll = { close(); onOpenUrl(MikaLinks.RELEASES) }, onDismiss = close)
         AboutSheet.Feedback -> FeedbackSheet(
@@ -218,7 +223,7 @@ fun AboutScreen(
 }
 
 @Composable
-private fun Hero(versionName: String, build: String, beta: Boolean) {
+private fun Hero(versionName: String, build: String, beta: Boolean, upstreamVersion: String?) {
     val c = MikaTheme.colors
     Column(
         Modifier.fillMaxWidth().padding(top = 14.dp, bottom = 18.dp),
@@ -228,7 +233,7 @@ private fun Hero(versionName: String, build: String, beta: Boolean) {
             painterResource(R.drawable.mika_launcher_art), contentDescription = null,
             Modifier.size(72.dp).clip(RoundedCornerShape(MikaRadius.Bubble)),
         )
-        Text("Mika", Modifier.padding(top = 12.dp), style = MikaType.Title, fontWeight = FontWeight.Bold, color = c.ink)
+        Text(stringResource(R.string.app_name), Modifier.padding(top = 12.dp), style = MikaType.Title, fontWeight = FontWeight.Bold, color = c.ink)
         Text(AboutCopy.TAGLINE, Modifier.padding(top = 4.dp), style = MikaType.Caption, color = c.ink2, textAlign = TextAlign.Center)
         Row(Modifier.padding(top = 10.dp).testTag("about-version"), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(AboutCopy.version(versionName), style = MikaType.Hint, color = c.ink3)
@@ -240,6 +245,10 @@ private fun Hero(versionName: String, build: String, beta: Boolean) {
             }
             Text("· ${AboutCopy.buildLabel(build)}", style = MikaType.Hint, color = c.ink3)
         }
+        if (upstreamVersion != null) Text(
+            stringResource(R.string.argus_upstream_base, upstreamVersion),
+            style = MikaType.Caption, color = c.ink2,
+        )
     }
 }
 
@@ -298,10 +307,17 @@ private fun NotesBox(notes: String) {
 }
 
 @Composable
-internal fun UpdateSheet(r: ReleaseInfo, current: String, beta: Boolean, onOpenUrl: (String) -> Unit, onDismiss: () -> Unit) {
+internal fun UpdateSheet(
+    r: ReleaseInfo, current: String, beta: Boolean, onOpenUrl: (String) -> Unit,
+    onDismiss: () -> Unit, upstreamOnly: Boolean = false,
+) {
     AboutSheetFrame(AboutCopy.updateTitle(r.version), AboutCopy.updateSub(current, beta, r.date), "update-sheet", onDismiss) {
         if (r.notes.isNotBlank()) NotesBox(r.notes)
-        if (r.apkUrl != null) UpdateDownloadControls(r)
+        if (upstreamOnly) MikaButton(
+            stringResource(R.string.argus_upstream_open), { onOpenUrl(r.pageUrl) },
+            Modifier.fillMaxWidth().padding(top = 14.dp),
+        )
+        else if (r.apkUrl != null) UpdateDownloadControls(r)
         else MikaButton(AboutCopy.UPDATE_DOWNLOAD, { onOpenUrl(r.pageUrl) }, Modifier.fillMaxWidth().padding(top = 14.dp))
         Text(
             AboutCopy.UPDATE_LATER,

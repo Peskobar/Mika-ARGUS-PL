@@ -1,0 +1,36 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="calls_default_sim_settings">Domyślna wychodząca karta SIM</string>
+    <string name="calls_device_and_permissions">Urządzenie i uprawnienia</string>
+    <string name="calls_nav_receive">Odpowiedź</string>
+    <string name="calls_nav_task">Wybierz</string>
+    <string name="calls_rule_delay_summary">Opóźnienie odpowiedzi: %1$d s</string>
+    <string name="calls_rule_scope">Komu odpowiada sztuczna inteligencja</string>
+    <string name="calls_sim_ask_each_time">Brak preferowanej karty SIM</string>
+    <string name="calls_task_back_to_edit">Powrót do edycji</string>
+    <string name="calls_task_confirm_dial">Potwierdź i wybierz</string>
+    <string name="calls_task_confirm_note">Mika wykorzystuje tę instrukcję w tym połączeniu. Wybieranie numeru korzysta z wybranej karty SIM i może wiązać się z opłatami operatora i połączeniami głosowymi w czasie rzeczywistym.</string>
+    <string name="calls_task_constraints">Czego nie należy obiecywać</string>
+    <string name="calls_task_context">Dodatkowy kontekst</string>
+    <string name="calls_task_goal">Co powinno osiągnąć to wezwanie? (wymagane)</string>
+    <string name="calls_task_goal_example">Na przykład potwierdź dostępność w piątek i zanotuj cenę.</string>
+    <string name="calls_task_limit">Znaki %1$d / %2$d</string>
+    <string name="calls_task_number_hint">Wprowadź zwykły numer telefonu składający się z 7–15 cyfr.</string>
+    <string name="calls_task_one_off">Opis dotyczy wyłącznie tego połączenia. Znajdź połączenie i jego opis w Historii.</string>
+    <string name="calls_task_pick_sim">Wybierz kartę SIM dla tego połączenia</string>
+    <string name="calls_task_questions">Pytania, które należy zadać</string>
+    <string name="calls_task_question_add">Dodaj pytanie</string>
+    <string name="calls_task_question_remove">Usuń pytanie: %1$s</string>
+    <string name="calls_task_questions_limit">Do pytań %1$d, każde ze znaków %2$d.</string>
+    <string name="calls_task_replace_action">Wymień wersję roboczą</string>
+    <string name="calls_task_replace_note">Spowoduje to zastąpienie bieżącej wersji roboczej połączenia zadaniem z Historii. Nie wybiera numeru.</string>
+    <string name="calls_task_replace_title">Zamienić tę wersję roboczą?</string>
+    <string name="calls_task_review">Przejrzyj zadanie połączenia</string>
+    <string name="calls_task_review_blocked">Aby móc nawiązać połączenie, telefon musi być gotowy i bezczynny oraz mieć wybraną kartę SIM.</string>
+    <string name="calls_contacts_tab">Kontakty</string>
+    <string name="calls_manual_tab">Wpis ręczny</string>
+    <string name="calls_contacts_search">Szukaj według nazwy lub numeru</string>
+    <string name="calls_contacts_permission">Zezwól Mika na odczyt kontaktów, aby wybrać ich numery. Można także wprowadzić liczby ręcznie.</string>
+    <string name="calls_contacts_empty">Brak kontaktów z użytecznym numerem telefonu.</string>
+    <string name="calls_contacts_failed">Nie udało się wczytać kontaktów.</string>
+</resources>

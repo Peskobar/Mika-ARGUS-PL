@@ -17,9 +17,9 @@ object MikaType {
     /** 页面标题:顶栏。 */
     val Title = TextStyle(fontSize = 17.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold)
     /** 正文、行标题。 */
-    val Body = TextStyle(fontSize = 15.5.sp, lineHeight = 22.sp, fontWeight = FontWeight.Normal)
+    val Body = TextStyle(fontSize = 16.sp, lineHeight = 24.sp, letterSpacing = 0.18.sp, fontWeight = FontWeight.Normal)
     /** 卡片标题等需要强调的正文。 */
-    val BodyStrong = TextStyle(fontSize = 15.5.sp, lineHeight = 22.sp, fontWeight = FontWeight.SemiBold)
+    val BodyStrong = TextStyle(fontSize = 16.sp, lineHeight = 24.sp, letterSpacing = 0.18.sp, fontWeight = FontWeight.SemiBold)
     /** 说明文字。 */
     val Caption = TextStyle(fontSize = 13.sp, lineHeight = 18.sp, fontWeight = FontWeight.Normal)
     /** 分组小标题。 */

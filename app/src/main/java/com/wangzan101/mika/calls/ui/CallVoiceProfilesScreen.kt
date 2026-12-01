@@ -194,7 +194,7 @@ private fun CallVoiceProfileDialog(
                     Checkbox(legacy, { legacy = it }, enabled = !externalBusy)
                     Text(stringResource(R.string.calls_legacy_credentials), style = MaterialTheme.typography.bodySmall)
                 }
-                if (legacy) MikaTextField(appId, { appId = it }, Modifier.fillMaxWidth(), label = { Text("App ID") },
+                if (legacy) MikaTextField(appId, { appId = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.argus_call_app_id)) },
                     singleLine = true, enabled = !externalBusy)
                 MikaTextField(
                     if (legacy) accessKey else apiKey,
@@ -205,7 +205,7 @@ private fun CallVoiceProfileDialog(
                     keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password),
                     singleLine = true,
                     enabled = !externalBusy,
-                    supportingText = { if (!configured && openAi) Text("OpenAI API Key") else Text(stringResource(if (configured) R.string.calls_voice_credentials_keep else R.string.calls_credentials_note)) },
+                    supportingText = { if (!configured && openAi) Text(stringResource(R.string.argus_openai_api_key)) else Text(stringResource(if (configured) R.string.calls_voice_credentials_keep else R.string.calls_credentials_note)) },
                 )
             }
         },

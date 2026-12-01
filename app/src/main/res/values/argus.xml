@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <string name="argus_upstream_check">Check for official Mika releases. Personal Edition updates are installed separately.</string>
+    <string name="argus_upstream_base">Based on Mika v%1$s</string>
+    <string name="argus_upstream_open">View official release</string>
+    <string name="argus_reuse_enable">Use REUSE FIRST</string>
+    <string name="argus_reuse_detail">Prefer available tools and previous work before adding anything new.</string>
+    <string name="argus_reuse_prompt">Read the available context and files before making changes. Reuse existing tools, workflows and verified results. Preserve working behavior and user data. Add a new dependency only when existing options cannot meet the request. Report what you checked and name any remaining blockers.</string>
+    <string name="argus_call_app_id">App ID</string>
+    <string name="argus_openai_api_key">OpenAI API key</string>
+</resources>

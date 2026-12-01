@@ -1,0 +1,29 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="device_access_group">Zdalne budzenie i odblokowywanie</string>
+    <string name="device_access_title">Zezwól na zdalne budzenie i odblokowywanie</string>
+    <string name="device_access_sub">Komputer z Twoim tokenem MCP może wybudzić i odblokować ten telefon.</string>
+    <string name="device_access_credential">Dane uwierzytelniające blokady ekranu</string>
+    <string name="device_access_no_credential">Nieskonfigurowane · tylko przeciągnięcie lub brak blokady ekranu</string>
+    <string name="device_access_pin_saved">PIN zapisany · dotknij, aby zastąpić</string>
+    <string name="device_access_password_saved">Hasło zapisane · dotknij, aby zastąpić</string>
+    <string name="device_access_blocked">Odblokowanie wstrzymane · Sprawdź i zapisz ponownie dane uwierzytelniające na tym telefonie</string>
+    <string name="device_access_clear">Usuń zapisane dane uwierzytelniające</string>
+    <string name="device_access_foot">Domyślnie wyłączone. Dane logowania pozostają zaszyfrowane na tym telefonie i nigdy nie są wysyłane do modelu ani komputera. Jedna nieudana próba uwierzytelnienia wstrzymuje dalsze próby. Po ponownym uruchomieniu najpierw odblokuj telefon samodzielnie. Należy skonfigurować sterowanie telefonem.</string>
+    <string name="device_access_pin">PIN</string>
+    <string name="device_access_password">Hasło</string>
+    <string name="device_access_value">Poświadczenie</string>
+    <string name="device_access_value_hint">Wprowadź swoją obecną blokadę ekranu</string>
+    <string name="device_access_repeat">Potwierdź</string>
+    <string name="device_access_repeat_hint">Wprowadź go ponownie</string>
+    <string name="device_access_save">Zapisz dane uwierzytelniające</string>
+    <string name="device_access_pin_hint">Użyj aktualnego kodu PIN o długości 4–16 cyfr. Ponowne zapisanie umożliwia podjęcie kolejnej próby po niepowodzeniu.</string>
+    <string name="device_access_password_hint">Użyj aktualnego hasła o długości 4–64 znaków: angielskich liter, cyfr, spacji i popularnych symboli ASCII. Inne znaki i blokady wzorów nie są obsługiwane.</string>
+    <string name="device_access_save_failed">Nie udało się zapisać. Sprawdź pamięć telefonu i spróbuj ponownie.</string>
+    <string name="device_local_group">Zadania lokalne</string>
+    <string name="device_local_title">Uruchamiaj zadania, gdy są zablokowane</string>
+    <string name="device_local_sub">Zadania rozpoczęte na tym telefonie mogą wybudzać i odblokowywać ekran, aby móc pracować bez nadzoru.</string>
+    <string name="device_local_foot">Domyślnie wyłączone. Działa samodzielnie: nie zmienia opcji „Zezwalaj na zdalne budzenie i odblokowywanie” w obszarze Podłącz komputer i ten przełącznik nie zmienia tego. Używa tego samego zaszyfrowanego hasła blokady ekranu poniżej; jedna nieudana próba wstrzymuje dalsze próby.</string>
+    <string name="device_local_unlock_failed">Zadanie nie mogło wybudzić ani odblokować telefonu. Odblokuj go samodzielnie lub zaznacz „Uruchom zadania, gdy jesteś zablokowany” i zapisane dane uwierzytelniające blokadę ekranu w Ustawieniach &gt; Zadanie uruchomione.</string>
+    <string name="device_access_credential_required">Nieskonfigurowane · ten telefon ma blokadę ekranu, więc automatyczne odblokowanie wymaga podania kodu PIN lub hasła</string>
+</resources>

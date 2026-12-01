@@ -23,6 +23,10 @@ interface SystemTtsEngine {
 
     fun setSpeechRate(rate: Float): Int
 
+    fun preferOfflineVoice(locale: Locale) {}
+
+    fun setPitch(pitch: Float): Int = TextToSpeech.ERROR
+
     /** 按 [android.speech.tts.Voice.getName] 设音色。 */
     fun setVoice(voiceName: String): SystemVoiceResult
 
@@ -78,6 +82,18 @@ class AndroidSystemTtsEngine(
             SystemVoiceResult.Failed
         }
     }
+
+    override fun preferOfflineVoice(locale: Locale) {
+        val engine = tts ?: return
+        runCatching {
+            val voice = engine.voices.orEmpty()
+                .filter { it.locale.language == locale.language && !it.isNetworkConnectionRequired && !it.notInstalled() }
+                .maxWithOrNull(compareBy({ it.locale.country == locale.country }, { it.quality }, { it.name }))
+            if (voice != null) engine.setVoice(voice)
+        }
+    }
+
+    override fun setPitch(pitch: Float): Int = tts?.setPitch(pitch) ?: TextToSpeech.ERROR
 
     override fun setSpeechRate(rate: Float): Int = tts?.setSpeechRate(rate) ?: TextToSpeech.ERROR
 

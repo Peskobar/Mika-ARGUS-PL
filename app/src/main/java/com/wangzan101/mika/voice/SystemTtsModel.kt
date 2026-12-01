@@ -68,6 +68,10 @@ class SystemTtsModel(
                         VoiceErrorCategory.SYSTEM_UNAVAILABLE, "System text-to-speech does not support this language",
                     )
                 }
+                if (locale.language == "pl") {
+                    engine.preferOfflineVoice(locale)
+                    engine.setPitch(0.88f)
+                }
             }
             engine.setSpeechRate(request.speed ?: 1f)
 

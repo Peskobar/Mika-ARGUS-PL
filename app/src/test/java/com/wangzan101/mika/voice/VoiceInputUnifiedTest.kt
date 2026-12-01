@@ -86,6 +86,7 @@ class VoiceInputUnifiedTest {
         capability: SystemCapability = SystemCapability(available = true, onDevice = true),
         providers: FakeVoiceProviderAccountSource = FakeVoiceProviderAccountSource(voiceTestProvider()),
         autoPack: (String?) -> String? = { null },
+        speechTag: String = "en-US",
     ) = VoiceInput(
         context = context,
         settings = settings,
@@ -94,7 +95,7 @@ class VoiceInputUnifiedTest {
         systemCapability = { capability },
         systemCompatibility = { false },
         autoPack = autoPack,
-        appSpeechTag = { "en-US" },
+        appSpeechTag = { speechTag },
     )
 
     @Test fun `legacy gate keeps the saved legacy system choice instead of the catalog choice`() {
@@ -317,6 +318,19 @@ class VoiceInputUnifiedTest {
         voice.start("zh-CN")
         assertEquals(1, f.system.started.size)
         assertTrue(f.onDevice.started.isEmpty())
+    }
+
+    @Test fun `polish auto prefers an installed offline pack without changing explicit selection`() {
+        val f = AutoFixture()
+        val voice = input(f.catalog, f.registry, autoPack = { "sense" }, speechTag = "pl-PL")
+
+        assertEquals(SpeechEngineSpec.OnDevice("sense"), voice.spec())
+        voice.start(null)
+        assertEquals(listOf("sense" to "pl-PL"), f.onDevice.started)
+        assertTrue(f.system.started.isEmpty())
+
+        f.catalog.setSttSelection(SttSelection.Model(SttSelectionController.SYSTEM_STT_REF))
+        assertEquals(SpeechEngineSpec.System(onDevice = true), voice.spec())
     }
 
     @Test fun `auto uses an installed pack when the phone has no recognizer`() {

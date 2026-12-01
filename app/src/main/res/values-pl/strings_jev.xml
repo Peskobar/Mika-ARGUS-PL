@@ -1,0 +1,20 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="jev_title">Model decyzyjny</string>
+    <string name="jev_enabled">Skorzystaj z modelu decyzyjnego</string>
+    <string name="jev_privacy">Po włączeniu Twoje żądanie, kontekst ostatniej rozmowy i potencjalne trasy są wysyłane do skonfigurowanego dostawcy w celu oceny zamiarów i wybrania tras. Jeśli to się nie powiedzie, Mika użyje istniejącego modelu. Ustawienia modelu głównego, widzenia i oświetlenia pozostają oddzielne.</string>
+    <string name="jev_provider">Dostawca</string>
+    <string name="jev_endpoint">Punkt końcowy</string>
+    <string name="jev_model">Identyfikator modelu</string>
+    <string name="jev_endpoint_note">Wprowadź pełny adres URL punktu końcowego SystemOne. Wymagany jest HTTPS, z wyjątkiem lokalnych usług HTTP. Klucz API jest przechowywany w postaci zaszyfrowanej na tym urządzeniu.</string>
+    <string name="jev_google_endpoint_note">Używa programisty Gemini API (generativelanguage.googleapis.com) z modelem gemini-decision-1. Używa istniejącego klucza Gemini API z Ustawień › Modele, jeśli pozostawisz je bez zmian. Tokeny wejściowe o wartości 0,10 USD/1 milion, dane wyjściowe o wartości 0 USD, do 1000 pytań, kontekst 256 tys. Klucz API jest przechowywany w postaci zaszyfrowanej na tym urządzeniu.</string>
+    <string name="jev_invalid">Wprowadź prawidłowy punkt końcowy i identyfikator modelu. Włączanie lub testowanie wymaga również klucza API.</string>
+    <string name="jev_aiplatform_unsupported">Punkty końcowe platformy Google Cloud AI (aiplatform.googleapis.com) nie są obsługiwane. Użyj Gemini Developer API (generativelanguage.googleapis.com) z kluczem Gemini API.</string>
+    <string name="jev_apply_note">Zapisz, aby zastosować ustawienia przełącznika i połączenia do nowych zadań.</string>
+    <string name="jev_test">Połączenie testowe</string>
+    <string name="jev_test_note">Testowanie wysyła do tego punktu końcowego tylko stałe powitanie i dwie możliwości wyboru. Nie wysyła rozmów, ekranów ani wspomnień, nie zapisuje zmian ani nie włącza usługi.</string>
+    <string name="jev_test_success">Połączenie działa; wybór syntetyczny był słuszny.</string>
+    <string name="jev_test_failed">Test nie powiódł się. Sprawdź punkt końcowy, model, klucz API i sieć.</string>
+    <string name="jev_saved">Zapisano. Nowe zadania będą korzystać z tych ustawień.</string>
+    <string name="jev_save_failed">Nie udało się zapisać. Twoje poprzednio zapisane ustawienia pozostają niezmienione.</string>
+</resources>

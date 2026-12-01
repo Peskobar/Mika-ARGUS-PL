@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="argus_upstream_check">Sprawdź oficjalne wydania Miki. Aktualizacje edycji osobistej instaluje się osobno.</string>
+    <string name="argus_upstream_base">Na podstawie Miki v%1$s</string>
+    <string name="argus_upstream_open">Zobacz oficjalne wydanie</string>
+    <string name="argus_reuse_enable">Włącz profil REUSE FIRST</string>
+    <string name="argus_reuse_detail">Najpierw korzystaj z dostępnych narzędzi i dotychczasowej pracy.</string>
+    <string name="argus_reuse_prompt">Przed wprowadzeniem zmian przeczytaj dostępne pliki i kontekst. Korzystaj z istniejących narzędzi, procedur i zweryfikowanych wyników. Zachowuj działające funkcje i dane użytkownika. Dodaj zależność tylko wtedy, gdy obecne rozwiązania nie wystarczą. Zwięźle opisz, co udało się sprawdzić i które przeszkody pozostały.</string>
+    <string name="argus_call_app_id">Identyfikator aplikacji</string>
+    <string name="argus_openai_api_key">Klucz API OpenAI</string>
+</resources>

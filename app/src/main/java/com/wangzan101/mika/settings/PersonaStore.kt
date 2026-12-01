@@ -125,6 +125,18 @@ class PersonaStore(private val dir: File) {
         persona
     }
 
+    @Synchronized fun enableReuseFirst(description: String, prompt: String): Result<Unit> = runCatching {
+        if (get(REUSE_FIRST_ID) != null) {
+            check(setActive(REUSE_FIRST_ID)) { "could not select persona" }
+        } else {
+            checkRoom()
+            val now = System.currentTimeMillis()
+            val persona = Persona(REUSE_FIRST_ID, "REUSE FIRST", description, prompt, createdAt = now, updatedAt = now)
+            validate(persona)
+            save(_personas.value + persona, persona.id)
+        }
+    }
+
     @Synchronized fun rename(id: String, name: String): Result<Persona> = runCatching {
         update((get(id) ?: error("persona not found")).copy(name = name.trim())).getOrThrow()
     }
@@ -206,6 +218,7 @@ class PersonaStore(private val dir: File) {
     companion object {
         const val MAX_DESCRIPTION = 160
         /** 最多存这么多套;够用,又不至于让列表没法看。 */
+        const val REUSE_FIRST_ID = "argus-reuse-first"
         const val MAX_PERSONAS = 20
         private val ID = Regex("[A-Za-z0-9_-]{1,64}")
 

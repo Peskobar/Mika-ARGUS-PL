@@ -1,0 +1,30 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="dev_adaptive">Najpierw przeczytaj elementy, a w razie potrzeby obrazy</string>
+    <string name="dev_adaptive_sub">Pomija wysyłanie obrazów, gdy wystarczy drzewo interfejsu użytkownika; dodaje jeden, gdy tak nie jest</string>
+    <string name="dev_inline">Wróć do zmian na ekranie po wykonaniu czynności</string>
+    <string name="dev_inline_sub">Spogląda na ekran po każdej akcji, zapisując osobny odczyt</string>
+    <string name="dev_batch">Jeśli masz pewność, wykonaj kilka kroków</string>
+    <string name="dev_batch_sub">Czy pewne kroki wykonuje się za jednym razem, nie zadając pytania modelowi</string>
+    <string name="dev_deep_links">Otwórz bezpośrednio stronę docelową</string>
+    <string name="dev_deep_links_sub">Używa linków, aby przejść bezpośrednio do stron w aplikacjach, zamiast ich dotykać</string>
+    <string name="dev_light">Łatwe kroki prowadzą do modelu lekkiego</string>
+    <string name="dev_light_sub">Szybszy model światła wykonuje proste kroki; główny model trzyma te twarde</string>
+    <string name="dev_replay">Powtórz to, co zadziałało ostatnim razem</string>
+    <string name="dev_replay_sub">Odtwarza zapisane trasy dla rzeczy wykonanych wcześniej; ręce z powrotem do modelu, jeśli nie pasują</string>
+    <string name="dev_compaction">Ustrukturyzowane podsumowania długich zadań</string>
+    <string name="dev_compaction_sub">Kiedy wiele kroków wymaga skompresowania, zapisuje cel, fakty, postęp i kolejny krok</string>
+    <string name="dev_group">Jak działa Mika</string>
+    <string name="dev_autonomy">Tryb autonomiczny</string>
+    <string name="dev_autonomy_sub">Gdy jest włączony, Mika nie pyta nawet przed zapłaceniem i po prostu kończy; gdy jest wyłączony, pyta tylko przed zapłaceniem</string>
+    <string name="dev_note">Przełączniki te wpływają na sposób i szybkość działania Mika. Zwykle zostawiaj je na ustawieniach domyślnych.</string>
+    <string name="dev_grounding">Sprawdzone uziemienie wzroku</string>
+    <string name="dev_grounding_sub">Włącz po przetestowaniu modelu wizyjnego %1$s w celu dokładnego zlokalizowania obiektów; gdy jest wyłączony, zaznaczone przez niego pozycje wymagają innych dowodów, zanim Mika je dotknie.</string>
+    <string name="dev_speed">Prędkość</string>
+    <string name="dev_experiments">Eksperymenty</string>
+    <string name="dev_run_log">Uruchom rekordy</string>
+    <string name="dev_screen_tables">Kompaktowe nowe elementy ekranu</string>
+    <string name="dev_screen_tables_sub">Wysyłaj powtarzające się pola jako kolumny tabeli przy pierwszym czytaniu ekranu. Referencje elementów i całe drzewo zostają zachowane.</string>
+    <string name="dev_device_files">Importuj pliki urządzenia</string>
+    <string name="dev_device_files_sub">Pozwól Mika kopiować pliki z udostępnionej pamięci urządzenia do obszaru roboczego. Zmiany dotyczą nowych zadań.</string>
+</resources>

@@ -1,0 +1,46 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="plugins_title">Wtyczki</string>
+    <string name="plugins_install">Zainstaluj wtyczkę</string>
+    <string name="plugins_installing">Instaluję…</string>
+    <string name="plugins_empty">Nie ma jeszcze żadnych wtyczek</string>
+    <string name="plugins_empty_sub">Zainstaluj wtyczkę zip, aby dodać umiejętności, które Mika może czytać. Wtyczka nie może zmieniać ustawień aplikacji ani odczytywać innych danych.</string>
+    <string name="plugins_enabled">Włączone</string>
+    <string name="plugins_skills">Umiejętności</string>
+    <string name="plugins_no_skills">Brak umiejętności</string>
+    <string name="plugins_permissions">Uprawnienia</string>
+    <string name="plugins_none">Żadne</string>
+    <string name="plugins_version">Wersja %1$s</string>
+    <string name="plugins_uninstall">Odinstaluj</string>
+    <string name="plugins_uninstall_body">Usunąć tę wtyczkę i jej umiejętności? Nie ma to wpływu na rozmowy i wspomnienia.</string>
+    <string name="plugins_install_failed">Instalacja nie powiodła się: %1$s</string>
+    <string name="plugins_unsupported_in_version">Ta wersja obsługuje tylko wtyczki zawierające umiejętności.</string>
+    <string name="plugins_error_too_new">Ta wtyczka wymaga nowszej wersji Mika.</string>
+    <string name="plugins_error_unsafe">Pakiet zawiera niebezpieczną ścieżkę i został odrzucony.</string>
+    <string name="plugins_error_too_large">Opakowanie jest za duże.</string>
+    <string name="plugins_error_missing_manifest">Pakiet nie ma pliku manifest.json w swoim katalogu głównym.</string>
+    <string name="plugins_error_invalid">Pakiet nie jest prawidłową wtyczką.</string>
+    <plurals name="plugins_skill_count">
+        <item quantity="one">%1$d umiejętność</item>
+        <item quantity="few">%1$d umiejętności</item>
+        <item quantity="many">%1$d umiejętności</item>
+        <item quantity="other">%1$d umiejętności</item>
+    </plurals>
+    <plurals name="plugins_count">
+        <item quantity="one">%1$d wtyczka</item>
+        <item quantity="few">%1$d wtyczki</item>
+        <item quantity="many">%1$d wtyczek</item>
+        <item quantity="other">%1$d wtyczki</item>
+    </plurals>
+    <string name="env_vars_title">Zmienne środowiskowe</string>
+    <string name="env_vars_add">Dodaj zmienną</string>
+    <string name="env_vars_name">Imię</string>
+    <string name="env_vars_value">Wartość</string>
+    <string name="env_vars_empty">Nie ma jeszcze zmiennych środowiskowych</string>
+    <string name="plugins_disclosure_title">Co potrafi ta wtyczka</string>
+    <string name="plugins_disclosure_prompt">Przepisuje monit systemowy</string>
+    <string name="plugins_disclosure_reads">Potrafi czytać rozmowy, pamięć i klucze modeli</string>
+    <string name="plugins_rules">Szybkie zasady</string>
+    <string name="plugins_rules_view">Zobacz</string>
+    <string name="plugins_rules_restore">Przywróć domyślne</string>
+</resources>

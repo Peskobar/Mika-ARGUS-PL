@@ -1,0 +1,83 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<resources>
+    <string name="metrics_model">Modelowe myślenie</string>
+    <string name="metrics_observe">Czytanie ekranu</string>
+    <string name="metrics_act">Działania</string>
+    <string name="metrics_other">Inne (czeka, ponawia próby)</string>
+    <string name="metrics_title">Uruchom statystyki</string>
+    <string name="metrics_sub">Czas, modelowe podróże w obie strony i tokeny ostatnich przebiegów</string>
+    <string name="metrics_empty">Nie ma jeszcze statystyk biegu. Poproś Mika o zrobienie czegoś, a zostanie to tutaj zapisane.</string>
+    <string name="metrics_note">Liczone są tylko ostatnie uruchomienia %1$d na tym telefonie. Czas zaczyna się, gdy Mika zaczyna działać; Pierwsza informacja zwrotna jest wtedy, gdy po raz pierwszy zobaczysz, co robi.</string>
+    <string name="metrics_copy">Skopiuj JSON</string>
+    <string name="metrics_share">Udostępnij JSON</string>
+    <string name="metrics_last_10">Ostatnie 10</string>
+    <plurals name="metrics_runs">
+        <item quantity="one">%1$d</item>
+        <item quantity="few">%1$d</item>
+        <item quantity="many">%1$d</item>
+        <item quantity="other">%1$d</item>
+    </plurals>
+    <string name="duration_h_m">%1$d h %2$d min</string>
+    <string name="metrics_total">Łącznie %1$s</string>
+    <plurals name="metrics_round_trips">
+        <item quantity="one">%1$d wywołanie modelu</item>
+        <item quantity="few">%1$d wywołania modelu</item>
+        <item quantity="many">%1$d wywołań modelu</item>
+        <item quantity="other">%1$d wywołania modelu</item>
+    </plurals>
+    <string name="metrics_first_feedback_at">pierwsza informacja zwrotna %1$s</string>
+    <string name="metrics_retry_wait">Z czego ponowna próba czeka</string>
+    <string name="metrics_input_tokens">Tokeny wejściowe</string>
+    <string name="metrics_output_tokens">Tokeny wyjściowe</string>
+    <string name="usage_cached">Trafienia w pamięci podręcznej</string>
+    <string name="metrics_no_usage">Nie zgłoszono żadnego użycia</string>
+    <string name="metrics_all_calls">Wszystkie wywołania modelu logicznego</string>
+    <string name="metrics_all_http_calls">Wszystkie żądania HTTP</string>
+    <plurals name="metrics_all_calls_value">
+        <item quantity="one">%1$d (w tym wywołania pomocnicze i ponowienia)</item>
+        <item quantity="few">%1$d (w tym wywołania pomocnicze i ponowienia)</item>
+        <item quantity="many">%1$d (w tym wywołania pomocnicze i ponowienia)</item>
+        <item quantity="other">%1$d (w tym wywołania pomocnicze i ponowienia)</item>
+    </plurals>
+    <string name="metrics_steps">Kroki</string>
+    <string name="metrics_observe_act">Czyta / akcje</string>
+    <string name="metrics_observe_act_value">%1$d / %2$d</string>
+    <string name="metrics_counted">Policzone</string>
+    <plurals name="metrics_n_runs">
+        <item quantity="one">%1$d uruchomienie</item>
+        <item quantity="few">%1$d uruchomienia</item>
+        <item quantity="many">%1$d uruchomień</item>
+        <item quantity="other">%1$d uruchomienia</item>
+    </plurals>
+    <string name="metrics_success_rate">Wskaźnik sukcesu</string>
+    <string name="metrics_success_value">%1$s (%2$d/%3$d)</string>
+    <string name="metrics_median_time">Średni czas</string>
+    <string name="metrics_median_feedback">Mediana pierwszej informacji zwrotnej</string>
+    <string name="metrics_avg_round_trips">Śr. modelowe wycieczki objazdowe</string>
+    <string name="metrics_avg_round_trips_value">%1$s</string>
+    <string name="metrics_avg_tokens">Śr. żetony</string>
+    <plurals name="metrics_copied">
+        <item quantity="one">Skopiowano podsumowanie %1$d uruchomienia</item>
+        <item quantity="few">Skopiowano podsumowania %1$d uruchomień</item>
+        <item quantity="many">Skopiowano podsumowania %1$d uruchomień</item>
+        <item quantity="other">Skopiowano podsumowania (%1$d)</item>
+    </plurals>
+    <string name="metrics_export_failed">Nie udało się wyeksportować; dane mogą być zbyt duże. Wypróbuj mniejszy zakres.</string>
+    <string name="metrics_where_time">Zobacz, gdzie minął czas</string>
+    <string name="metrics_overview">Przegląd</string>
+    <string name="metrics_time_split">Gdzie minął czas</string>
+    <string name="metrics_export">Eksportuj</string>
+    <plurals name="metrics_summary_of">
+        <item quantity="one">Podsumowanie %1$d uruchomienia</item>
+        <item quantity="few">Podsumowanie %1$d uruchomień</item>
+        <item quantity="many">Podsumowanie %1$d uruchomień</item>
+        <item quantity="other">Podsumowanie uruchomień (%1$d)</item>
+    </plurals>
+    <string name="metrics_summary_sub">Jeden wpis na przebieg, do własnej analizy</string>
+    <plurals name="chat_steps_n">
+        <item quantity="one">%1$d krok</item>
+        <item quantity="few">%1$d kroki</item>
+        <item quantity="many">%1$d kroków</item>
+        <item quantity="other">%1$d kroku</item>
+    </plurals>
+</resources>

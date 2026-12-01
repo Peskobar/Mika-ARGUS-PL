@@ -11,16 +11,20 @@ val gitHash: String = runCatching {
     providers.exec { commandLine("git", "rev-parse", "--short=7", "HEAD") }.standardOutput.asText.get().trim()
 }.getOrNull()?.takeIf { it.isNotEmpty() } ?: "dev"
 
+val argusSigningStore = providers.environmentVariable("MIKA_ARGUS_KEYSTORE")
+val argusSigningPassword = providers.environmentVariable("MIKA_ARGUS_KEYSTORE_PASSWORD")
+
 android {
     namespace = "com.wangzan101.mika"
     compileSdk = 36
 
     defaultConfig {
-        applicationId = "com.wangzan101.mika"
+        applicationId = "com.wangzan101.mika.argus.pl"
         minSdk = 29
         targetSdk = 35
-        versionCode = 53
-        versionName = "0.1.52"
+        versionCode = 100
+        versionName = "1.0"
+        buildConfigField("String", "UPSTREAM_VERSION", "\"0.1.52\"")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         buildConfigField("String", "GIT_HASH", "\"$gitHash\"")
         // 关于页版本号后的 Beta 标记;出正式版时改成 false
@@ -62,7 +66,19 @@ android {
     // 评测任务集(仓库根目录 eval/tasks)打进测试包的 assets,真机评测跑器从那里读题
     sourceSets.getByName("androidTest").assets.srcDir(rootProject.file("eval/tasks"))
 
+    signingConfigs {
+        if (argusSigningStore.isPresent && argusSigningPassword.isPresent) create("argus") {
+            storeFile = file(argusSigningStore.get())
+            storePassword = argusSigningPassword.get()
+            keyAlias = "mika-argus-pl"
+            keyPassword = argusSigningPassword.get()
+        }
+    }
+
     buildTypes {
+        getByName("release") {
+            signingConfigs.findByName("argus")?.let { signingConfig = it }
+        }
         // 真机验收时并排安装,保留发行版和用户数据;默认构建标识不变。
         if (providers.gradleProperty("devInstall").isPresent) getByName("debug") {
             applicationIdSuffix = ".dev"

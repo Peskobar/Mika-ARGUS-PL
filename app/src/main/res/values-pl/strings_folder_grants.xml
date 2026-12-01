@@ -1,0 +1,12 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="folder_grant_choose_readonly">Wybierz folder tylko do odczytu</string>
+    <string name="folder_grant_choose">Wybierz folder do czytania i pisania</string>
+    <string name="folder_grant_writable">Czytaj i pisz</string>
+    <string name="folder_grant_readonly">Tylko do odczytu</string>
+    <string name="folder_grant_unavailable">Folder niedostępny — wybierz go ponownie</string>
+    <string name="folder_grant_revoke">Usuń dostęp</string>
+    <string name="folder_grant_loading">Ładowanie folderów…</string>
+    <string name="folder_grant_error">Nie można uzyskać dostępu do folderu. Wybierz czytelny folder i spróbuj ponownie.</string>
+    <string name="tool_list_folder_files">Przeglądaj przyznane foldery</string>
+</resources>

@@ -1,0 +1,44 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="pause_title">Wstrzymaj Mika</string>
+    <string name="pause_row_sub_active">Zatrzymaj całą pracę Mika do czasu wznowienia</string>
+    <string name="pause_row_sub_paused">Wstrzymano: żadne zadania ani plany nie są uruchomione</string>
+    <string name="pause_state_active">Włączone</string>
+    <string name="pause_explain">Wstrzymanie powoduje zatrzymanie wszystkich uruchomionych i umieszczonych w kolejce zadań, pominięcie planowanych terminów i zablokowanie nowych zadań na czacie, komputerach i kanałach wiadomości do czasu wznowienia. Wyłącza także usługę ułatwień dostępu Mika i debugowanie bezprzewodowe oraz zatrzymuje pomocnika telefonicznego. Nic nie jest odinstalowywane ani usuwane, a parowanie podczas debugowania bezprzewodowego pozostaje zapisane.</string>
+    <string name="pause_paused_title">Mika jest wstrzymane</string>
+    <string name="pause_paused_body">Żadne zadania nie są uruchamiane, plany są pomijane, a pomocnik telefoniczny jest zatrzymywany do czasu wznowienia.</string>
+    <string name="pause_active_title">Mika jest włączone</string>
+    <string name="pause_active_body">Wstrzymaj Mika, jeśli chcesz, aby był całkowicie wyłączony na jakiś czas.</string>
+    <string name="pause_status_label">Jakie pauzowanie się wyłącza</string>
+    <string name="pause_action">Wstrzymaj Mika</string>
+    <string name="pause_action_sub">Zatrzymaj zadania, wyłącz dostępność i debugowanie bezprzewodowe, zatrzymaj pomocnika</string>
+    <string name="pause_resume">Wznów Mika</string>
+    <string name="pause_resume_sub">Połącz ponownie pomocnika, korzystając z zapisanego parowania</string>
+    <string name="pause_resumed">Mika jest ponownie włączony.</string>
+    <string name="pause_resume_note">Mika nie mógł sam ponownie włączyć wszystkiego. Zakończ poniższe kroki.</string>
+    <string name="pause_a11y_restoring">Ponowne włączanie usługi ułatwień dostępu Mika…</string>
+    <string name="pause_a11y_label">Usługa dostępności</string>
+    <string name="pause_wireless_label">Debugowanie bezprzewodowe</string>
+    <string name="pause_helper_label">Pomocnik telefoniczny</string>
+    <string name="pause_helper_running">Bieganie</string>
+    <string name="pause_helper_paused">Wstrzymano</string>
+    <string name="pause_helper_not_running">Nie biegam</string>
+    <string name="pause_helper_connecting">Łączę…</string>
+    <string name="pause_tasks_stopped">Uruchomione i umieszczone w kolejce zadania zostały zatrzymane.</string>
+    <string name="pause_done">Dostępność i debugowanie sieci bezprzewodowej są wyłączone, a pomocnik zostaje zatrzymany.</string>
+    <string name="pause_a11y_manual">Nie można stąd wyłączyć usługi ułatwień dostępu. Otwórz ustawienia dostępności i wyłącz Mika.</string>
+    <string name="pause_wireless_manual">Nie można stąd wyłączyć debugowania bezprzewodowego. Otwórz Opcje programistyczne i wyłącz je.</string>
+    <string name="pause_save_failed">Nie można zapisać zmiany, więc nic nie zostało zmienione. Spróbuj ponownie.</string>
+    <string name="pause_step_a11y">Włącz ponownie Mika w ustawieniach dostępności</string>
+    <string name="pause_step_wireless">Włącz ponownie debugowanie bezprzewodowe w Opcjach programisty</string>
+    <string name="pause_step_repair">Sparuj ponownie pomocnika telefonicznego</string>
+    <string name="pause_reconnect">Podłącz teraz ponownie pomocnika</string>
+    <string name="pause_blocked_task">Mika jest wstrzymane, więc to zadanie nie zostało rozpoczęte. Najpierw wznów Mika w Ustawieniach.</string>
+    <string name="pause_blocked_plan">Mika jest wstrzymany, więc ten plan nie został uruchomiony.</string>
+    <string name="pause_blocked_workflow">Mika jest wstrzymany, więc ten przepływ pracy nie został uruchomiony. Najpierw wznów Mika w Ustawieniach.</string>
+    <string name="pause_channel_reply">Mika jest wstrzymany na telefonie, więc nie uruchomił tego zadania. Wyślij go ponownie po wznowieniu Mika.</string>
+    <string name="plans_skipped_paused">Pominięte, gdy Mika było wstrzymane</string>
+    <string name="workflow_stopped_paused">Zatrzymano, ponieważ Mika zostało wstrzymane</string>
+    <string name="channel_stop_reply">Zatrzymano zadania %1$d na tym czacie.</string>
+    <string name="channel_stop_none">Żadne zadanie na tym czacie nie jest uruchomione ani nie znajduje się w kolejce.</string>
+</resources>
