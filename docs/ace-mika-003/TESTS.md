@@ -44,8 +44,32 @@ Kompilacja sekwencyjna z wykonaniem Kotlin w procesie Gradle przeszła dla aplik
 | ABI i zawartość aplikacji | `arm64-v8a`, `armeabi-v7a`, `x86`, `x86_64`. Potwierdzono bibliotekę głosową ARM64 i dołączony rootfs. Test ZIP obu plików przeszedł. |
 | Scalony manifest | `com.wangzan101.mika.argus.pl.dev`, versionCode 100, targetSdk 35, osobne authorities. `ExternalScheduleReceiver` ma `INTERACT_ACROSS_USERS_FULL` oraz akcję `com.wangzan101.mika.argus.pl.dev.SCHEDULE`. |
 | JVM aplikacji | `:app:testDebugUnitTest` · 4 293 przeszły, 0 porażek, 0 pominięć. |
+| JVM rdzenia | `:core:test` · 4 592 przeszły, 0 porażek, 1 pominięcie. |
+| Spójność repozytorium | `:core:repoTest` · 51 przeszło, 0 porażek, 1 pominięcie. |
 
-Pliki binarne pozostały w środowisku testowym.
+Łącznie **8 936 testów JVM przeszło**, a dwa pominięto celowo. Są to `RescoreRecordedRuns.rescore` i `RescoreEvalRun.rescore`, uruchamiane z osobnym materiałem. Pliki binarne pozostały w środowisku testowym.
+
+Pełny `:app:lintDebug` zatrzymano na `lintAnalyzeDebug`, gdy analizator przez ponad sześć minut obciążał środowisko blisko limitu 8 GiB. Kompilacja, oba APK i wyniki JVM były wtedy gotowe. Zakończenie tego procesu zwolniło pamięć dla emulatora. Wynik pełnego lint ma status BLOCKED. Weryfikacja XML, scalonego manifestu i zasobów pozostaje odrębnym dowodem.
+
+### Sumy SHA-256 zapisów weryfikacji
+
+| Przebieg | SHA-256 logu |
+| --- | --- |
+| Bazowe testy repo | `3cac46e4dd2ae6a6294d06891493405591dad8e895fca40a14eed84bbeaf6392` |
+| Bazowe testy JVM aplikacji | `f6c258cbe72a48c21eede157db4f110d61ba272f529645816b1aa4ef663ee61d` |
+| Wstępne testy celowane | `e3cf4e0aa65780460846b802bfce2a2a04c632158a25264c69afd57f96db81c7` |
+| Końcowa kompilacja i JVM, przerwany lint | `92dde6fa63587253184f66fea829f974c7bac22e611b82b799325c988f3de7dc` |
+| Odczyt obu APK | `ad7637c483b53d91adee26116a0f87bbd7f011ec77ad8ef16f6f349068d6e8f4` |
+| CLI | `b426241c3c037392b0cc9821f6ec4e849fe2e9fccb0df9b4f2a034b4ff722d58` |
+| Instalacja i start na API 34 | `e59abe30b9011e4fee99bef2383d6be8de3a4488a3e0fcd6262ed045511fd542` |
+
+## Emulator Android 14
+
+**PARTIAL.** Emulator API 34 x86_64 wystartował w trybie TCG bez KVM. Pierwsze uruchomienia przekroczyły limit startu lub straciły proces przy ponownym połączeniu środowiska. Po dłuższym starcie system zgłosił `sys.boot_completed=1`, a `com.android.shell` miał `INTERACT_ACROSS_USERS_FULL`.
+
+`adb install -r --no-streaming` przekroczyło limit hosta, ale sesja instalatora była już zatwierdzona. Po jej zakończeniu sprawdzono rejestrację `.dev` i zgodność SHA-256 pliku na urządzeniu z plikiem zbudowanym lokalnie. Instalacja `.dev.test` zgłosiła `Success`. Android rozpoznał klasę startową, uruchomił proces aplikacji i zgłosił język `[pl]`.
+
+`uiautomator` początkowo zwrócił pusty korzeń. W późniejszej kontroli aktywnym ekranem pozostawał launcher. `am instrument` przekroczyło 180 s bez raportu przypadków, więc wynik instrumentacji ma status BLOCKED. Dziennik emulatora zawiera także awarię `com.android.systemui` związaną z nieważnym identyfikatorem subskrypcji. Brak podstaw do przypisania tej awarii kodowi Miki. Na emulatorze potwierdzono instalację, uruchomienie procesu i polskie ustawienie języka. Ekran powitalny, pełny przebieg instrumentacji i odbiór sprzętowy nie zostały potwierdzone.
 
 ## Odbiór T01–T12
 

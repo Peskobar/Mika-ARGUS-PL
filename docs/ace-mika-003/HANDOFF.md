@@ -21,6 +21,8 @@
 
 Zachowano identyfikator edycji `com.wangzan101.mika.argus.pl`, namespace, format kopii i serializację harmonogramu. Sygnały odbioru są w [TESTS.md](TESTS.md), obserwacje w [FINDINGS.md](FINDINGS.md), a decyzje i alternatywy w [DECISIONS.md](DECISIONS.md).
 
+Zaliczone wyniki obejmują 8 936 testów JVM, 107 testów CLI, 13 testów narzędzi tłumaczeń i budowę dwóch APK debug. Na emulatorze Androida 14 potwierdzono zainstalowany APK o oczekiwanej sumie i język `[pl]`. Pełny lint i wykonanie testów instrumentacyjnych pozostają bez pozytywnego wyniku po ograniczeniach opisanych w TESTS.
+
 ## Ryzyka i odbiór fizyczny
 
 - Bramka kosztowa dla wszystkich rzeczywistych transportów, zastępczych modeli, głosu, mediów, MCP i wtyczek pozostaje do wdrożenia. Podpisanie zgody powinno rozróżniać konto, model, rolę, endpoint, kolejne próby i konfigurację zmienioną po imporcie lub restarcie.
