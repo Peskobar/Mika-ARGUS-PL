@@ -6,14 +6,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.File
 
-/** README.md、docs/readme/README.zh-CN.md 里生成的段落(内置知识、服务商预设)和源头一致;不一致就跑 `./gradlew updateReadme`。 */
+/** README.en.md、docs/readme/README.zh-CN.md 里生成的段落(内置知识、服务商预设)和源头一致;不一致就跑 `./gradlew updateReadme`。 */
 class ReadmeSectionsTest {
     private val root = File("..").canonicalFile
 
     @Test fun readmeMatchesGenerated() {
         val readme = File(root, ReadmeSections.README).readText()
         val expected = ReadmeSections.render(readme, ReadmeSections.sections(root, english = true))
-        assertEquals("README.md 里生成的段落过期了,运行 ./gradlew updateReadme", expected, readme)
+        assertEquals("README.en.md 里生成的段落过期了,运行 ./gradlew updateReadme", expected, readme)
     }
 
     @Test fun chineseReadmeMatchesGenerated() {

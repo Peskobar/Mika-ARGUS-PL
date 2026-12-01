@@ -8,10 +8,10 @@ import java.io.File
 import java.security.MessageDigest
 
 /**
- * docs/readme/ 下的几份译文跟得上仓库首页的英文 README.md:
+ * docs/readme/ 下的几份译文跟得上英文 README.en.md:
  *  - 每份译文开头有 `<!-- translated-from: README.md @ <指纹> -->`,指纹是翻译时 README.md 的 [fingerprint];
- *    README.md 改了而译文没跟着改,这里失败并列出哪几份过期了;
- *  - 译文和 README.md 的 `## ` 小节一样多,用到的本地图片一样(各自按所在目录解析成仓库里的路径再比);网上的徽章图各语言自己写,不比。
+ *    README.en.md 改了而译文没跟着改,这里失败并列出哪几份过期了;
+ *  - 译文和 README.en.md 的 `## ` 小节一样多,用到的本地图片一样(各自按所在目录解析成仓库里的路径再比);网上的徽章图各语言自己写,不比。
  * 生成段落只在 README.md 和简体中文 [ReadmeSections.README_ZH] 里,由 [ReadmeSectionsTest] 守着;其他译文不能有。
  */
 class ReadmeTranslationsTest {
@@ -28,7 +28,7 @@ class ReadmeTranslationsTest {
                 else -> "$name 是从旧版 README.md($marker)翻译的;按 README.md 的改动更新译文,再把开头的 translated-from 改成 $current"
             }
         }
-        assertTrue("README 译文过期了(README.md 现在的指纹是 $current):\n" + stale.joinToString("\n"), stale.isEmpty())
+        assertTrue("README 译文过期了(README.en.md 现在的指纹是 $current):\n" + stale.joinToString("\n"), stale.isEmpty())
     }
 
     @Test fun translationsKeepStructure() {
@@ -37,16 +37,16 @@ class ReadmeTranslationsTest {
         val bad = TRANSLATIONS.flatMap { name ->
             val text = File(root, name).readText()
             listOfNotNull(
-                sections(text).takeIf { it != sections }?.let { "$name 有 $it 个 ## 小节,README.md 有 $sections 个" },
-                localImages(text, name).takeIf { it != images }?.let { "$name 的本地图片和 README.md 不一样:多了 ${it - images},少了 ${images - it}" },
+                sections(text).takeIf { it != sections }?.let { "$name 有 $it 个 ## 小节,README.en.md 有 $sections 个" },
+                localImages(text, name).takeIf { it != images }?.let { "$name 的本地图片和 README.en.md 不一样:多了 ${it - images},少了 ${images - it}" },
             )
         }
-        assertTrue("README 译文和 README.md 结构不一致:\n" + bad.joinToString("\n"), bad.isEmpty())
+        assertTrue("README 译文和 README.en.md 结构不一致:\n" + bad.joinToString("\n"), bad.isEmpty())
     }
 
     @Test fun translationsHaveNoGeneratedBlocks() {
         val bad = (TRANSLATIONS - ReadmeSections.README_ZH).filter { "<!-- generated:" in File(root, it).readText() }
-        assertTrue("生成段落只放在 README.md、${ReadmeSections.README_ZH},其他译文里换成指向它们的一句话:$bad", bad.isEmpty())
+        assertTrue("生成段落只放在 README.en.md、${ReadmeSections.README_ZH},其他译文里换成指向它们的一句话:$bad", bad.isEmpty())
     }
 
     @Test fun fingerprintIgnoresGeneratedBlocksAndLineEndings() {
