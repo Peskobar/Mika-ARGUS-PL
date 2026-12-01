@@ -99,7 +99,7 @@
     <string name="speech_bailian_singapore">Singapur</string>
     <string name="speech_bailian_enter_key">Wprowadź klucz Model Studio API</string>
     <string name="speech_bailian_keep_key">Pozostaw puste, aby zachować zapisany klucz</string>
-    <string name="speech_bailian_model_label">Modelka</string>
+    <string name="speech_bailian_model_label">Model</string>
     <string name="speech_bailian_other_model">Inne</string>
     <string name="speech_bailian_privacy">Zapisanie łączy raz w celu sprawdzenia klucza, bez wysyłania dźwięku. Gdy przytrzymasz, aby porozmawiać, dźwięk będzie przesyłany do Alibaba Cloud i rozliczany według czasu trwania. Klucz jest zaszyfrowany w tym telefonie.</string>
     <string name="speech_bailian_missing">Ustaw klucz Bailian API w Ustawieniach &gt; Model &gt; Mowa na tekst.</string>
