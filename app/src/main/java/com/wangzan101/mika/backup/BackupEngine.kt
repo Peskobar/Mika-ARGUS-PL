@@ -83,7 +83,9 @@ class BackupEngine(
             java.nio.file.StandardCopyOption.REPLACE_EXISTING)
     },
     private val maxBackupBytes: Long = MAX_BACKUP_BYTES,
+    private val journalDir: File = File(filesDir.parentFile, ".${filesDir.name}-backup-import-journal"),
 ) {
+    private val journal = ImportJournal(journalDir, listOf(filesDir, sharedPrefsDir))
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
     /** Files under [filesDir] whose whole content is one [KeyCipher] ciphertext (IV + data). */
@@ -118,6 +120,13 @@ class BackupEngine(
         private const val MANIFEST_PATH = "manifest.json"
         private const val PROVIDER_KEYS_PATH = "settings/provider-keys.json"
         private const val PROVIDER_KEYS_ALIAS = "mika-provider-keys"
+        private const val IMPORT_JOURNAL = "backup-import-journal"
+
+        /** Called during Application.attachBaseContext, before any stores read restored files. */
+        fun recoverPendingImport(context: android.content.Context) {
+            ImportJournal(File(context.noBackupFilesDir, IMPORT_JOURNAL),
+                listOf(context.filesDir, File(context.applicationInfo.dataDir, "shared_prefs"))).recover()
+        }
 
         fun create(context: android.content.Context): BackupEngine {
             val app = context.applicationContext
@@ -129,6 +138,7 @@ class BackupEngine(
                 appVersionCode = com.wangzan101.mika.BuildConfig.VERSION_CODE.toLong(),
                 readAppLanguage = { com.wangzan101.mika.i18n.AppLanguage.current(app).tag },
                 applyAppLanguage = { tag -> com.wangzan101.mika.i18n.AppLanguage.restoreTag(app, tag) },
+                journalDir = File(app.noBackupFilesDir, IMPORT_JOURNAL),
             )
         }
     }
@@ -145,7 +155,9 @@ class BackupEngine(
      * plaintext of every file; callers must not upload or log it. A file that cannot be
      * decrypted fails the whole export, except provider keys (see [BackupManifest.skippedProviderKeys]).
      */
-    fun export(output: OutputStream): BackupManifest {
+    fun export(output: OutputStream): BackupManifest = journal.importing { exportLocked(output) }
+
+    private fun exportLocked(output: OutputStream): BackupManifest {
         val entries = mutableListOf<BackupEntryInfo>()
         val decryptedPrefs = mutableMapOf<String, Map<String, String>>()
         val skippedProviderKeys = mutableListOf<String>()
@@ -255,7 +267,9 @@ class BackupEngine(
      * writing anything. When [replace] is false and this install already has data, refuses.
      * Returns the manifest of the restored backup.
      */
-    fun import(input: InputStream, replace: Boolean): BackupManifest {
+    fun import(input: InputStream, replace: Boolean): BackupManifest = journal.importing { importLocked(input, replace) }
+
+    private fun importLocked(input: InputStream, replace: Boolean): BackupManifest {
         val (manifest, payloads) = readBackup(input)
         if (!replace && hasExistingData()) {
             throw BackupException("This install already has chats and providers; import needs Replace all")
@@ -308,7 +322,7 @@ class BackupEngine(
                 staged += tmp to target
                 tmp.writeBytes(out)
             }
-            replaceFiles(staged, obsolete)
+            journal.replaceFiles(staged, obsolete, moveReplacing)
         } catch (e: Exception) {
             if (e is BackupException) throw e
             throw BackupException("Import failed: ${e.message}")
@@ -319,49 +333,11 @@ class BackupEngine(
         return manifest
     }
 
-    /** Preserve old files until every replacement and removal has succeeded. */
-    private fun replaceFiles(staged: List<Pair<File, File>>, obsolete: List<File>) {
-        val originals = linkedMapOf<File, File?>()
-        val applied = mutableListOf<File>()
-        val keep = mutableSetOf<File>()
-        try {
-            for (file in staged.map { it.second } + obsolete) {
-                val saved = if (file.exists()) File.createTempFile("previous-", ".tmp", file.parentFile) else null
-                originals[file] = saved
-                if (saved != null) {
-                    check(file.isFile) { "Expected a file at ${file.name}" }
-                    file.copyTo(saved, overwrite = true)
-                }
-            }
-            for ((tmp, file) in staged) {
-                moveReplacing(tmp, file)
-                applied += file
-            }
-            for (file in obsolete) {
-                if (java.nio.file.Files.deleteIfExists(file.toPath())) applied += file
-            }
-        } catch (failure: Exception) {
-            for (file in applied.asReversed()) {
-                val saved = originals[file]
-                try {
-                    if (saved == null) java.nio.file.Files.deleteIfExists(file.toPath())
-                    else moveReplacing(saved, file)
-                } catch (_: Exception) {
-                    keep += file
-                }
-            }
-            if (keep.isNotEmpty()) throw BackupException("Import and automatic recovery failed. Previous copies were kept where available.")
-            throw failure
-        } finally {
-            originals.filterKeys { it !in keep }.values.forEach { it?.delete() }
-        }
-    }
-
     /** Files to include, as (ZIP path, file), in deterministic order. */
     private fun collectFiles(): List<Pair<String, File>> {
         if (!filesDir.isDirectory) return emptyList()
         return filesDir.walkTopDown()
-            .onEnter { dir -> dir == filesDir || dir.name !in excludedDirs }
+            .onEnter { dir -> dir == filesDir || (dir.name !in excludedDirs && dir.canonicalFile != journalDir.canonicalFile) }
             .filter { it.isFile && !it.name.endsWith(".tmp") }
             .map { file -> "files/${file.relativeTo(filesDir).invariantSeparatorsPath}" to file }
             .sortedBy { it.first }
@@ -380,6 +356,9 @@ class BackupEngine(
         val canonicalTarget = target.canonicalFile
         if (!canonicalTarget.path.startsWith(canonicalRoot.path + File.separator)) {
             throw BackupException("Backup entry escapes its directory: $zipPath")
+        }
+        if (canonicalTarget.toPath().startsWith(journalDir.canonicalFile.toPath())) {
+            throw BackupException("Backup entry targets the private recovery journal")
         }
         return canonicalTarget
     }
