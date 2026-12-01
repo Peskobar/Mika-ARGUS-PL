@@ -50,6 +50,21 @@ class UnavailableApprovalTest {
     private fun reply(id: String, name: String, args: String = "{}") =
         ModelReply(listOf(Part.ToolCall(id, name, args)), StopReason.ToolUse, null)
 
+    @Test fun anAutonomousSettingDoesNotAuthorizeAnUnattendedAction() = runTest {
+        for (origin in listOf(RunOrigin.Trigger, RunOrigin.Channel, RunOrigin.Mcp)) {
+            val screen = DeniedPaymentScreen("Zapłać 25,00 zł")
+            val tools = toolDispatcher(screen)
+            tools.execute(Part.ToolCall("observe", "phone_observe", "{}"))
+            val sink = object : RunSink { override fun event(e: RunEvent) = Unit }
+            val executor = ActionExecutor(tools, OperationGuards(), confirmations = null, gate = {},
+                recorder = ActionRecorder(sink), provenance = RunProvenance(origin, Attendance.Unattended),
+                autonomous = true, approvals = ApprovalSettings { true })
+            val result = executor.run(Part.ToolCall("tap", "phone_tap", """{"ref":"@e1","snapshotId":"s1"}"""), Origin.Model(1))
+            assertEquals("approval_unavailable", (result as ActionOutcome.Refused).code)
+            assertEquals(0, screen.taps)
+        }
+    }
+
     @Test fun remoteDenialPreservesTargetAndReportsTheUnexecutedCall() = runTest {
         val screen = DeniedPaymentScreen("确认支付")
         val tools = toolDispatcher(screen)
