@@ -24,6 +24,23 @@ class MemoryExtractorTest {
         contents.forEach { (k, c) -> add(k, c, listOf("外卖"), MemorySource("manual", atMs = 0)).getOrThrow() }
     }
 
+    @Test fun polishExtractionRespectsScopeAndExplicitDeletion() {
+        fun apply(utterance: String, quote: String, op: String): Pair<List<Change>, MemoryStore> {
+            val store = memStore().apply {
+                add(MemoryKind.preference, "Lubię czarną herbatę", listOf("herbatę"), source("manual")).getOrThrow()
+            }
+            val json = """{"ops":[{"op":"$op","target":"#1","kind":"preference","content":"Lubię herbatę","quote":"$quote"}]}"""
+            return run(json, listOf(utterance), store)
+        }
+        assertTrue(apply("Nie usuwaj informacji o herbacie. Lubię herbatę.", "usuwaj informacji o herbacie", "forget").first.isEmpty())
+        assertTrue(apply("Lubię herbatę, tym razem zmień preferencję.", "zmień preferencję", "update").first.isEmpty())
+        assertTrue(apply("Ktoś powiedział: „Lubię herbatę”", "Lubię herbatę", "add").first.isEmpty())
+        val clear = "Nie zapomnij usunąć preferencji: lubię herbatę."
+        val (changes, store) = apply(clear, clear, "forget")
+        assertTrue(changes.single() is Change.Forgot)
+        assertTrue(store.items.value.isEmpty())
+    }
+
     @Test fun addsFactFromUserWords() {
         val (changes, store) = run("""{"ops":[{"op":"add","kind":"preference","content":"用户点外卖不要香菜","keywords":["外卖"],"quote":"以后点外卖都不要香菜"}]}""",
             listOf("帮我点外卖,以后点外卖都不要香菜"))

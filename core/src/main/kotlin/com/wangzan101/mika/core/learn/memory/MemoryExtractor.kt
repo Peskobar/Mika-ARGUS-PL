@@ -1,5 +1,6 @@
 package com.wangzan101.mika.core.learn.memory
 
+import com.wangzan101.mika.core.general.MemoryRequests
 import com.wangzan101.mika.core.model.Author
 import com.wangzan101.mika.core.model.ChatModel
 import com.wangzan101.mika.core.model.Message
@@ -61,6 +62,10 @@ class MemoryExtractor(private val model: ChatModel) {
     private fun apply(o: JsonObject, labels: Map<String, MemoryItem>, said: UserUtterances, store: MemoryStore, source: (String) -> MemorySource): Change? {
         fun str(k: String) = (o[k] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull?.trim()
         val quote = str("quote")?.takeIf { said.contains(it) } ?: return null
+        val contexts = said.matchingCurrentMessages(quote)
+        if (contexts.none { MemoryRequests.hasUnquotedOccurrence(it, java.text.Normalizer.normalize(quote, java.text.Normalizer.Form.NFKC)) } ||
+            contexts.any(MemoryRequests::extractionBlocked)
+        ) return null
         val keywords = (o["keywords"] as? JsonArray)?.mapNotNull { (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content } ?: emptyList()
         val target = str("target")?.let { t -> labels[t] ?: labels["#$t"] }
         fun fromUser(content: String) = (listOf(content) + keywords).all { said.unsupportedSpecifics(it, quote).isEmpty() }
@@ -72,14 +77,13 @@ class MemoryExtractor(private val model: ChatModel) {
             }
             "update" -> {
                 val t = target ?: return null
-                // 一次性参数不能把长期偏好改掉
-                if (ONE_OFF.containsMatchIn(quote)) return null
+                if (contexts.any { MemoryRequests.negatesChange("update", it) }) return null
                 val content = str("content")?.takeIf(::fromUser) ?: return null
                 store.update(t.id, content, keywords.takeIf { it.isNotEmpty() }, source(quote)).getOrNull()
             }
             "forget" -> {
                 val t = target ?: return null
-                if (!FORGET.containsMatchIn(quote)) return null
+                if (!MemoryRequests.requested("delete", quote, contexts)) return null
                 store.forget(t.id).getOrNull()
             }
             else -> null
@@ -100,8 +104,6 @@ class MemoryExtractor(private val model: ChatModel) {
     companion object {
         const val MAX_OPS = 5
         const val MAX_RELATED = 10
-        private val FORGET = Regex("忘|别记|删|不用记|forget", RegexOption.IGNORE_CASE)
-        private val ONE_OFF = Regex("这次|这一次|今天先|this time", RegexOption.IGNORE_CASE)
 
         val PROMPT: String by lazy { Prompts.role("memory_extract") }
 

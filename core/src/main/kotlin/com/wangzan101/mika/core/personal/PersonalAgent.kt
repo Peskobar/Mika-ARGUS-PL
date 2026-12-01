@@ -1,5 +1,7 @@
 package com.wangzan101.mika.core.personal
 
+import com.wangzan101.mika.core.general.MemoryRequests
+import com.wangzan101.mika.core.learn.memory.UserUtterances
 import com.wangzan101.mika.core.model.TokenEstimate
 import com.wangzan101.mika.core.model.*
 import kotlinx.coroutines.*
@@ -312,7 +314,14 @@ class PersonalAgent(
                 if (task.terminal) jsonResult("result", "任务已经结束。")
                 else jsonResult("result", actions.cancel(task.conversationId))
             }
-            "remember" -> jsonResult("result", actions.remember(arg("text"), source.text))
+            "remember" -> {
+                val quote = source.text
+                val text = arg("text")
+                require(MemoryRequests.explicitlyRemembers(quote)) { "An explicit request to remember is required." }
+                val utterances = UserUtterances().apply { add(quote) }
+                require(utterances.unsupportedSpecifics(text, quote).isEmpty()) { "Memory contains details absent from the message." }
+                jsonResult("result", actions.remember(text, quote))
+            }
             "recall_history" -> {
                 val query = arg("query").also { require(it.isNotBlank()) }
                 val found = state.value.messages.filter { it.role != "task" && it.conversationText().contains(query, ignoreCase = true) }.takeLast(12)

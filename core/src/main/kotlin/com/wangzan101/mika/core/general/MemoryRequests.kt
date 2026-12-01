@@ -528,6 +528,7 @@ internal object MemoryRequests {
     // Explicit Polish requests, including common spellings without diacritics.
     private val pl = Phrases(
         languages = listOf("pl"),
+        prepare = { polishDeleteReminder.replace(it, "usuń") },
         save = Regex(
             """\b(?:zapami[eę]taj|pami[eę]taj|nie\s+zapomnij|(?:zapisz|zachowaj)(?:\s+to)?\s+w\s+pami[eę]ci)\b""",
             RegexOption.IGNORE_CASE,
@@ -559,6 +560,39 @@ internal object MemoryRequests {
 
     /** 中英文以外的各块。新加一种语言:上面写一块,加进这里,再在 MemoryRequestsTest 里给它一组句子。 */
     private val others = listOf(ja, ko, ru, es, pt, tr, ar, fa, vi, id, pl)
+
+    private val polishDeleteReminder = Regex(
+        """\bnie\s+zapomnij\s+(?:usun[aą][cć]|skasowa[cć]|wymaza[cć]|wykre[śs]li[cć])\b""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val quoted = Regex("""„[^”\n]*”|“[^”\n]*”|«[^»\n]*»|"[^"\n]*"|「[^」\n]*」|『[^』\n]*』""")
+    private val oneOff = Regex(
+        """这次|這次|这一次|這一次|今天先|\bthis\s+time\b|\b(?:tym\s+razem|tylko\s+dzi[śs]|jednorazowo|w\s+tym\s+zadaniu)\b""",
+        RegexOption.IGNORE_CASE,
+    )
+    private val polishSaveStart = Regex(
+        """^(?:(?:prosz[eę]|miko)[,\s]+)*(?:zapami[eę]taj|pami[eę]taj|nie\s+zapomnij|(?:zapisz|zachowaj)(?:\s+to)?\s+w\s+pami[eę]ci)\b""",
+        RegexOption.IGNORE_CASE,
+    )
+
+    /** A personal tool turn needs a current, affirmative request outside quoted material. */
+    fun explicitlyRemembers(message: String): Boolean {
+        val command = quoted.replace(message, " ").trimStart()
+        if (extractionBlocked(command)) return false
+        return if (pl.asksToRemember(command) == true) polishSaveStart.containsMatchIn(command)
+        else asksToRemember(command)
+    }
+
+    fun extractionBlocked(message: String): Boolean =
+        oneOff.containsMatchIn(message) || (listOf(zhEn) + others).any { it.onlyAsking(message) || it.negatesRemember(message) }
+
+    fun negatesChange(op: String, message: String): Boolean = (listOf(zhEn) + others).any { it.negates(op, message) }
+
+    fun hasUnquotedOccurrence(message: String, quote: String): Boolean {
+        val ranges = quoted.findAll(message).map { it.range }.toList()
+        return generateSequence(message.indexOf(quote)) { message.indexOf(quote, it + 1) }
+            .takeWhile { it >= 0 }.any { start -> ranges.none { start in it } }
+    }
 
     /** 认得哪几种界面语言;MemoryRequestsTest 拿它对照 app 的 values-<语言> 目录,两边不能脱节。 */
     internal val languages: List<String> get() = (listOf(zhEn) + others).flatMap { it.languages }

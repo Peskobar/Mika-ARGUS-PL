@@ -5,6 +5,13 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class MemoryIndexTest {
+    @Test fun polishCanonicalEquivalenceAndHanRemainSearchable() {
+        assertEquals(listOf("żółć", "ąę", "12"), Tokenize.terms("Z\u0307O\u0301ŁC\u0301 ĄĘ 12"))
+        assertEquals(listOf("𠀀香", "香菜", "𠀀", "香", "菜"), Tokenize.terms("𠀀香菜", withUnigrams = true))
+        val target = mem("Ceramika szkliwiona na żółto", keywords = listOf("żółto"))
+        assertEquals(target, MemoryIndex(listOf(target)).search("Z\u0307O\u0301ŁTO", 3).single().first)
+    }
+
     @Test fun tokenizeBigramsSingleHanAndWords() {
         assertEquals(listOf("不要", "要香", "香菜"), Tokenize.terms("不要香菜"))
         assertEquals(listOf("香"), Tokenize.terms("香"))

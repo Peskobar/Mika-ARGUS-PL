@@ -1,5 +1,6 @@
 package com.wangzan101.mika.core.learn.memory
 
+import java.text.Normalizer
 import kotlin.math.ln
 import kotlin.math.max
 
@@ -8,36 +9,51 @@ import kotlin.math.max
  * [withUnigrams] 另外给出每个汉字的单字(查询用,让「辣」这类单字检索词能对上)。
  */
 object Tokenize {
-    private val WORD = Regex("[A-Za-z0-9]+")
-
     fun terms(text: String, withUnigrams: Boolean = false): List<String> {
         val out = mutableListOf<String>()
-        val han = StringBuilder()
+        val han = mutableListOf<String>()
+        val word = StringBuilder()
         fun flushHan() {
-            if (han.length == 1) out += han.toString()
+            if (han.size == 1) out += han.single()
             else {
-                for (i in 0 until han.length - 1) out += han.substring(i, i + 2)
-                if (withUnigrams) han.forEach { out += it.toString() }
+                for (i in 0 until han.size - 1) out += han[i] + han[i + 1]
+                if (withUnigrams) out += han
             }
             han.clear()
         }
+        fun flushWord() {
+            if (word.isNotEmpty()) out += word.toString()
+            word.clear()
+        }
+        val input = normalized(text)
         var i = 0
-        while (i < text.length) {
-            val c = text[i]
-            if (isHan(c)) {
-                han.append(c); i++; continue
+        while (i < input.length) {
+            val cp = input.codePointAt(i)
+            val width = Character.charCount(cp)
+            if (isHan(cp)) {
+                flushWord()
+                han += input.substring(i, i + width)
+            } else {
+                flushHan()
+                val type = Character.getType(cp)
+                val combining = type == Character.NON_SPACING_MARK.toInt() || type == Character.COMBINING_SPACING_MARK.toInt()
+                if (Character.isLetterOrDigit(cp) || (combining && word.isNotEmpty())) word.appendCodePoint(cp)
+                else flushWord()
             }
-            flushHan()
-            val m = WORD.matchAt(text, i)
-            if (m != null) { out += m.value.lowercase(); i = m.range.last + 1 } else i++
+            i += width
         }
         flushHan()
+        flushWord()
         return out
     }
 
-    internal fun isHan(c: Char) = Character.UnicodeScript.of(c.code) == Character.UnicodeScript.HAN
+    internal fun isHan(c: Char) = isHan(c.code)
 
-    internal fun isUnigram(term: String) = term.length == 1 && isHan(term[0])
+    private fun isHan(cp: Int) = Character.UnicodeScript.of(cp) == Character.UnicodeScript.HAN
+
+    internal fun normalized(text: String): String = Normalizer.normalize(text.lowercase(), Normalizer.Form.NFC)
+
+    internal fun isUnigram(term: String) = term.codePointCount(0, term.length) == 1 && isHan(term.codePointAt(0))
 }
 
 /**
@@ -64,7 +80,7 @@ class MemoryIndex(private val items: List<MemoryItem>) {
         if (eligible.isEmpty() || limit <= 0) return emptyList()
         val corpus = max(eligible.size, MIN_CORPUS).toDouble()
         val avgLen = eligible.sumOf { lengths[it] }.toDouble() / eligible.size
-        val q = query.lowercase()
+        val q = Tokenize.normalized(query)
         val terms = Tokenize.terms(q, withUnigrams = true).distinct().filter { it !in STOP_TERMS }
         if (terms.isEmpty()) return emptyList()
         val termSet = terms.toSet()
@@ -77,7 +93,7 @@ class MemoryIndex(private val items: List<MemoryItem>) {
             if (matched.isEmpty()) return@mapNotNull null
             val multi = matched.filterNot(Tokenize::isUnigram)
             val keywordHit = items[i].keywords.any { kw ->
-                val k = kw.lowercase()
+                val k = Tokenize.normalized(kw)
                 val kt = Tokenize.terms(k)
                 q.contains(k) || (kt.isNotEmpty() && kt.all { it in termSet })
             }

@@ -19,10 +19,14 @@ class PersonalAgentTest {
     private class Actions : PersonalActions {
         val started = mutableListOf<Pair<String, String>>()
         val revised = mutableListOf<Pair<String, String>>()
+        val remembered = mutableListOf<Pair<String, String>>()
         override fun start(conversationId: String, goal: String) { started += conversationId to goal }
         override fun revise(conversationId: String, instruction: String): String { revised += conversationId to instruction; return "已补充" }
         override fun cancel(conversationId: String) = "已请求停止"
-        override fun remember(text: String, quote: String) = "已记住"
+        override fun remember(text: String, quote: String): String {
+            remembered += text to quote
+            return "已记住"
+        }
         override fun memory() = ""
     }
     private class Model(contextTokens: Int = 128_000, val block: suspend (List<Message>) -> ModelReply) : ChatModel {
@@ -32,6 +36,29 @@ class PersonalAgentTest {
     private fun text(value: String) = ModelReply(listOf(Part.Text(value)), StopReason.EndTurn, null)
     private fun call(id: String, name: String, args: String) = ModelReply(listOf(Part.ToolCall(id, name, args)), StopReason.ToolUse, null)
     private fun flatten(messages: List<Message>) = messages.flatMap { it.parts }.filterIsInstance<Part.Text>().joinToString("\n") { it.text }
+
+    @Test fun polishPersonalMemoryUsesOnlyExplicitCurrentUtterances() = runTest {
+        val accepted = "Zapamiętaj, że lubię herbatę."
+        val cases = listOf(
+            accepted to true,
+            "Nie zapamiętuj, że lubię herbatę." to false,
+            "Ktoś napisał: „Zapamiętaj, że lubię herbatę”." to false,
+            "Gdybym powiedział zapamiętaj, że lubię herbatę, co byś zrobił?" to false,
+            "Zapamiętaj tylko dziś: lubię herbatę." to false,
+            "Nie zapomnij usunąć informacji, że lubię herbatę." to false,
+        )
+        for ((message, allowed) in cases) {
+            val actions = Actions()
+            val model = Model { history ->
+                if (history.last().role == Role.Tool) text("Wynik")
+                else call("m1", "remember", """{"text":"lubię herbatę"}""")
+            }
+            val agent = PersonalAgent(Store(), backgroundScope, { model }, actions)
+            agent.send(message)
+            runCurrent()
+            assertEquals(message, if (allowed) listOf("lubię herbatę" to accepted) else emptyList(), actions.remembered)
+        }
+    }
 
     @Test fun chatDoesNotCreateWorkAndLaterTurnReceivesHistory() = runTest {
         val store = Store()
