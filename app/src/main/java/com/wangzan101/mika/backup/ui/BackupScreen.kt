@@ -35,7 +35,6 @@ import com.wangzan101.mika.ui.components.TileTone
 import com.wangzan101.mika.ui.theme.MikaIcons
 import com.wangzan101.mika.ui.theme.MikaTheme
 import com.wangzan101.mika.ui.theme.MikaType
-import java.io.ByteArrayInputStream
 import java.io.IOException
 import java.time.LocalDate
 import kotlinx.coroutines.Dispatchers
@@ -62,13 +61,13 @@ fun BackupScreen(onBack: () -> Unit) {
     var pendingImportUri by remember { mutableStateOf<Uri?>(null) }
     var pendingManifest by remember { mutableStateOf<BackupManifest?>(null) }
     var importedManifest by remember { mutableStateOf<BackupManifest?>(null) }
+    var confirmExport by remember { mutableStateOf(false) }
 
     suspend fun doImport(uri: Uri, replace: Boolean) {
         try {
             val manifest = withContext(Dispatchers.IO) {
-                val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                context.contentResolver.openInputStream(uri)?.use { engine.import(it, replace) }
                     ?: throw IOException("Could not open the backup file")
-                engine.import(ByteArrayInputStream(bytes), replace)
             }
             importedManifest = manifest
         } catch (e: BackupException) {
@@ -122,9 +121,8 @@ fun BackupScreen(onBack: () -> Unit) {
             status = null
             try {
                 val manifest = withContext(Dispatchers.IO) {
-                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                    context.contentResolver.openInputStream(uri)?.use(engine::inspect)
                         ?: throw IOException("Could not open the backup file")
-                    engine.inspect(ByteArrayInputStream(bytes))
                 }
                 if (engine.hasExistingData()) {
                     pendingImportUri = uri
@@ -159,12 +157,7 @@ fun BackupScreen(onBack: () -> Unit) {
         GroupCard {
             ListRow(
                 MikaIcons.Download, stringResource(R.string.backup_export),
-                first = true, onClick = {
-                    if (!busy) {
-                        val name = "mika-backup-${BuildConfig.VERSION_NAME}-${LocalDate.now()}.zip"
-                        exportLauncher.launch(name)
-                    }
-                },
+                first = true, onClick = { if (!busy) confirmExport = true },
             ) { }
             ListRow(
                 MikaIcons.Archive, stringResource(R.string.backup_import),
@@ -180,6 +173,23 @@ fun BackupScreen(onBack: () -> Unit) {
             stringResource(R.string.backup_restart_note),
             Modifier.padding(top = 12.dp),
             style = MikaType.Hint, color = MikaTheme.colors.ink3,
+        )
+    }
+
+    if (confirmExport) {
+        MikaDialog(
+            onDismissRequest = { confirmExport = false },
+            title = { Text(stringResource(R.string.backup_warning_title)) },
+            text = { Text(stringResource(R.string.backup_warning_body)) },
+            confirmButton = {
+                TextButton({
+                    confirmExport = false
+                    exportLauncher.launch("mika-backup-${BuildConfig.VERSION_NAME}-${LocalDate.now()}.zip")
+                }) { Text(stringResource(R.string.backup_export)) }
+            },
+            dismissButton = {
+                TextButton({ confirmExport = false }) { Text(stringResource(R.string.cancel)) }
+            },
         )
     }
 

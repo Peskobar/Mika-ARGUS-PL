@@ -78,6 +78,11 @@ class BackupEngine(
     private val appVersionCode: Long = 0,
     private val readAppLanguage: () -> String? = { null },
     private val applyAppLanguage: (String?) -> Unit = {},
+    private val moveReplacing: (File, File) -> Unit = { from, to ->
+        java.nio.file.Files.move(from.toPath(), to.toPath(), java.nio.file.StandardCopyOption.ATOMIC_MOVE,
+            java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    },
+    private val maxBackupBytes: Long = MAX_BACKUP_BYTES,
 ) {
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
 
@@ -149,16 +154,16 @@ class BackupEngine(
         var totalBytes = 0L
         fun charge(bytes: Long, label: String) {
             totalBytes += bytes
-            if (totalBytes > MAX_BACKUP_BYTES) {
+            if (totalBytes > maxBackupBytes) {
                 throw BackupException(
-                    "Backup would be too large (over ${MAX_BACKUP_BYTES / (1024 * 1024)} MB): $label",
+                    "Backup would be too large (limit $maxBackupBytes bytes): $label",
                 )
             }
         }
         fun refuseOversize(file: File, label: String) {
-            if (totalBytes + file.length() > MAX_BACKUP_BYTES) {
+            if (totalBytes + file.length() > maxBackupBytes) {
                 throw BackupException(
-                    "Backup would be too large (over ${MAX_BACKUP_BYTES / (1024 * 1024)} MB): $label",
+                    "Backup would be too large (limit $maxBackupBytes bytes): $label",
                 )
             }
         }
@@ -260,6 +265,7 @@ class BackupEngine(
         // before temporary imports appear in the tree. Excluded data stays outside
         // the replacement scope, just as it is outside the export scope.
         val targets = manifest.entries.associate { it.path to targetFile(it.path) }
+        if (targets.values.toSet().size != targets.size) throw BackupException("Backup entries share a destination")
         val obsolete = if (replace) {
             val retained = targets.values.toSet()
             val prefs = sharedPrefsDir.listFiles()?.filter { it.isFile && it.name.endsWith(".xml") }.orEmpty()
@@ -298,27 +304,57 @@ class BackupEngine(
                     else -> bytes
                 }
                 target.parentFile?.mkdirs()
-                val tmp = File(target.parentFile, "${target.name}.import-tmp")
-                tmp.writeBytes(out)
+                val tmp = File.createTempFile("import-", ".tmp", target.parentFile)
                 staged += tmp to target
+                tmp.writeBytes(out)
             }
-            staged.forEach { (tmp, target) ->
-                if (target.exists() && !target.delete()) {
-                    throw BackupException("Could not replace ${target.name}")
-                }
-                if (!tmp.renameTo(target)) throw BackupException("Could not write ${target.name}")
-            }
-            // Do not delete old-only data if validation, encryption or staging fails.
-            obsolete.forEach { old ->
-                if (old.exists() && !old.delete()) throw BackupException("Could not remove ${old.name}")
-            }
+            replaceFiles(staged, obsolete)
         } catch (e: Exception) {
-            staged.forEach { (tmp, _) -> tmp.delete() }
             if (e is BackupException) throw e
             throw BackupException("Import failed: ${e.message}")
+        } finally {
+            staged.forEach { (tmp, _) -> tmp.delete() }
         }
         if (manifest.appLanguageTag != null) applyAppLanguage(manifest.appLanguageTag)
         return manifest
+    }
+
+    /** Preserve old files until every replacement and removal has succeeded. */
+    private fun replaceFiles(staged: List<Pair<File, File>>, obsolete: List<File>) {
+        val originals = linkedMapOf<File, File?>()
+        val applied = mutableListOf<File>()
+        val keep = mutableSetOf<File>()
+        try {
+            for (file in staged.map { it.second } + obsolete) {
+                val saved = if (file.exists()) File.createTempFile("previous-", ".tmp", file.parentFile) else null
+                originals[file] = saved
+                if (saved != null) {
+                    check(file.isFile) { "Expected a file at ${file.name}" }
+                    file.copyTo(saved, overwrite = true)
+                }
+            }
+            for ((tmp, file) in staged) {
+                moveReplacing(tmp, file)
+                applied += file
+            }
+            for (file in obsolete) {
+                if (java.nio.file.Files.deleteIfExists(file.toPath())) applied += file
+            }
+        } catch (failure: Exception) {
+            for (file in applied.asReversed()) {
+                val saved = originals[file]
+                try {
+                    if (saved == null) java.nio.file.Files.deleteIfExists(file.toPath())
+                    else moveReplacing(saved, file)
+                } catch (_: Exception) {
+                    keep += file
+                }
+            }
+            if (keep.isNotEmpty()) throw BackupException("Import and automatic recovery failed. Previous copies were kept where available.")
+            throw failure
+        } finally {
+            originals.filterKeys { it !in keep }.values.forEach { it?.delete() }
+        }
     }
 
     /** Files to include, as (ZIP path, file), in deterministic order. */
@@ -401,17 +437,26 @@ class BackupEngine(
         val payloads = mutableListOf<Pair<String, ByteArray>>()
         var total = 0L
         var manifestBytes: ByteArray? = null
+        val seenPaths = mutableSetOf<String>()
         try {
             ZipInputStream(input).use { zip ->
+                val chunk = ByteArray(8192)
                 while (true) {
                     val entry = zip.nextEntry ?: break
                     val name = entry.name
                     if (name.isBlank() || name.contains("..") || name.contains('\\') || name.startsWith("/") || name.endsWith("/")) {
                         throw BackupException("Backup has an unsafe entry name: $name")
                     }
-                    val bytes = ByteArrayOutputStream().also { out -> zip.copyTo(out) }.toByteArray()
-                    total += bytes.size
-                    if (total > MAX_BACKUP_BYTES) throw BackupException("Backup is too large (over 128 MB)")
+                    if (!seenPaths.add(name)) throw BackupException("Backup contains $name twice")
+                    val out = ByteArrayOutputStream()
+                    while (true) {
+                        val read = zip.read(chunk)
+                        if (read < 0) break
+                        total += read
+                        if (total > maxBackupBytes) throw BackupException("Backup is too large (limit $maxBackupBytes bytes)")
+                        out.write(chunk, 0, read)
+                    }
+                    val bytes = out.toByteArray()
                     if (name == MANIFEST_PATH) manifestBytes = bytes else payloads += name to bytes
                     zip.closeEntry()
                 }

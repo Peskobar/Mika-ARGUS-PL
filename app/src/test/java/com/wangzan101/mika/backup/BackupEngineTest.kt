@@ -42,6 +42,45 @@ class BackupEngineTest {
 
     private fun b64(bytes: ByteArray): String = Base64.getEncoder().encodeToString(bytes)
 
+    @Test fun failedSecondReplacementRestoresFirstFileAndKeepsOldOnlyData() {
+        val source = tmp.newFolder("incoming")
+        source.write("conversations/a.json", "incoming a")
+        source.write("conversations/b.json", "incoming b")
+        val bytes = ByteArrayOutputStream().also {
+            engine(source, tmp.newFolder("incoming-prefs"), exportCipher).export(it)
+        }.toByteArray()
+        val target = tmp.newFolder("current")
+        val a = target.write("conversations/a.json", "old a")
+        val b = target.write("conversations/b.json", "old b")
+        val untouched = target.write("conversations/c.json", "old c")
+        var moves = 0
+        val importer = BackupEngine(target, tmp.newFolder("current-prefs"), { importCipher }, moveReplacing = { from, to ->
+            if (++moves == 2) throw java.io.IOException("synthetic replacement error")
+            java.nio.file.Files.move(from.toPath(), to.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+        })
+        val error = runCatching { importer.import(ByteArrayInputStream(bytes), replace = true) }.exceptionOrNull()
+        assertTrue(error is BackupException)
+        assertEquals(3, moves)
+        assertEquals("old a", a.readText())
+        assertEquals("old b", b.readText())
+        assertEquals("old c", untouched.readText())
+        assertFalse(target.walkTopDown().any { it.name.endsWith(".tmp") })
+    }
+
+    @Test fun streamingImportLimitsTheInflatedPayload() {
+        val bytes = ByteArrayOutputStream().also { out ->
+            java.util.zip.ZipOutputStream(out).use { zip ->
+                zip.putNextEntry(java.util.zip.ZipEntry("files/conversations/large.json"))
+                zip.write(ByteArray(16_384))
+                zip.closeEntry()
+            }
+        }.toByteArray()
+        assertTrue(bytes.size < 256)
+        val backup = BackupEngine(tmp.newFolder(), tmp.newFolder(), { importCipher }, maxBackupBytes = 256)
+        val error = runCatching { backup.inspect(ByteArrayInputStream(bytes)) }.exceptionOrNull()
+        assertTrue(error is BackupException && error.message.orEmpty().contains("limit 256 bytes"))
+    }
+
     /** A realistic source install: plain files, encrypted files, and encrypted prefs values. */
     private fun buildSource(filesDir: File, prefsDir: File) {
         filesDir.write("settings/providers.json", """{"services":[],"providers":[{"id":"c1"}]}""")
