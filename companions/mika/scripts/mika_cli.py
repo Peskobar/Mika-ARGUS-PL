@@ -27,6 +27,8 @@ import uuid
 VERSION = "0.1.0"
 API = "/api/v1"
 DEFAULT_PACKAGE = "com.wangzan101.mika"
+ARGUS_PACKAGE = "com.wangzan101.mika.argus.pl"
+MIKA_PACKAGES = {base + suffix for base in (DEFAULT_PACKAGE, ARGUS_PACKAGE) for suffix in ("", ".dev", ".logs")}
 # Stable entry point kept in the APK for the CLI; internal classes behind it may move.
 SCREEN_INSPECT = "com.wangzan101.mika.shell.ScreenInspectMain"
 SCREEN_ERRORS = {
@@ -279,6 +281,21 @@ def progress(args, message):
         print("mika: " + message, file=sys.stderr, flush=True)
 
 
+def select_mika_package(args, adb):
+    requested = getattr(args, "mika_package", None)
+    if requested:
+        return requested
+    installed = adb.run("shell", "pm", "list", "packages", DEFAULT_PACKAGE)
+    candidates = sorted({line.removeprefix("package:").strip() for line in installed.splitlines()
+                         if line.startswith("package:")} & MIKA_PACKAGES)
+    if not candidates:
+        raise CliError("package_selection", "Mika was not found on the selected phone. If it uses a custom build ID, pass --package.")
+    if len(candidates) != 1:
+        raise CliError("package_selection", "More than one Mika installation is present. Choose --package PACKAGE.",
+                       packages=candidates)
+    return candidates[0]
+
+
 @contextlib.contextmanager
 def connection(args, secrets):
     if args.url:
@@ -295,11 +312,11 @@ def connection(args, secrets):
     if args.token_file:
         raise CliError("arguments", "--token-file requires --url; ADB reads the current token from the phone.")
     adb = Adb(args.adb, args.device or os.environ.get("ANDROID_SERIAL"), getattr(args, "adb_server_port", None))
-    package = getattr(args, "mika_package", DEFAULT_PACKAGE)
-    phone_files = f"/sdcard/Android/data/{package}/files"
     progress(args, "starting ADB server...")
     adb.start_server()
     adb.select()
+    package = select_mika_package(args, adb)
+    phone_files = f"/sdcard/Android/data/{package}/files"
     if args.command == "connect":
         progress(args, "running phone bootstrap...")
         try:
@@ -544,10 +561,10 @@ def inspect_screen(args):
     if args.url or args.token_file:
         raise CliError("arguments", "screen reads the screen over ADB; it does not use --url or --token-file.")
     adb = Adb(args.adb, args.device or os.environ.get("ANDROID_SERIAL"), getattr(args, "adb_server_port", None))
-    package = getattr(args, "mika_package", DEFAULT_PACKAGE)
     progress(args, "starting ADB server...")
     adb.start_server()
     adb.select()
+    package = select_mika_package(args, adb)
     try:
         paths = adb.run("shell", "pm", "path", package).splitlines()
     except CliError as exc:
@@ -764,7 +781,7 @@ def parser():
     common.add_argument("--request-timeout", type=request_timeout, default=argparse.SUPPRESS, help="HTTP timeout in seconds (default: 15; bounded waits get at least timeout + 5)")
     connection_options = Parser(add_help=False, parents=[common])
     connection_options.add_argument("--package", dest="mika_package", type=application_id, default=argparse.SUPPRESS,
-                                    help=f"Mika application ID for ADB (default: {DEFAULT_PACKAGE})")
+                                    help="Mika application ID for ADB (automatically selected when exactly one edition is installed)")
     p = Parser(prog="mika", description="Delegate tasks to Mika on Android using task API v1.",
                parents=[connection_options])
     p.add_argument("--version", action="version", version="mika " + VERSION)

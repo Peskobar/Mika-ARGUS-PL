@@ -147,6 +147,9 @@ elif args[:2] == ["shell", "cat"]:
     print(json.dumps(cfg["info"]))
 elif args[:3] == ["shell", "pm", "path"]:
     print(cfg.get("apk_path", "package:/data/app/~~x/com.wangzan101.mika/base.apk"))
+elif args[:4] == ["shell", "pm", "list", "packages"]:
+    for package in cfg.get("installed_packages", ["com.wangzan101.mika"]):
+        print("package:" + package)
 elif args[:1] == ["exec-out"]:
     if "screen_stdout" in cfg:
         # What the phone sends back verbatim: exec-out mixes the remote stderr into stdout.
@@ -446,6 +449,20 @@ else:
                 ["shell", "cat", root + "/mcp-usb.json"],
             ], package_calls)
             self.assertEqual(2, calls().count(["-s", "phone-a", "forward", "tcp:0", "tcp:8766"]))
+
+    def test_adb_detects_the_only_argus_installation_and_refuses_ambiguous_defaults(self):
+        argus = "com.wangzan101.mika.argus.pl"
+        original = "com.wangzan101.mika"
+        with api() as server:
+            adb, env, _, calls = self.fake_adb(server, installed_packages=[argus, "com.wangzan101.mikashop"])
+            result, body = self.invoke("connect", "--adb", str(adb), env=env)
+            self.assertEqual(0, result.returncode, body)
+            self.assertIn(["-s", "phone-a", "shell", "sh", f"/sdcard/Android/data/{argus}/files/connect-computer.sh"], calls())
+            adb, env, _, calls = self.fake_adb(server, installed_packages=[argus, original])
+            result, body = self.invoke("connect", "--adb", str(adb), env=env)
+            self.assertNotEqual(0, result.returncode)
+            self.assertEqual("package_selection", body["error"]["code"])
+            self.assertFalse(any(c[2:4] in (["shell", "sh"], ["shell", "cat"], ["forward", "tcp:0"]) for c in calls()))
 
     def test_adb_rejects_invalid_mika_packages_before_starting_adb(self):
         with api() as server:
