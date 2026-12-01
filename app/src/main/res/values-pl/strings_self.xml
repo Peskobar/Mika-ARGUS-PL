@@ -4,7 +4,7 @@
     <string name="settings_self_operate_sub">Nadal pyta przed otwarciem linków w przeglądarce.</string>
     <string name="settings_pip_operate">Obsługuj bezpośrednio mały widok</string>
     <string name="settings_external_schedule">Pozwól skryptom tworzyć zaplanowane zadania</string>
-    <string name="settings_external_schedule_sub">Inne aplikacje mogą przesyłać zadania poprzez transmisję, z ograniczoną szybkością i oznaczane jako utworzone przez skrypt.</string>
+    <string name="settings_external_schedule_sub">Pozwala sparowanej powłoce ADB dodawać zadania do tej instalacji. Liczba zgłoszeń jest ograniczona.</string>
     <string name="self_notify_channel">Działania Mika</string>
     <string name="self_notify_channel_desc">Co Mika otwiera lub prosi o wyświetlenie</string>
     <string name="self_notify_open">Zobacz</string>

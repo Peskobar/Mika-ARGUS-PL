@@ -508,12 +508,13 @@
         </receiver>
         <receiver android:name=".task.TriggerAlarmReceiver" android:exported="false" />
 
-        <!-- 外部脚本建任务的广播入口:对外开放(无权限),由「允许外部脚本建任务」开关 + 每分钟限流 + 来源标记把关 -->
+        <!-- External scheduling reuses the ADB shell boundary used by the MCP service. -->
         <receiver
             android:name=".task.ExternalScheduleReceiver"
-            android:exported="true">
+            android:exported="true"
+            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL">
             <intent-filter>
-                <action android:name="com.wangzan101.mika.SCHEDULE" />
+                <action android:name="${applicationId}.SCHEDULE" />
             </intent-filter>
         </receiver>
         <receiver android:name=".teach.TeachReceiver" android:exported="false" />

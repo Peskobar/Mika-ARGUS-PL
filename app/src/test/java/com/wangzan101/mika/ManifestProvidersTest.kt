@@ -75,6 +75,24 @@ class ManifestProvidersTest {
         assertEquals("android.permission.BIND_JOB_SERVICE", service.getAttributeNS(androidNs, "permission"))
     }
 
+    @Test
+    fun externalSchedulingRequiresShellPermissionAndUsesTheInstalledPackage() {
+        val doc = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
+            .newDocumentBuilder().parse(File("src/main/AndroidManifest.xml"))
+        val receivers = doc.getElementsByTagName("receiver")
+        val receiver = (0 until receivers.length).map { receivers.item(it) as Element }
+            .single { it.getAttributeNS(androidNs, "name") == ".task.ExternalScheduleReceiver" }
+        assertEquals("true", receiver.getAttributeNS(androidNs, "exported"))
+        assertEquals("android.permission.INTERACT_ACROSS_USERS_FULL", receiver.getAttributeNS(androidNs, "permission"))
+        val actions = receiver.getElementsByTagName("action")
+        assertEquals(1, actions.length)
+        val template = (actions.item(0) as Element).getAttributeNS(androidNs, "name")
+        assertEquals("\${applicationId}.SCHEDULE", template)
+        listOf("com.wangzan101.mika", "com.wangzan101.mika.argus.pl", "com.wangzan101.mika.argus.pl.dev").forEach { pkg ->
+            assertEquals(template.replace("\${applicationId}", pkg), com.wangzan101.mika.task.ExternalSchedule.action(pkg))
+        }
+    }
+
     /** 清单里登记的组件都按全名找得到类(搬了代码的入口留着同名的薄壳)。 */
     @Test
     fun everyComponentClassExists() {

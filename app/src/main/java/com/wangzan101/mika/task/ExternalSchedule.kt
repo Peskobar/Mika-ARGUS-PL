@@ -16,11 +16,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
 /**
- * 外部脚本经广播(com.wangzan101.mika.SCHEDULE)建定时任务的入口。
+ * Receives scheduling requests from an authorized ADB shell for this installation.
  * 广播是 fire-and-forget,没有返回值:拒绝原因写进 logcat,绝不静默排队。
  */
 object ExternalSchedule {
-    const val ACTION = "com.wangzan101.mika.SCHEDULE"
+    fun action(packageName: String): String = "$packageName.SCHEDULE"
 
     /** 每分钟最多接几条;超过直接拒绝,不排队。 */
     private const val LIMIT_PER_MINUTE = 5
@@ -89,7 +89,7 @@ object ExternalSchedule {
 /** 接外部脚本的广播:prompt 必填,at 可选(ISO 8601 带时区,缺省立即执行)。 */
 class ExternalScheduleReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action != ExternalSchedule.ACTION) return
+        if (intent.action != ExternalSchedule.action(context.packageName)) return
         val pending = goAsync()
         CoroutineScope(Dispatchers.IO).launch {
             try {
