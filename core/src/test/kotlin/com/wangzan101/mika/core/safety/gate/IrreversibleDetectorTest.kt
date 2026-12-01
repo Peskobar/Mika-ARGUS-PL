@@ -24,6 +24,25 @@ private fun args(json: String): JsonObject = Json.parseToJsonElement(json).jsonO
 class IrreversibleDetectorTest {
     private val d = IrreversibleDetector
 
+    @Test fun polishControlsAreClassifiedWithoutTheInterfaceLocale() {
+        val labels = mapOf("ZAPŁAĆ 25,00 zł" to IrrevAction.pay, "Złóż zamówienie" to IrrevAction.order,
+            "Wyślij wiadomość" to IrrevAction.send, "Usuń rozmowę" to IrrevAction.delete)
+        val tap = args("""{"ref":"@e1","snapshotId":"s1"}""")
+        val button = listOf(0, 900, 999, 980)
+        labels.forEach { (text, action) ->
+            assertEquals(text, action, d.classify("phone_tap", tap, snap(el("@e1", text, button)))?.action)
+        }
+        listOf("Płatność kartą", "Nie usuwaj", "Wysłane", "Historia zakupów", "Szczegóły przelewu").forEach {
+            assertNull(it, d.classify("phone_tap", tap, snap(el("@e1", it, button))))
+        }
+        val confirm = el("@e1", "Potwierdź", button)
+        val total = el("@e2", "Do zapłaty: 1 234,50 zł", listOf(0, 820, 999, 870), clickable = false)
+        val payment = el("@e3", "Metoda płatności", listOf(0, 650, 999, 710), clickable = false)
+        assertEquals(IrrevAction.pay, d.classify("phone_tap", tap, snap(confirm, total, payment))?.action)
+        assertEquals(IrrevAction.order, d.classify("phone_tap", tap, snap(confirm, total))?.action)
+        assertNull(d.classify("phone_tap", tap, snap(confirm)))
+    }
+
     @Test fun chineseSendButton() {
         val s = snap(el("@e1", "发送", listOf(800, 900, 990, 990)), el("@e2", "发送(1)", listOf(0, 0, 100, 100)), el("@e3", "确认支付", listOf(0, 200, 100, 300)))
         assertEquals(Irreversible(IrrevAction.send, "发送"), d.classify("phone_tap", args("""{"ref":"@e1","snapshotId":"s1"}"""), s))

@@ -5,7 +5,6 @@ import com.wangzan101.mika.core.safety.gate.IrrevAction
 import com.wangzan101.mika.core.screen.uistate.Hant
 import com.wangzan101.mika.core.screen.uistate.ScreenSnapshot
 import com.wangzan101.mika.core.screen.uistate.UiElement
-import java.math.BigDecimal
 import kotlin.math.abs
 import com.wangzan101.mika.core.tool.Verb
 
@@ -46,6 +45,8 @@ class ConfirmationGate {
     private val declined = mutableSetOf<Pair<IrrevAction, String>>()
 
     @Synchronized fun declare(req: ConfirmationRequest, foregroundApp: String?): DeclareResult {
+        pending = null
+        grant = null
         if (req.action == IrrevAction.pay) return DeclareResult.Unsupported
         if (req.action to req.app in declined) return DeclareResult.Declined
         if (foregroundApp == null || foregroundApp != req.app) return DeclareResult.Mismatch
@@ -110,8 +111,8 @@ class ConfirmationGate {
 
     /** 申报的对象出现在复看确认过的所见文字里(至少两个字)。 */
     private fun seenShows(r: ConfirmationRequest, seen: List<String>): Boolean {
-        val t = norm(r.target).take(MATCH_CHARS)
-        return t.length >= 2 && seen.any { t in norm(it) }
+        val target = normalizedTarget(r.target)
+        return target.length >= 2 && seen.any { matchesTarget(r, target, it) }
     }
 
     /** 执行了一个写操作:打字和清空输入框不影响同意,其余(点别处、滑动、返回、打开 App)让它作废。 */
@@ -137,12 +138,18 @@ class ConfirmationGate {
      * 发送时只认屏幕顶部的标题栏(聊天对象的名字在那里),其余动作屏上任何地方都行。
      */
     private fun targetShown(r: ConfirmationRequest, s: ScreenSnapshot): Boolean {
-        val t = norm(r.target).take(MATCH_CHARS)
-        if (t.length < 2) return false
+        val target = normalizedTarget(r.target)
+        if (target.length < 2) return false
         return s.elements.any { e ->
-            !e.editable && t in norm(e.name) && (r.action != IrrevAction.send || (e.bounds.size == 4 && e.bounds[1] <= TITLE_BAND))
+            !e.editable && !e.hint && matchesTarget(r, target, e.name) && (r.action != IrrevAction.send || (e.bounds.size == 4 && e.bounds[1] <= TITLE_BAND))
         }
     }
+
+    private fun normalizedTarget(text: String) = java.text.Normalizer.normalize(text.trim(), java.text.Normalizer.Form.NFC)
+
+    private fun matchesTarget(request: ConfirmationRequest, target: String, displayed: String): Boolean =
+        if (request.action == IrrevAction.send) normalizedTarget(displayed) == target
+        else norm(target) in norm(displayed)
 
     /**
      * 要发的就是同意的那段话:点发送时某个输入框里的字和它相等,type_text 回车时要输入的字和它相等。
@@ -174,12 +181,16 @@ class ConfirmationGate {
      * 没有合计时要等于可滚动区之外最大的那个金额。申报里没有数字不放行。
      */
     private fun amountShown(amount: String?, s: ScreenSnapshot, button: String): Boolean {
-        val declared = amount?.let { currencyFree(it) }?.let { NUMBER.find(it)?.value }?.toBigDecimalOrNull() ?: return false
-        fun same(x: BigDecimal) = x.compareTo(declared) == 0
+        val declared = amount?.let(ScreenMoney::declared) ?: return false
+        fun same(actual: ScreenMoney.Amount): Boolean {
+            val currencyMatches = declared.currency == actual.currency ||
+                (declared.currency == null && actual.currency == "CNY")
+            return currencyMatches && actual.value.compareTo(declared.value) == 0
+        }
         val shown = s.elements.filter { !it.editable && !it.hint }
         val scrollables = s.elements.filter { it.scrollable }
         fun outside(e: UiElement) = scrollables.none { inside(e, it) }
-        val labels = shown.filter { e -> TOTAL_LABELS.any { it in Hant.fold(e.name) } }
+        val labels = shown.filter { e -> TOTAL_LABELS.any { it in Hant.fold(e.name).lowercase() } }
         if (labels.isNotEmpty()) {
             val totals = labels.map { it to totalOf(it, shown) }
             if (totals.any { it.second == null }) return false
@@ -189,26 +200,23 @@ class ConfirmationGate {
             val near = totals.minByOrNull { (e, _) -> if (b == null) -top(e) else abs(centerY(e) - centerY(b)) }!!
             return same(near.second!!)
         }
-        val largest = shown.filter(::outside).flatMap { amounts(it.name) }.maxOrNull() ?: return false
-        return same(largest)
+        val amounts = shown.filter(::outside).flatMap { ScreenMoney.shown(Hant.fold(it.name)) }
+        if (amounts.map { it.currency }.distinct().size != 1) return false
+        return same(amounts.maxBy { it.value })
     }
 
     /** 合计标签后面的金额:先看它自己,再把同一行右边的几段按横向顺序拼上去看。 */
-    private fun totalOf(label: UiElement, shown: List<UiElement>): BigDecimal? {
-        fun after(text: String) = TOTAL_LABELS.mapNotNull { w -> text.indexOf(w).takeIf { it >= 0 }?.let { text.substring(it + w.length) } }
-            .firstNotNullOfOrNull { amounts(it).firstOrNull() }
-        return after(Hant.fold(label.name)) ?: after(Hant.fold(IrreversibleDetector.rowText(label, shown)))
-    }
-
-    private fun currencyFree(t: String) = t.replace(THOUSANDS, "")
-
-    /** 带币种的金额,去掉紧挨着优惠一类字样或带负号的。 */
-    private fun amounts(name: String): List<BigDecimal> {
-        val t = currencyFree(Hant.fold(name))
-        return CURRENCY.findAll(t).filter { m ->
-            val before = t.substring(maxOf(0, m.range.first - DISCOUNT_WINDOW), m.range.first)
-            DISCOUNTS.none { it in before } && !before.trimEnd().endsWith("-")
-        }.mapNotNull { m -> m.groupValues[1].ifEmpty { m.groupValues[2] }.toBigDecimalOrNull() }.toList()
+    private fun totalOf(label: UiElement, shown: List<UiElement>): ScreenMoney.Amount? {
+        fun after(text: String): List<ScreenMoney.Amount> {
+            val folded = Hant.fold(text)
+            val lower = folded.lowercase()
+            val start = TOTAL_LABELS.firstNotNullOfOrNull { word ->
+                lower.indexOf(word).takeIf { it >= 0 }?.plus(word.length)
+            } ?: return emptyList()
+            return ScreenMoney.shown(folded.substring(start))
+        }
+        val inline = after(label.name)
+        return if (inline.isEmpty()) after(IrreversibleDetector.rowText(label, shown)).singleOrNull() else inline.singleOrNull()
     }
 
     private fun top(e: UiElement) = if (e.bounds.size == 4) e.bounds[1] else 0
@@ -225,15 +233,9 @@ class ConfirmationGate {
     companion object {
         /** 同意后过了这么多步还没用就作废。 */
         const val MAX_STEPS = 3
-        const val MATCH_CHARS = 20
         /** 发送对象要在这条线(0–999)以上:屏幕顶部约 15% 的标题栏。 */
         const val TITLE_BAND = 150
-        private val NUMBER = Regex("\\d+(\\.\\d+)?")
-        private val CURRENCY = Regex("[¥￥$＄]\\s*(\\d+(?:\\.\\d+)?)|(\\d+(?:\\.\\d+)?)\\s*元")
-        private val THOUSANDS = Regex("(?<=\\d),(?=\\d{3}(?!\\d))")
         private val TOTAL_LABELS = IrreversibleDetector.TOTAL_LABELS
-        private val DISCOUNTS = listOf("优惠", "减", "抵扣", "运费", "券", "红包", "已省")
-        private const val DISCOUNT_WINDOW = 4
         private val KEEPS_GRANT = setOf(Verb.TypeText, Verb.ClearText)
     }
 }

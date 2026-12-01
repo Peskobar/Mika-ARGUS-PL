@@ -23,6 +23,38 @@ class ConfirmationGateTest {
         assertEquals(DeclareResult.Pending, declare(r, r.app)); decide(true, step)
     }
 
+    @Test fun polishAmountIsBoundToCurrencyAndAChangedTotalConsumesTheGrant() {
+        val request = ConfirmationRequest(IrrevAction.order, "Słuchawki", "Kup słuchawki", "1 299,50 PLN", "com.a")
+        fun checkout(total: String) = ScreenSnapshot("s", "com.a", listOf(
+            el("Słuchawki", top = 300), el("Do zapłaty: $total", top = 600), el("Zamów", top = 900),
+        ), 1080, 2400)
+        val order = Irreversible(IrrevAction.order, "Zamów")
+        assertEquals(Permit.Allowed, approved(request).permits(order, checkout("1299,50 zł"), 2))
+        assertEquals(Permit.Allowed, approved(request).permits(order, checkout("1.299,50 zł"), 2))
+        for (total in listOf("1299,50 EUR", "1299,51 zł", "1299,50 zł / 1299,50 EUR", "−1299,50 zł")) {
+            val gate = approved(request)
+            assertTrue(total, gate.permits(order, checkout(total), 2) is Permit.Mismatch)
+            assertEquals(Permit.NoGrant, gate.permits(order, checkout("1299,50 zł"), 2))
+        }
+        assertEquals(Permit.Allowed, approved(request.copy(amount = "€ 1299.50")).permits(order, checkout("1 299,50 EUR"), 2))
+        assertTrue(approved(request.copy(amount = "1299.50")).permits(order, checkout("1299,50 zł"), 2) is Permit.Mismatch)
+    }
+
+    @Test fun recipientMustMatchTheWholeTitle() {
+        val request = req(IrrevAction.send, "com.a", target = "Anna", content = "Cześć")
+        assertEquals(Permit.Allowed, approved(request).permits(hit(IrrevAction.send), chat(typed = "Cześć", peer = "Anna"), 2))
+        val gate = approved(request)
+        assertTrue(gate.permits(hit(IrrevAction.send), chat(typed = "Cześć", peer = "Anna Nowak"), 2) is Permit.Mismatch)
+        assertEquals(Permit.NoGrant, gate.permits(hit(IrrevAction.send), chat(typed = "Cześć", peer = "Anna"), 2))
+    }
+
+    @Test fun aNewDeclarationInvalidatesTheEarlierApproval() {
+        val original = req(IrrevAction.send, "com.a")
+        val gate = approved(original)
+        assertEquals(DeclareResult.Mismatch, gate.declare(original.copy(app = "com.b"), "com.a"))
+        assertEquals(Permit.NoGrant, gate.permits(hit(IrrevAction.send), chat(), 2))
+    }
+
     @Test fun approvalIsSingleUseAndScoped() {
         val g = approved(req(IrrevAction.send, "com.a"))
         assertEquals(Permit.Allowed, g.permits(hit(IrrevAction.send), chat(), 2))

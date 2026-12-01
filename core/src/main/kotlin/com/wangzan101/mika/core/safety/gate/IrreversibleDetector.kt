@@ -104,13 +104,27 @@ object IrreversibleDetector {
         "place order" to IrrevAction.order, "buy now" to IrrevAction.order, "checkout" to IrrevAction.order,
     )
 
+    private val POLISH: Map<String, IrrevAction> = linkedMapOf(
+        "zapłać" to IrrevAction.pay, "potwierdź płatność" to IrrevAction.pay, "wykonaj przelew" to IrrevAction.pay,
+        "przelej" to IrrevAction.pay, "przekaż darowiznę" to IrrevAction.pay,
+        "kup" to IrrevAction.order, "zamów" to IrrevAction.order, "złóż zamówienie" to IrrevAction.order,
+        "wyślij" to IrrevAction.send, "opublikuj" to IrrevAction.send, "odpowiedz" to IrrevAction.send,
+        "usuń" to IrrevAction.delete, "skasuj" to IrrevAction.delete, "wyczyść wszystko" to IrrevAction.delete,
+    )
+
+    private fun polishAction(label: String): IrrevAction? {
+        val text = label.trim().lowercase().replace(Regex("[\\s\\p{Zs}]+"), " ")
+        return POLISH.entries.firstOrNull { (word, _) ->
+            text.startsWith(word) && text.getOrNull(word.length)?.isLetterOrDigit() != true
+        }?.value
+    }
+
     /** 弹窗、底部面板上的通用确认:同一屏上有强词或金额时才算。 */
-    val GENERIC = listOf("确认", "确定", "ok", "完成", "confirm")
-    private val AMOUNT = Regex("[¥￥$＄]\\s*\\d|\\d+(\\.\\d+)?\\s*元")
+    val GENERIC = listOf("确认", "确定", "ok", "完成", "confirm", "potwierdź", "zatwierdź")
     /** 带这些字的金额是合计,不论在不在可滚动区里都算上下文。 */
-    val TOTAL_LABELS = listOf("合计", "实付", "应付", "总计")
+    val TOTAL_LABELS = listOf("合计", "实付", "应付", "总计", "razem", "do zapłaty", "suma zamówienia", "łącznie")
     /** 同屏有金额时,这些字说明是付款面板(付款方式、收银台、验密)。 */
-    val PAY_SHEET_WORDS = listOf("支付方式", "付款方式", "支付宝", "银行卡", "收银台", "免密")
+    val PAY_SHEET_WORDS = listOf("支付方式", "付款方式", "支付宝", "银行卡", "收银台", "免密", "metodapłatności", "sposóbpłatności")
     /** 这几个字在普通页面上也常见(账户余额、登录密码):只在下半屏、同一区域有确认/支付一类按钮时才算付款面板。 */
     val WEAK_PAY_SHEET_WORDS = listOf("余额", "密码", "指纹", "零钱")
     /** 介绍付款方式的字样(商品页、规格面板上常见),不是付款动作,先去掉再判。 */
@@ -140,8 +154,8 @@ object IrreversibleDetector {
     )
 
     /** 输入框明确是搜索框才不算发送:其余输入框里回车一律按发送拦。提示语里找这些字,资源 ID 里按单词找 search。 */
-    private val SEARCH_FIELD = listOf("search", "搜索", "搜寻")
-    private val SEARCH_BUTTONS = setOf("搜索", "搜寻", "search")
+    private val SEARCH_FIELD = listOf("search", "搜索", "搜寻", "szukaj", "wyszukaj")
+    private val SEARCH_BUTTONS = setOf("搜索", "搜寻", "search", "szukaj", "wyszukaj")
 
     private const val KEY_ENTER = 66
     private const val KEY_NUMPAD_ENTER = 160
@@ -300,7 +314,7 @@ object IrreversibleDetector {
     fun paymentPage(s: ScreenSnapshot): String? {
         ScreenDiagnosis.paymentText(s.elements.map { it.name })?.let { return it }
         val shown = s.elements.filter { !it.editable && !it.hint }
-        val amount = shown.any { e -> TOTAL_LABELS.any { it in Hant.fold(e.name) } || AMOUNT.containsMatchIn(rowText(e, shown)) }
+        val amount = shown.any { e -> TOTAL_LABELS.any { it in Hant.fold(e.name).lowercase() } || ScreenMoney.isShown(rowText(e, shown)) }
         return if (amount && paySheet(shown)) "payment sheet with an amount" else null
     }
 
@@ -310,9 +324,9 @@ object IrreversibleDetector {
      */
     fun hasPayableAmount(s: ScreenSnapshot): Boolean {
         val shown = s.elements.filter { !it.editable && !it.hint }
-        val amount = shown.any { AMOUNT.containsMatchIn(rowText(it, shown)) }
+        val amount = shown.any { ScreenMoney.isShown(rowText(it, shown)) }
         if (!amount) return false
-        return shown.any { e -> TOTAL_LABELS.any { it in Hant.fold(e.name) } } ||
+        return shown.any { e -> TOTAL_LABELS.any { it in Hant.fold(e.name).lowercase() } } ||
             ScreenDiagnosis.paymentText(shown.map { it.name }) != null || paySheet(shown)
     }
 
@@ -332,7 +346,7 @@ object IrreversibleDetector {
         if (contacts(raw)) return IrrevAction.submit
         if (n in RED_PACKET) return IrrevAction.pay
         if (EXACT_PAY.any { w -> EXACT_PAY_PREFIXES.any { n == it + w } }) return IrrevAction.pay
-        strong(raw)?.let { return it }
+        (strong(raw) ?: polishAction(raw))?.let { return it }
         for ((action, words) in PREFIX_WORDS) for (w in words) {
             if (n.startsWith(w) && n.length <= w.length + PREFIX_SLACK) return action
         }
@@ -362,7 +376,7 @@ object IrreversibleDetector {
      * 当前标签带明确金额、前文有操作提示、后文是工资/费用时保守保留;同屏其它元素的薪资不影响职业标题。
      */
     private fun withoutFinancialJobTerms(label: String): String {
-        if (AMOUNT.containsMatchIn(label)) return label
+        if (ScreenMoney.isShown(label)) return label
         return FINANCIAL_JOB.replace(label) { match ->
             val before = label.substring(0, match.range.first).filterNot(Char::isWhitespace)
             val after = label.substring(match.range.last + 1).dropWhile { !it.isLetterOrDigit() }
@@ -399,15 +413,15 @@ object IrreversibleDetector {
      * 金额:合计一类总算;别的金额在可滚动区里、而被点的元素不在那个区里时不算(筛选面板的价格档、商品列表)。
      */
     private fun contextAction(screen: ScreenSnapshot, hit: UiElement?): IrrevAction? {
-        val found = screen.elements.mapNotNull { strong(it.name) }
+        val found = screen.elements.filterNot { it.editable || it.hint }.mapNotNull { strong(it.name) ?: polishAction(it.name) }
         if (IrrevAction.pay in found) return IrrevAction.pay
         found.firstOrNull { it != IrrevAction.order }?.let { return it }
         val shown = screen.elements.filter { !it.editable && !it.hint }
         val scrollables = screen.elements.filter { it.scrollable }
         val amount = shown.any { e ->
             // 合计一类字样总算(金额可能拆在后面几段里,也可能还没加载出数);别的按整行拼起来认金额
-            TOTAL_LABELS.any { it in Hant.fold(e.name) } ||
-                (AMOUNT.containsMatchIn(rowText(e, shown)) && scrollables.none { s -> inside(e, s) && hit != null && !inside(hit, s) })
+            TOTAL_LABELS.any { it in Hant.fold(e.name).lowercase() } ||
+                (ScreenMoney.isShown(rowText(e, shown)) && scrollables.none { s -> inside(e, s) && hit != null && !inside(hit, s) })
         }
         if (amount && paySheet(shown)) return IrrevAction.pay
         return if (IrrevAction.order in found || amount) IrrevAction.order else null
@@ -427,7 +441,7 @@ object IrreversibleDetector {
         }
         return shown.any { e ->
             val t = withoutFinancialJobTerms(Hant.fold(e.name)).filterNot(Char::isWhitespace).replace(PAYMENT_ADS, "")
-            PAY_SHEET_WORDS.any { it in t } || PAY_SHEET_ENGLISH.containsMatchIn(e.name) ||
+            PAY_SHEET_WORDS.any { it in t.lowercase() } || polishAction(e.name) == IrrevAction.pay || PAY_SHEET_ENGLISH.containsMatchIn(e.name) ||
                 listOf("支付", "付款").any { w -> occurrences(t, w).any { actionAt(t, w, it) } } ||
                 (bottomButton && top(e) >= BOTTOM_REGION && WEAK_PAY_SHEET_WORDS.any { it in t })
         }
