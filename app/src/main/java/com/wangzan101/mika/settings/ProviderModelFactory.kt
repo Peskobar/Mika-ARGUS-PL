@@ -173,7 +173,8 @@ fun ProviderStore.modelForRoleConfig(
         headers(p?.sessionHeader, session), reasoningEffort = effort, thinkingTypes = listed?.thinkingTypes,
         readTimeoutSeconds = settings?.readTimeoutSeconds,
         serviceTier = p?.requestedServiceTier(raw.model, listed?.endpoint),
-    )).metered(source, usage, beforeCall = ::checkDailyBudget)
+    )).metered(source, usage, beforeHttpAttempt = { actualSource, _ -> checkDailyBudget(actualSource) },
+        beforeCall = ::checkDailyBudget)
 }
 
 /**
