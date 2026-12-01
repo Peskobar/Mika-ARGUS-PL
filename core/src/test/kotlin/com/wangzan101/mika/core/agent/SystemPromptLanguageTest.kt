@@ -53,6 +53,7 @@ class SystemPromptLanguageTest {
             "fa" to "فارسی",
             "id" to "bahasa Indonesia",
             "tr" to "Türkçe",
+            "pl-PL" to "Pisz naturalnie po polsku",
         )
         for ((tag, text) in expected) assertTrue(tag, SystemPrompt.languageDirective(tag).contains(text))
         for (tag in listOf("vi", "und", "not-a-language")) {

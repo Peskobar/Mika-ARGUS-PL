@@ -525,8 +525,40 @@ internal object MemoryRequests {
         ),
     )
 
+    // Explicit Polish requests, including common spellings without diacritics.
+    private val pl = Phrases(
+        languages = listOf("pl"),
+        save = Regex(
+            """\b(?:zapami[eę]taj|pami[eę]taj|nie\s+zapomnij|(?:zapisz|zachowaj)(?:\s+to)?\s+w\s+pami[eę]ci)\b""",
+            RegexOption.IGNORE_CASE,
+        ),
+        recallQuestion = Regex("""\b(?:pami[eę]tasz|zapami[eę]ta[lł](?:e[śs]|a[śs]))\b""", RegexOption.IGNORE_CASE),
+        saveNegation = Regex(
+            """\bnie\s+(?:zapami[eę]tuj|zapami[eę]taj|pami[eę]taj|zapisuj|zapisz|zachowuj|zachowaj)\b""",
+            RegexOption.IGNORE_CASE,
+        ),
+        update = Regex("""\b(?:popraw|zmie[nń]|zaktualizuj|przepisz|zast[aą]p|skr[oó][cć])\b""", RegexOption.IGNORE_CASE),
+        updateNegation = Regex(
+            """\b(?:nie\s+(?:popraw(?:iaj)?|zmieniaj|zmie[nń]|aktualizuj|zaktualizuj|przepisuj|przepisz|zast[eę]puj|zast[aą]p|skracaj)|bez\s+zmian)\b""",
+            RegexOption.IGNORE_CASE,
+        ),
+        delete = Regex("""\b(?:usu[nń]|skasuj|wyma[zż]|wykre[śs]l|zapomnij)\b""", RegexOption.IGNORE_CASE),
+        deleteNegation = Regex(
+            """\b(?:nie\s+(?:usu[nń]|usuwaj|skasuj|kasuj|wymazuj|wyma[zż]|wykre[śs]laj|zapomnij|zapominaj)|zostaw\s+bez\s+zmian)\b""",
+            RegexOption.IGNORE_CASE,
+        ),
+        hypothetical = Regex(
+            """\b(?:gdybym|je[śs]li|gdy)\s+(?:powiedzia[lł](?:a)?|powiem|poprosi[lł](?:a)?|poprosz[eę])\b""",
+            RegexOption.IGNORE_CASE,
+        ),
+        askingHow = Regex(
+            """\b(?:(?:co|jak)\s+(?:by[śs]|zrobisz|post[aą]pisz|zareagujesz)|co\s+si[eę]\s+(?:stanie|wydarzy))\b""",
+            RegexOption.IGNORE_CASE,
+        ),
+    )
+
     /** 中英文以外的各块。新加一种语言:上面写一块,加进这里,再在 MemoryRequestsTest 里给它一组句子。 */
-    private val others = listOf(ja, ko, ru, es, pt, tr, ar, fa, vi, id)
+    private val others = listOf(ja, ko, ru, es, pt, tr, ar, fa, vi, id, pl)
 
     /** 认得哪几种界面语言;MemoryRequestsTest 拿它对照 app 的 values-<语言> 目录,两边不能脱节。 */
     internal val languages: List<String> get() = (listOf(zhEn) + others).flatMap { it.languages }

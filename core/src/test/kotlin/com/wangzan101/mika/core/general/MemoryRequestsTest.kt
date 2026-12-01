@@ -28,7 +28,32 @@ class MemoryRequestsTest {
     }
 
     @Test fun languages() {
-        assertEquals(listOf("zh", "en", "ja", "ko", "ru", "es", "pt", "tr", "ar", "fa", "vi", "id"), MemoryRequests.languages)
+        assertEquals(listOf("zh", "en", "ja", "ko", "ru", "es", "pt", "tr", "ar", "fa", "vi", "id", "pl"), MemoryRequests.languages)
+    }
+
+    @Test fun polish() {
+        assertRemember(
+            Sample("Zapamiętaj, że raporty mają być krótkie.", true, "explicit request"),
+            Sample("Zapamietaj moj wybor.", true, "dictation without diacritics"),
+            Sample("Zapisz to w pamięci.", true, "explicit memory request"),
+            Sample("Nie zapomnij o mojej preferencji.", true, "remember, not delete"),
+            Sample("Nie zapamiętuj tego adresu.", false, "denied request"),
+            Sample("Pamiętasz mój adres?", false, "recall question"),
+            Sample("Zapisz obraz do pliku.", false, "ordinary file operation"),
+        )
+        assertEdit(
+            "update",
+            Sample("Popraw zapisany adres.", true, "explicit update"),
+            Sample("Nie poprawiaj tego wpisu.", false, "denied update"),
+        )
+        assertEdit(
+            "delete",
+            Sample("Usuń z pamięci stary adres.", true, "explicit delete"),
+            Sample("Usun wpis z pamieci.", true, "dictation without diacritics"),
+            Sample("Nie usuwaj adresu.", false, "denied delete"),
+            Sample("Nie zapomnij o adresie.", false, "remember, not delete"),
+            Sample("Co byś zrobił, gdybym powiedziała: usuń adres?", false, "hypothetical"),
+        )
     }
 
     @Test fun japanese() {
