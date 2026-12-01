@@ -46,7 +46,7 @@ class CallFarewellPolicyTest {
         listOf(
             "Goodbye!", "Bye, thank you!", "Okay, thanks, bye bye.", "I'm hanging up now, bye!",
             "You can hang up now, thank you.", "That's all, see you later!",
-            "Gracias, adiós.", "Au revoir, merci!", "Vielen Dank, auf Wiedersehen!",
+            "Gracias, adiós.", "Au revoir, merci!", "Vielen Dank, auf Wiedersehen!", "Dziękuję, do widzenia!",
             "Obrigado, tchau!", "Grazie, arrivederci!", "До свидания, спасибо!",
             "ありがとうございました。失礼いたします。", "감사합니다. 안녕히 계세요.",
             "धन्यवाद, अलविदा।", "شكرا، مع السلامة", "Terima kasih, sampai jumpa!",
@@ -72,7 +72,7 @@ class CallFarewellPolicyTest {
     @Test fun everyLocalesTimeLimitClosingLineIsRecognized() {
         val folders = File("src/main/res").listFiles { f -> f.isDirectory && File(f, "strings_calls.xml").isFile }!!
             .map { it.name }.sorted()
-        assertEquals(13, folders.size)
+        assertEquals(14, folders.size)
         folders.forEach { folder ->
             val line = ResFileTexts(folder, Locale.ROOT).strings.getValue("calls_closing_line")
             assertTrue("$folder: $line", CallFarewellPolicy.isAssistantClosing(line))
