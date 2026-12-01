@@ -124,6 +124,21 @@ class TriggerEngineTest {
         assertTrue(store.claimDue(1_000).isEmpty())
     }
 
+    @Test fun uncertainWindowCannotBeReopenedButCanReceiveLateEvidence() {
+        val store = MemoryTriggerStore()
+        store.upsert(TriggerDefinition("once", "t", "local synthetic task", 100))
+        val window = store.claimDue(100).single()
+        assertTrue(store.mark(window.key, TriggerWindowState.Unknown, "lost result"))
+        for (state in listOf(TriggerWindowState.Claimed, TriggerWindowState.Dispatched,
+            TriggerWindowState.ActionDispatched, TriggerWindowState.Skipped, TriggerWindowState.Unknown)) {
+            assertFalse(store.mark(window.key, state))
+        }
+        assertEquals("lost result", store.windows().single().reason)
+        assertTrue(store.claimDue(200).isEmpty())
+        assertTrue(store.mark(window.key, TriggerWindowState.Delivered))
+        assertFalse(store.mark(window.key, TriggerWindowState.Failed))
+    }
+
     // #259:跑过(这里是失败了)的一次性计划,恢复会被拒;就算已经是打开的(旧版本恢复过),也不再排「马上响」的闹钟空转
     @Test fun oneShotThatAlreadyRanCannotBeResumedAndNeverArmsAnAlarm() {
         val store = MemoryTriggerStore()

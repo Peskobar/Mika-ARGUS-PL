@@ -37,6 +37,8 @@ class NoticeFilterTest {
             assertEquals(pkg, NoticeDecision.SelfPackage, decide(base.copy(packageName = pkg), whitelist = setOf(pkg)))
         }
         assertTrue(NoticeFilter.isSelf("com.wangzan101.mika.dev"))
+        assertTrue(NoticeFilter.isSelf("com.wangzan101.mika.argus.pl"))
+        assertEquals(false, NoticeFilter.isSelf("com.wangzan101.mikashop"))
         assertEquals(false, NoticeFilter.isSelf("com.tencent.mm"))
     }
 

@@ -198,6 +198,8 @@ class MemoryTriggerStore(initial: TriggerSnapshot = TriggerSnapshot(emptyList(),
     @Synchronized override fun mark(key: String, state: TriggerWindowState, reason: String?): Boolean {
         val old = ledger[key] ?: return false
         if (old.state == TriggerWindowState.Delivered || old.state == TriggerWindowState.Skipped || old.state == TriggerWindowState.Failed) return false
+        // A late terminal report may settle the same window. It must not be put back in flight.
+        if (old.state == TriggerWindowState.Unknown && state != TriggerWindowState.Delivered && state != TriggerWindowState.Failed) return false
         ledger[key] = old.copy(state = state, reason = reason)
         if (state == TriggerWindowState.Delivered || state == TriggerWindowState.Skipped ||
             state == TriggerWindowState.Failed || state == TriggerWindowState.Unknown)

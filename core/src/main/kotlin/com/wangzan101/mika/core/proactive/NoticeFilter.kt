@@ -35,7 +35,7 @@ object NoticeFilter {
     val DROPPED_CATEGORIES = setOf("progress", "transport", "service", "call", "alarm", "navigation", "stopwatch")
 
     /** Mika 自己的包:正式版、.dev、.dev.test 等等都算。 */
-    fun isSelf(packageName: String): Boolean = packageName.startsWith(SELF_PREFIX)
+    fun isSelf(packageName: String): Boolean = packageName == SELF_PREFIX || packageName.startsWith("$SELF_PREFIX.")
 
     /** 只看包名的那一关;[blocked] 是「应用访问」里禁用的包名。 */
     fun decidePackage(packageName: String, whitelist: Set<String>, blocked: Set<String>): NoticeDecision = when {
