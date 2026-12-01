@@ -85,8 +85,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         envProvider = { com.wangzan101.mika.settings.EnvVarStore.get(service).all() })
     val pluginTools = (service.application as MikaApp).plugins.toolSpecs()
     val promptHook = com.wangzan101.mika.plugin.PluginPromptHook(
-        (service.application as MikaApp).plugins, pluginRunner, { model.name },
-        { com.wangzan101.mika.settings.EnvVarStore.get(service).all() })
+        (service.application as MikaApp).plugins, pluginRunner, { model.name })
     // 一个任务里沙箱命令累计时长上限(设置 › 干活时,默认 30 分钟);主任务和它派的子任务同档,各自独立累计
     val sandboxBudgetMs = FeatureFlags.get(service).sandboxBudgetMinutes() * 60_000L
     val childRunner = if (provenance.origin == RunOrigin.Ui && web != null) ChildAgentRunner(

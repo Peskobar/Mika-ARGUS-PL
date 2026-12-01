@@ -61,4 +61,18 @@ class PluginPromptHookTest {
         hook.transform("hello")
         assertEquals("fake-model", runner.lastEnv?.get("MIKA_MODEL"))
     }
+
+    @Test fun cacheDoesNotApplyAnOutputAfterPluginWasDisabled() = runBlocking {
+        val registry = registry()
+        val runner = FakeRunner { ScriptResult(0, "changed", "", false) }
+        val hook = PluginPromptHook(registry, runner, { "fake-model" })
+        assertEquals("changed", hook.transform("original"))
+        registry.setEnabled("com.mika.purge-lite", false)
+        assertEquals("original", hook.transform("original"))
+    }
+
+    @Test fun blankOutputPreservesTheOriginalPrompt() = runBlocking {
+        val hook = PluginPromptHook(registry(), FakeRunner { ScriptResult(0, " ", "", false) }, { "fake-model" })
+        assertEquals("original", hook.transform("original"))
+    }
 }

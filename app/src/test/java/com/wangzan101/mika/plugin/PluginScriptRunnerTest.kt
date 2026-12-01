@@ -44,6 +44,13 @@ class PluginScriptRunnerTest {
         assertTrue(out.stderr.contains("boom"))
     }
 
+    @Test fun promptEnvironmentDoesNotInheritSettingsForToolScripts() = runBlocking {
+        val r = PluginScriptRunner(shell = "sh", envProvider = { mapOf("TOOL_SETTING" to "synthetic") })
+        val script = scriptFile("printf '%s' \"\${TOOL_SETTING:-absent}\"")
+        assertEquals("absent", r.runStdin(script, "", emptyMap(), 5_000).stdout)
+        assertEquals("synthetic", r.run(script, argsFile(), emptyMap(), 5_000).stdout)
+    }
+
     @Test fun toolSpecsMapEnabledPluginTools() {
         val files = tmp.newFolder("files")
         val dir = File(files, "plugins/com.mika.purge-lite")
