@@ -105,7 +105,8 @@ internal fun ProviderStore.meteredWith(
         headers(p?.sessionHeader, session), maxOutputTokens = cap, reasoningEffort = effort,
         thinkingTypes = listed?.thinkingTypes, readTimeoutSeconds = settings?.readTimeoutSeconds,
         serviceTier = p?.requestedServiceTier(cfg.model, listed?.endpoint),
-    )).metered(source, usage, beforeRetry = beforeRetry, beforeCall = beforeCall)
+    )).metered(source, usage, beforeRetry = beforeRetry,
+        beforeHttpAttempt = { actualSource, _ -> beforeCall(actualSource) }, beforeCall = beforeCall)
 }
 
 /**
