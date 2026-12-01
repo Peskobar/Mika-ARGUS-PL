@@ -60,11 +60,42 @@ class BackupEngineTest {
         })
         val error = runCatching { importer.import(ByteArrayInputStream(bytes), replace = true) }.exceptionOrNull()
         assertTrue(error is BackupException)
-        assertEquals(3, moves)
+        // Recovery uses its own atomic replacement rather than retrying the failing forward mover.
+        assertEquals(2, moves)
         assertEquals("old a", a.readText())
         assertEquals("old b", b.readText())
         assertEquals("old c", untouched.readText())
         assertFalse(target.walkTopDown().any { it.name.endsWith(".tmp") })
+    }
+
+    @Test fun interruptedImportIsRecoveredByANewJournalInstance() {
+        val source = tmp.newFolder("crash-incoming")
+        source.write("conversations/a.json", "new a")
+        source.write("conversations/b.json", "new b")
+        val bytes = ByteArrayOutputStream().also {
+            engine(source, tmp.newFolder("crash-incoming-prefs"), exportCipher).export(it)
+        }.toByteArray()
+        val target = tmp.newFolder("crash-current")
+        val prefs = tmp.newFolder("crash-current-prefs")
+        val journalDir = tmp.newFolder("crash-private-journal")
+        val a = target.write("conversations/a.json", "old a")
+        val oldOnly = target.write("conversations/c.json", "old only")
+        var moves = 0
+        val importer = BackupEngine(target, prefs, { importCipher }, moveReplacing = { from, to ->
+            java.nio.file.Files.move(from.toPath(), to.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+            if (++moves == 2) throw AssertionError("simulated process death after replacement")
+        }, journalDir = journalDir)
+        val failure = runCatching { importer.import(ByteArrayInputStream(bytes), replace = true) }.exceptionOrNull()
+        assertTrue(failure is AssertionError)
+        assertTrue(File(journalDir, "active").isDirectory)
+        assertEquals("new a", a.readText())
+        assertTrue(File(target, "conversations/b.json").isFile)
+        ImportJournal(journalDir, listOf(target, prefs)).recover()
+        assertEquals("old a", a.readText())
+        assertEquals("old only", oldOnly.readText())
+        assertFalse(File(target, "conversations/b.json").exists())
+        ImportJournal(journalDir, listOf(target, prefs)).recover()
+        assertFalse(File(journalDir, "active").exists())
     }
 
     @Test fun streamingImportLimitsTheInflatedPayload() {
