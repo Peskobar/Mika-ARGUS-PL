@@ -29,7 +29,9 @@ class ProactiveRetryBudgetTest {
         "data: " + """{"type":"response.completed","response":{"status":"completed","usage":{"input_tokens":1,"output_tokens":1}}}""" + "\n\n"
     private val rejectsInclude = """{"error":{"param":"include","message":"reasoning.encrypted_content unsupported"}}"""
 
-    private class Run(val server: MockWebServer, var calls: Long, limit: Long) {
+    private class Run(val server: MockWebServer, var calls: Long, limit: Long,
+        attemptGate: (UsageSource, Int) -> Unit = { _, _ -> },
+    ) {
         var checks = 0
         var retryChecks = 0
         private val sink = object : UsageSink {
@@ -41,6 +43,7 @@ class ProactiveRetryBudgetTest {
             Capabilities(toolCalls = true, vision = false, contextTokens = 32_000, reasoning = false), OkHttpClient(),
         ).metered(
             UsageSource("p", "local test", "test-model", UsagePurpose.Proactive), sink,
+            beforeHttpAttempt = attemptGate,
             beforeCall = { checks++; ProactiveBudget.check(0, limit, calls) },
             beforeRetry = { _, started -> retryChecks++; ProactiveBudget.check(0, limit, calls + started) },
         )
@@ -66,6 +69,32 @@ class ProactiveRetryBudgetTest {
             assertEquals(1, run.retryChecks)
         } finally {
             server.shutdown()
+        }
+    }
+
+    @Test fun perAttemptAdmissionRejectsBeforeFirstRequestOrRetry() = runTest {
+        for (blockedAt in listOf(0, 1)) {
+            val server = MockWebServer().apply { start() }
+            try {
+                server.enqueue(MockResponse().setResponseCode(400).setBody(rejectsInclude))
+                server.enqueue(MockResponse().setHeader("Content-Type", "text/event-stream").setBody(ok))
+                val seen = mutableListOf<Int>()
+                val run = Run(server, 0, limit) { _, started ->
+                    seen += started
+                    if (started == blockedAt) throw ModelError.DailyBudgetExceeded("local test", 1, 1)
+                }
+                try {
+                    run.ask()
+                    fail("admission should reject")
+                } catch (_: ModelError.DailyBudgetExceeded) {
+                    // Expected before a network request is enqueued.
+                }
+                assertEquals(blockedAt, server.requestCount)
+                assertEquals(blockedAt.toLong(), run.calls)
+                assertEquals((0..blockedAt).toList(), seen)
+            } finally {
+                server.shutdown()
+            }
         }
     }
 
