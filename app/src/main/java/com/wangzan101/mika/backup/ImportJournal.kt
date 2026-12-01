@@ -71,9 +71,15 @@ internal class ImportJournal(
             throw e
         }
         try {
-            for ((tmp, file) in staged) moveReplacing(tmp, file)
-            for (file in obsolete) Files.deleteIfExists(file.toPath())
+            for (e in entries) {
+                val target = resolve(e.target)
+                if (e.staged != null) moveReplacing(resolve(e.staged), target)
+                else Files.deleteIfExists(target.toPath())
+            }
+            // Atomic directory rename is the commit point. Never delete originals while active exists.
+            retire()
         } catch (failure: Exception) {
+            if (!active.exists()) throw failure
             try {
                 rollback(entries)
                 retire()
@@ -83,8 +89,6 @@ internal class ImportJournal(
             }
             throw failure
         }
-        // Atomic directory rename is the commit point. Never delete originals while active exists.
-        retire()
     }
 
     private fun entry(target: File, staged: File?): Entry {
