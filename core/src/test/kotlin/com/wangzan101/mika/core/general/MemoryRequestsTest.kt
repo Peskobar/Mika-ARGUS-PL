@@ -51,6 +51,7 @@ class MemoryRequestsTest {
             Sample("Usuń z pamięci stary adres.", true, "explicit delete"),
             Sample("Usun wpis z pamieci.", true, "dictation without diacritics"),
             Sample("Nie usuwaj adresu.", false, "denied delete"),
+            Sample("Nie wykreśl tego wpisu.", false, "denied delete in the original quote"),
             Sample("Nie zapomnij o adresie.", false, "remember, not delete"),
             Sample("Co byś zrobił, gdybym powiedziała: usuń adres?", false, "hypothetical"),
         )

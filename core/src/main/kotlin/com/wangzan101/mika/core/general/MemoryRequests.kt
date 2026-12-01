@@ -539,12 +539,12 @@ internal object MemoryRequests {
         ),
         update = Regex("""\b(?:popraw|zmie[nń]|zaktualizuj|przepisz|zast[aą]p|skr[oó][cć])\b""", RegexOption.IGNORE_CASE),
         updateNegation = Regex(
-            """\b(?:nie\s+(?:popraw(?:iaj)?|zmieniaj|zmie[nń]|aktualizuj|zaktualizuj|przepisuj|przepisz|zast[eę]puj|zast[aą]p|skracaj)|bez\s+zmian)\b""",
+            """\b(?:nie\s+(?:popraw(?:iaj)?|zmieniaj|zmie[nń]|aktualizuj|zaktualizuj|przepisuj|przepisz|zast[eę]puj|zast[aą]p|skracaj|skr[oó][cć])|bez\s+zmian)\b""",
             RegexOption.IGNORE_CASE,
         ),
         delete = Regex("""\b(?:usu[nń]|skasuj|wyma[zż]|wykre[śs]l|zapomnij)\b""", RegexOption.IGNORE_CASE),
         deleteNegation = Regex(
-            """\b(?:nie\s+(?:usu[nń]|usuwaj|skasuj|kasuj|wymazuj|wyma[zż]|wykre[śs]laj|zapomnij|zapominaj)|zostaw\s+bez\s+zmian)\b""",
+            """\b(?:nie\s+(?:usu[nń]|usuwaj|skasuj|kasuj|wymazuj|wyma[zż]|wykre[śs]l(?:aj)?|zapomnij|zapominaj)|zostaw\s+bez\s+zmian)\b""",
             RegexOption.IGNORE_CASE,
         ),
         hypothetical = Regex(
