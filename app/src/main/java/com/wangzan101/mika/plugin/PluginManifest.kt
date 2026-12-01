@@ -27,7 +27,7 @@ data class PluginManifest(
      * 校验 manifest;返回问题编码(空表示通过)。P1a 的 fail closed:只接受只带技能的插件,
      * 任何权限、工具、页面或设置都拒绝安装。[currentAppVersion] 用于 `minApp` 比较。
      */
-    fun validate(currentAppVersion: String = BuildConfig.VERSION_NAME): List<String> = buildList {
+    fun validate(currentAppVersion: String = BuildConfig.UPSTREAM_VERSION): List<String> = buildList {
         if (schema != SCHEMA) add(ERR_SCHEMA)
         if (!ID.matches(id)) add(ERR_ID)
         if (name.isBlank()) add(ERR_NAME)

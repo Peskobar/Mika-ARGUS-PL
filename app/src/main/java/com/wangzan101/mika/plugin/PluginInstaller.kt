@@ -32,7 +32,7 @@ object PluginErrors {
  */
 class PluginInstaller(
     private val filesDir: File,
-    private val appVersion: String = BuildConfig.VERSION_NAME,
+    private val appVersion: String = BuildConfig.UPSTREAM_VERSION,
     private val maxBytes: Long = DEFAULT_MAX_BYTES,
     private val cacheDir: File = File(filesDir.parentFile ?: filesDir, "cache"),
 ) {

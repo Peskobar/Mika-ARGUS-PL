@@ -23,7 +23,7 @@ import java.io.File
 class PluginRegistry(
     private val filesDir: File,
     private val scope: CoroutineScope,
-    private val appVersion: String = BuildConfig.VERSION_NAME,
+    private val appVersion: String = BuildConfig.UPSTREAM_VERSION,
     private val log: (String, Throwable?) -> Unit = { _, _ -> },
 ) {
     private val root = File(filesDir, "plugins")

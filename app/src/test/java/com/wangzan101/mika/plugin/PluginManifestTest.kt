@@ -119,6 +119,14 @@ class PluginManifestTest {
         assertTrue(PluginManifest.ERR_MIN_APP in problems(json(extra = ",\"minApp\":\"nope\""), app = "0.1.33"))
     }
 
+    @Test fun pluginCompatibilityUsesTheUpstreamVersion() {
+        val supported = PluginManifest.parse(json(extra = ",\"minApp\":\"0.1.52\""))
+        val newer = PluginManifest.parse(json(extra = ",\"minApp\":\"0.1.53\""))
+
+        assertTrue(supported.validate().isEmpty())
+        assertTrue(PluginManifest.ERR_MIN_APP_TOO_HIGH in newer.validate())
+    }
+
     @Test fun prereleaseIsOlderThanRelease() {
         assertEquals(-1, SemVer.compare("0.1.33-rc1", "0.1.33"))
         assertEquals(1, SemVer.compare("0.1.33", "0.1.32"))
