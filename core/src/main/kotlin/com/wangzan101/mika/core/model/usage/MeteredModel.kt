@@ -56,9 +56,19 @@ fun ChatModel.metered(
      */
     beforeRetry: (UsageSource, Int) -> Unit = { _, _ -> },
     beforeCall: (UsageSource) -> Unit = {},
+): ChatModel = metered(source, sink, beforeRetry, beforeHttpAttempt = { _, _ -> }, beforeCall = beforeCall)
+
+/** Separate overload preserves existing call-site and trailing-lambda semantics.
+ *  beforeHttpAttempt runs immediately before each tagged inference request, not just model invocation.
+ */
+fun ChatModel.metered(
+    source: UsageSource, sink: UsageSink,
+    beforeRetry: (UsageSource, Int) -> Unit = { _, _ -> },
+    beforeHttpAttempt: (UsageSource, Int) -> Unit,
+    beforeCall: (UsageSource) -> Unit = {},
 ): ChatModel =
-    if (this is StreamingChatModel) MeteredStreamingModel(this, source, sink, beforeCall, beforeRetry)
-    else MeteredModel(this, source, sink, beforeCall, beforeRetry)
+    if (this is StreamingChatModel) MeteredStreamingModel(this, source, sink, beforeCall, beforeRetry, beforeHttpAttempt)
+    else MeteredModel(this, source, sink, beforeCall, beforeRetry, beforeHttpAttempt)
 
 private open class MeteredModel(
     private val inner: ChatModel,
@@ -66,6 +76,7 @@ private open class MeteredModel(
     protected val sink: UsageSink,
     private val beforeCall: (UsageSource) -> Unit,
     private val beforeRetry: (UsageSource, Int) -> Unit,
+    private val beforeHttpAttempt: (UsageSource, Int) -> Unit,
 ) : ChatModel {
     override val capabilities get() = inner.capabilities
     override val name: String get() = inner.name
@@ -85,7 +96,10 @@ private open class MeteredModel(
         if (step != null && conversation != null) {
             runCatching { conversation.request(RequestComposition.estimate(name, step, capabilities.contextTokens, system, tools, messages)) }
         }
-        val attempts = ModelHttpAttempts { started -> beforeRetry(source, started) }
+        val attempts = ModelHttpAttempts(
+            beforeEveryAttempt = { started -> tally?.checkBudget(); beforeHttpAttempt(source, started) },
+            beforeRetry = { started -> beforeRetry(source, started) },
+        )
         val startedAt = tally?.deepSeekCost?.let { Instant.now() }
         val reply = try {
             withContext(attempts) { call() }
@@ -112,7 +126,8 @@ private class MeteredStreamingModel(
     sink: UsageSink,
     beforeCall: (UsageSource) -> Unit,
     beforeRetry: (UsageSource, Int) -> Unit,
-) : MeteredModel(inner, source, sink, beforeCall, beforeRetry), StreamingChatModel {
+    beforeHttpAttempt: (UsageSource, Int) -> Unit,
+) : MeteredModel(inner, source, sink, beforeCall, beforeRetry, beforeHttpAttempt), StreamingChatModel {
     override suspend fun completeStreaming(
         system: String, messages: List<Message>, tools: List<ToolSpec>, onText: (String) -> Unit,
     ): ModelReply = counted(system, messages, tools) { inner.completeStreaming(system, messages, tools, onText) }
