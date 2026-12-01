@@ -1,1 +1,3 @@
-The English README is now [README.md](README.md). · 英文说明已移到 [README.md](README.md)。
+# Mika ARGUS Personal Edition
+
+[Opis edycji ARGUS po polsku](README.md) · [Oryginalny opis Miki po angielsku](https://github.com/wangzan101/Mika/blob/v0.1.52/README.md)
