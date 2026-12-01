@@ -703,6 +703,13 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
         }
     }
 
+    override fun attachBaseContext(base: android.content.Context) {
+        super.attachBaseContext(base)
+        // Recover an interrupted import before providers or application stores can load mixed data.
+        // Fail closed on a damaged journal: do not continue with a partially restored installation.
+        com.wangzan101.mika.backup.BackupEngine.recoverPendingImport(base)
+    }
+
     override fun onCreate() {
         super.onCreate()
         AppLanguage.initializePersonalDefault(this)
