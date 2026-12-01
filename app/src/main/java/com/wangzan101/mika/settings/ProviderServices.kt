@@ -87,8 +87,7 @@ internal fun ProviderStore.meteredWith(
 ): ChatModel {
     val p = provider(cfg.providerId)
     val listed = listedOf(cfg)
-    val source = UsageSource(cfg.providerId, p?.name ?: cfg.name, cfg.model, purpose,
-        deepSeekDirect = DeepSeekPriceTable.isOfficialEndpoint(adapterFor(cfg, listed?.endpoint).second))
+    val source = usageSource(cfg, listed?.endpoint, purpose)
     val settings = p?.contextSettings?.get(cfg.model)
     val configured = if (settings == null) cfg.copy(capabilities = cfg.capabilities.copy(
         compactionEveryRounds = TEMP_COMPACTION_EVERY_ROUNDS,
@@ -212,12 +211,17 @@ fun ProviderStore.imageModel(choice: ImageChoice, capabilities: ImageCapabilitie
     if (choice.model.isBlank()) return null
     val client = modelHttp.newBuilder().readTimeout(180, TimeUnit.SECONDS).build()
     val header = headers(p.sessionHeader, ModelSession.fresh())
-    val key = providerKey(p.id)
+    val key = activeApiKey(p.id)
     return when (choice.protocol) {
         ImageProtocol.OpenAiImages -> OpenAiImagesModel(p.baseUrl, key, choice.model, capabilities, client, header)
         ImageProtocol.GeminiImage -> GeminiImageModel(p.baseUrl, key.orEmpty(), choice.model, capabilities, client, header)
     }
 }
+
+/** Meter the actual selected endpoint consistently for primary and fallback roles. */
+internal fun ProviderStore.usageSource(cfg: ProviderConfig, endpoint: ModelEndpoint?, purpose: UsagePurpose): UsageSource =
+    UsageSource(cfg.providerId, provider(cfg.providerId)?.name ?: cfg.name, cfg.model, purpose,
+        deepSeekDirect = DeepSeekPriceTable.isOfficialEndpoint(adapterFor(cfg, endpoint).second))
 
 /**
  * 视频生成用的模型:只有选择对得上一家能生成视频的服务商([VideoProviders.resolve] 为 Ready)才建;

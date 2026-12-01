@@ -69,6 +69,14 @@ class ProviderStoreTest {
 
     private val none = Capabilities(toolCalls = false, vision = false, contextTokens = 64_000, reasoning = false)
 
+    @Test fun meteringUsesTheEndpointRatherThanTheModelNameForDirectDeepSeek() {
+        val store = store()
+        val config = cfg("pricing-check").copy(baseUrl = "https://api.deepseek.com", model = "deepseek-flash")
+        assertTrue(store.usageSource(config, null, UsagePurpose.of(ModelRole.Main)).deepSeekDirect)
+        assertFalse(store.usageSource(config.copy(baseUrl = "https://gateway.example.test/v1"), null,
+            UsagePurpose.of(ModelRole.Main)).deepSeekDirect)
+    }
+
     @Test fun nicknameSurvivesReloadAndIsNotPartOfProviderIdentity() {
         val s = store()
         val base = "https://api.deepseek.com"

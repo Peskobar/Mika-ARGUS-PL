@@ -1,8 +1,13 @@
 package com.wangzan101.mika.settings
 
 import com.wangzan101.mika.core.model.ImageAspect
+import com.wangzan101.mika.core.model.ImageCapabilities
+import com.wangzan101.mika.core.model.ImageRequest
 import com.wangzan101.mika.core.model.ListedModel
 import com.wangzan101.mika.settings.FeatureFlagsCapsuleTest.MemoryPrefs
+import kotlinx.coroutines.test.runTest
+import okhttp3.mockwebserver.MockResponse
+import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -109,5 +114,21 @@ class ImageModelSettingsTest {
         assertEquals("fishaudio/drama-3-int4", store.imageModel(choice.copy(model = "fishaudio/drama-3-int4"), caps)?.name)
         // 手填的、不在列表里的模型不再因标记或名字被排除
         assertEquals("custom", store.imageModel(choice.copy(model = "custom"), caps)?.name)
+    }
+
+    @Test fun imageRequestSendsOneKeyFromThePool() = runTest {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse().setResponseCode(401).setBody("{}"))
+            val key = javax.crypto.KeyGenerator.getInstance("AES").generateKey()
+            val store = ProviderStore(tmp.root, AesGcmKeyCipher { key })
+            val provider = store.connect("Synthetic", ProviderConfig.Kind.OpenAiCompat, server.url("/v1").toString(),
+                "synthetic-one, synthetic-two", listOf(ListedModel("image-model")))
+            val choice = ImageChoice(provider.id, "image-model", ImageProtocol.OpenAiImages)
+            val model = checkNotNull(store.imageModel(choice, ImageCapabilities(supportsEdit = false)))
+            assertTrue(runCatching { model.generate(ImageRequest("synthetic")) }.isFailure)
+            assertEquals(1, server.requestCount)
+            val request = server.takeRequest(1, java.util.concurrent.TimeUnit.SECONDS)!!
+            assertTrue(request.getHeader("Authorization") in setOf("Bearer synthetic-one", "Bearer synthetic-two"))
+        }
     }
 }

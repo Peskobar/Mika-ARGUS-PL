@@ -157,8 +157,8 @@ fun ProviderStore.modelForRoleConfig(
     val raw = configById(configId) ?: return null
     if (!raw.canUseForChat() && configId !in _roles.value.referenced) return null
     val p = provider(raw.providerId)
-    val source = UsageSource(raw.providerId, p?.name ?: raw.name, raw.model, UsagePurpose.of(role))
     val listed = listedOf(raw)
+    val source = usageSource(raw, listed?.endpoint, UsagePurpose.of(role))
     val settings = p?.contextSettings?.get(raw.model)
     val adjusted = asRole(raw, role)
     val configured = if (settings == null) adjusted.copy(capabilities = adjusted.capabilities.copy(
