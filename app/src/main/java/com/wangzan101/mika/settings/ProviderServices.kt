@@ -101,12 +101,14 @@ internal fun ProviderStore.meteredWith(
     val (effort, cap) = if (purpose == UsagePurpose.Proactive) {
         ProactiveModelSetup.of(adapterFor(cfg, listed?.endpoint).first, ReasoningOptions.of(cfg, listed), roleEffort, call)
     } else roleEffort to null
-    return modelFactory(configured, apiKey(cfg.id), listed?.endpoint, ClientSetup(
+    val (model, costTarget) = prepareCostModel(configured, listed?.endpoint, ClientSetup(
         headers(p?.sessionHeader, session), maxOutputTokens = cap, reasoningEffort = effort,
         thinkingTypes = listed?.thinkingTypes, readTimeoutSeconds = settings?.readTimeoutSeconds,
         serviceTier = p?.requestedServiceTier(cfg.model, listed?.endpoint),
-    )).metered(source, usage, beforeRetry = beforeRetry,
-        beforeHttpAttempt = { actualSource, _ -> beforeCall(actualSource) }, beforeCall = beforeCall)
+    ))
+    return model.metered(source, usage, beforeRetry = beforeRetry,
+        beforeHttpAttempt = { actualSource, _ -> checkModelCost(costTarget); beforeCall(actualSource) },
+        beforeCall = { actualSource -> checkModelCost(costTarget); beforeCall(actualSource) })
 }
 
 /**
