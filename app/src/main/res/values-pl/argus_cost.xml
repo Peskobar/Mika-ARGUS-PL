@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="argus_cost_title">ARGUS: zgody na zapytania modeli</string>
+    <string name="argus_cost_allowed">Dozwolone · cofnij</string>
+    <string name="argus_cost_blocked">Zablokowane · sprawdź</string>
+    <string name="argus_cost_revoke">Cofnij wszystkie zgody dostawcy</string>
+    <string name="argus_cost_scope">Dotyczy skonfigurowanych modeli konwersacyjnych, także zapasowych i działających w tle. Zgoda wygasa po restarcie lub zmianie poświadczeń. Opłaty dostawcy nie są weryfikowane. Głos, multimedia, wyszukiwanie, testy konfiguracji i narzędzia zewnętrzne nie są jeszcze objęte ochroną.</string>
+    <string name="argus_cost_empty">Najpierw wybierz model. Testy połączenia podczas konfiguracji działają osobno.</string>
+    <string name="argus_cost_changed">Konfiguracja się zmieniła. Sprawdź aktualny model ponownie.</string>
+    <string name="argus_cost_confirm_title">Zezwolić na model do restartu?</string>
+    <string name="argus_cost_confirm_body">Model: %1$s\nAdres: %2$s\nTryb rozliczeniowy: %3$s\nWywołania mogą kosztować. Zezwól tylko po sprawdzeniu swojego planu. Zgoda obejmuje automatyczne ponowienia, przełączenia, zadania w tle i wszystkie role konwersacyjne tego modelu.</string>
+    <string name="argus_cost_default_tier">Domyślny dostawcy</string>
+    <string name="argus_cost_confirm">Zezwól na zapytania</string>
+</resources>
