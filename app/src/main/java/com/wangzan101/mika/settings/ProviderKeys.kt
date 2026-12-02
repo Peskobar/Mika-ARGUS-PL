@@ -59,11 +59,12 @@ internal fun ProviderStore.matchesAllowanceConnection(provider: Provider, revisi
 fun ProviderStore.hasKey(providerId: String): Boolean = synchronized(this) { providerId in keys }
 
 internal fun ProviderStore.setKey(providerId: String, apiKey: String) {
-    keys = if (apiKey.isEmpty()) keys - providerId else keys + (providerId to encode(cipher.encrypt(apiKey.toByteArray())))
-    writeAtomically(keyFile, keysJson())
+    // Invalidate before changing credentials, even when persistence subsequently fails.
     val revisions = _providerKeyRevisions.value
     _providerKeyRevisions.value = revisions + (providerId to ((revisions[providerId] ?: 0L) + 1))
     modelCostConsent?.revokeProvider(providerId)
+    keys = if (apiKey.isEmpty()) keys - providerId else keys + (providerId to encode(cipher.encrypt(apiKey.toByteArray())))
+    writeAtomically(keyFile, keysJson())
     KeyPoolManager.shared.register(providerId, apiKey)
 }
 
