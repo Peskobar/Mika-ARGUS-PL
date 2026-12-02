@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="argus_cost_title">ARGUS: model call consent</string>
+    <string name="argus_cost_allowed">Allowed · revoke</string>
+    <string name="argus_cost_blocked">Blocked · review</string>
+    <string name="argus_cost_revoke">Revoke all model permissions</string>
+    <string name="argus_cost_scope">Applies to configured conversation models, including fallback and background calls. Consent is lost on restart or credential changes. Provider charges are not verified. Voice, media, search, setup tests and external tools are not yet covered.</string>
+    <string name="argus_cost_empty">Select a model first. Connection setup tests are separate from this protection.</string>
+    <string name="argus_cost_changed">Configuration changed. Review the current model again.</string>
+    <string name="argus_cost_confirm_title">Allow this model until restart?</string>
+    <string name="argus_cost_confirm_body">Model: %1$s\nEndpoint: %2$s\nService tier: %3$s\nThis may incur provider charges. Allow only if you have verified your plan. This includes automatic retries, fallback, background calls and all conversation roles for this model.</string>
+    <string name="argus_cost_default_tier">Provider default</string>
+    <string name="argus_cost_confirm">Allow model calls</string>
+</resources>
