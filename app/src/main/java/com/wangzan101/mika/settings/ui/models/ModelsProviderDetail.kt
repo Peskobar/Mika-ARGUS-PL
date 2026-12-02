@@ -91,6 +91,7 @@ class ProviderDetailActions(
     val useAsMain: () -> Unit = {},
     /** 改这家的备注;null 是去掉备注。 */
     val rename: (String?) -> Unit = {},
+    val modelCostStore: ProviderStore? = null,
 )
 
 /**
@@ -234,6 +235,8 @@ fun ProviderDetailContent(ui: ModelSetupUi, p: Provider, actions: ProviderDetail
                 },
             )
         }
+
+        actions.modelCostStore?.let { ModelCostConsentSection(it, p) }
 
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             GroupLabel(ModelsCopy.MODELS, Modifier.weight(1f))
