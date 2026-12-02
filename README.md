@@ -19,6 +19,8 @@ Polski start i przełączanie języka sprawdzono na emulatorze Androida 14. Funk
 
 ## Dokumentacja po polsku
 
+Raport CG-04 opisuje zgody na wywołania, ograniczenia i wyniki testów tej gałęzi. [Raport CG-04](docs/ace-mika-003/CG-04-RESULT.md)
+
 - [Zmiany w wersji 1.0](CHANGELOG.md)
 - [Kompletność tłumaczenia](TRANSLATION_REPORT.md)
 - [Baza, licencje i przenoszenie zmian](UPSTREAM_SYNC.md)
