@@ -137,6 +137,7 @@ fun ProviderStore.removeProvider(providerId: String) {
         _roles.value = _roles.value.keepOnly(_configs.value.map { it.id }.toSet(), usableGroupIds())
         prune()
         if (providerId in keys) setKey(providerId, "")
+        modelCostConsent?.revokeProvider(providerId)
         _providerKeyRevisions.value -= providerId
         writeConfig()
     }
