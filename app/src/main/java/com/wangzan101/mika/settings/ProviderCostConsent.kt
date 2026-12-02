@@ -41,7 +41,7 @@ internal fun ProviderStore.checkModelCost(target: ModelCostConsent.Target?) {
 internal fun ProviderStore.prepareCostModel(
     cfg: ProviderConfig, endpoint: ModelEndpoint?, setup: ClientSetup,
 ): Pair<ChatModel, ModelCostConsent.Target?> = synchronized(this) {
-    val target = costTarget(cfg.id)?.takeIf {
+    val target = (if (modelCostConsent == null) null else costTarget(cfg.id))?.takeIf {
         val (kind, adapterBase) = adapterFor(cfg, endpoint)
         val actualBase = if (cfg.kind == ProviderConfig.Kind.Xai)
             provider(cfg.providerId)?.baseUrl?.takeIf { url -> url.isNotBlank() } ?: adapterBase else adapterBase
