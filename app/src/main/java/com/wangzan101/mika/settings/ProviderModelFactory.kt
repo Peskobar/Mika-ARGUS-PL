@@ -264,7 +264,7 @@ internal fun ProviderStore.buildModel(cfg: ProviderConfig, apiKey: String?, endp
         provider(cfg.providerId)?.baseUrl?.takeIf { it.isNotBlank() } ?: adapterBase
     } else adapterBase
     // Connection probes have their existing explicit setup flow; not covered by the session consent yet.
-    val defaultHttp = if (cfg.id == PROBE_ID) http else costGuardedHttp(http, setup.costTarget)
+    val defaultHttp = if (setup.connectionProbe) http else costGuardedHttp(http, setup.costTarget)
     val http = setup.readTimeoutSeconds
         ?.takeIf { it in MODEL_READ_TIMEOUT_SECONDS }
         ?.let { seconds -> defaultHttp.newBuilder().readTimeout(seconds.toLong(), TimeUnit.SECONDS).build() }
