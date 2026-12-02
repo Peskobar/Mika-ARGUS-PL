@@ -2,6 +2,8 @@ package com.wangzan101.mika.settings
 
 import com.wangzan101.mika.core.model.Capabilities
 import com.wangzan101.mika.core.model.ChatModel
+import com.wangzan101.mika.core.model.ImageCapabilities
+import com.wangzan101.mika.core.model.ImageRequest
 import com.wangzan101.mika.core.model.ModelError
 import com.wangzan101.mika.core.model.ModelRole
 import com.wangzan101.mika.core.model.usage.ModelCostConsent
@@ -120,6 +122,55 @@ class ModelCostConsentIntegrationTest {
             assertFalse(s.grantModelCost(chat))
             assertFalse(s.grantModelCost(image))
             assertThrows(CostConsentIOException::class.java) { http.newCall(req).execute().close() }
+            assertEquals(1, server.requestCount)
+        }
+    }
+
+    @Test fun configuredFallbackDoesNotInheritMainConsent() = runTest {
+        MockWebServer().use { main ->
+            MockWebServer().use { standby ->
+                val s = store()
+                val primary = config("primary", main.url("/v1").toString())
+                val fallback = config("fallback", standby.url("/v1").toString())
+                s.saveAsMain(primary, "synthetic-main")
+                s.save(fallback, "synthetic-fallback")
+                assertTrue(s.setMainFallback(0, fallback.id))
+                assertTrue(s.grantModelCost(requireNotNull(s.costTarget(primary.id))))
+                val adapter = s.mainFallbackChain().first.single()
+                denied(adapter)
+                assertEquals(0, standby.requestCount)
+                assertTrue(s.grantModelCost(requireNotNull(s.costTarget(fallback.id))))
+                standby.enqueue(success())
+                adapter.complete("fixture", emptyList(), emptyList())
+                assertEquals(1, standby.requestCount)
+                assertEquals(0, main.requestCount)
+            }
+        }
+    }
+
+    @Test fun imageAdapterSendsOnlyWithMatchingImageScope() = runTest {
+        MockWebServer().use { server ->
+            val s = store()
+            val cfg = config("image-adapter", server.url("/v1").toString())
+            s.saveAsMain(cfg, "synthetic-key")
+            val chat = requireNotNull(s.costTarget(cfg.id))
+            assertTrue(s.grantModelCost(chat))
+            val provider = requireNotNull(s.provider(chat.providerId))
+            val choice = ImageChoice(provider.id, cfg.model, ImageProtocol.OpenAiImages)
+            val caps = ImageCapabilities(supportsEdit = false)
+            val model = requireNotNull(s.imageModel(choice, caps))
+            val request = ImageRequest("fixture")
+            assertTrue(runCatching { model.generate(request) }.exceptionOrNull() is ModelError.CostConsentRequired)
+            assertEquals(0, server.requestCount)
+
+            val scope = requireNotNull(s.serviceCostTarget(
+                provider, choice.model, choice.protocol.name, Purpose.Image, imageCostOptions(caps),
+            ))
+            assertTrue(s.grantModelCost(scope))
+            server.enqueue(MockResponse().setBody(
+                """{"data":[{"b64_json":"iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAACklEQVR4nGNgAAAAAgABSK+kcQAAAABJRU5ErkJggg=="}]}""",
+            ))
+            assertEquals(1, model.generate(request).images.size)
             assertEquals(1, server.requestCount)
         }
     }
