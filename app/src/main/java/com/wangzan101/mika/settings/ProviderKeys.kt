@@ -63,6 +63,7 @@ internal fun ProviderStore.setKey(providerId: String, apiKey: String) {
     writeAtomically(keyFile, keysJson())
     val revisions = _providerKeyRevisions.value
     _providerKeyRevisions.value = revisions + (providerId to ((revisions[providerId] ?: 0L) + 1))
+    modelCostConsent?.revokeProvider(providerId)
     KeyPoolManager.shared.register(providerId, apiKey)
 }
 
