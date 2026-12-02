@@ -169,12 +169,14 @@ fun ProviderStore.modelForRoleConfig(
         compactionEveryRounds = TEMP_COMPACTION_EVERY_ROUNDS,
     ))
     val effort = roleEffort?.takeIf { ReasoningOptions.of(configured, listed)?.levels?.contains(it) == true }
-    return modelFactory(configured, apiKey(raw.id), listed?.endpoint, ClientSetup(
+    val (model, costTarget) = prepareCostModel(configured, listed?.endpoint, ClientSetup(
         headers(p?.sessionHeader, session), reasoningEffort = effort, thinkingTypes = listed?.thinkingTypes,
         readTimeoutSeconds = settings?.readTimeoutSeconds,
         serviceTier = p?.requestedServiceTier(raw.model, listed?.endpoint),
-    )).metered(source, usage, beforeHttpAttempt = { actualSource, _ -> checkDailyBudget(actualSource) },
-        beforeCall = ::checkDailyBudget)
+    ))
+    return model.metered(source, usage,
+        beforeHttpAttempt = { actualSource, _ -> checkModelCost(costTarget); checkDailyBudget(actualSource) },
+        beforeCall = { actualSource -> checkModelCost(costTarget); checkDailyBudget(actualSource) })
 }
 
 /**
@@ -261,7 +263,8 @@ internal fun ProviderStore.buildModel(cfg: ProviderConfig, apiKey: String?, endp
     val baseUrl = if (cfg.kind == ProviderConfig.Kind.Xai) {
         provider(cfg.providerId)?.baseUrl?.takeIf { it.isNotBlank() } ?: adapterBase
     } else adapterBase
-    val defaultHttp = http
+    // Connection probes have their existing explicit setup flow; not covered by the session consent yet.
+    val defaultHttp = if (cfg.id == PROBE_ID) http else costGuardedHttp(http, setup.costTarget)
     val http = setup.readTimeoutSeconds
         ?.takeIf { it in MODEL_READ_TIMEOUT_SECONDS }
         ?.let { seconds -> defaultHttp.newBuilder().readTimeout(seconds.toLong(), TimeUnit.SECONDS).build() }
