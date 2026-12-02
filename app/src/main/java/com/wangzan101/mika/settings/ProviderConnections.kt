@@ -20,6 +20,7 @@ fun ProviderStore.save(cfg: ProviderConfig, apiKey: String?) {
         if (attached.id in _roles.value.referenced && !attached.canUseForChat()) {
             require(list.getOrNull(i)?.let { it.providerId == p.id && it.model == attached.model } == true)
         }
+        if (i >= 0 && list[i] != attached) modelCostConsent?.revokeProvider(list[i].providerId)
         _configs.value = if (i >= 0) list.toMutableList().also { it[i] = attached } else list + attached
         if (apiKey != null) setKey(p.id, apiKey)
         writeConfig()
@@ -57,6 +58,8 @@ fun ProviderStore.connect(
             // 这次没填备注就留着原来的;备注不参与找同一家(见 [Provider.nickname])
             nickname = Provider.cleanNickname(nickname) ?: found.nickname,
         )
+        if (found.models != p.models || found.sessionHeader != p.sessionHeader)
+            modelCostConsent?.revokeProvider(p.id)
         _providers.value = _providers.value.map { if (it.id == p.id) p else it }
         repairUnavailableReasoningEfforts()
         if (apiKey != null) setKey(p.id, apiKey)
@@ -81,7 +84,8 @@ fun ProviderStore.setProviderNickname(providerId: String, nickname: String?) {
 /** 记下服务商最近一次列出的模型。列出来了,就说明「没测过」不再成立(跳过测试存下的那家在这里清掉标记)。 */
 fun ProviderStore.rememberModels(providerId: String, models: List<ListedModel>) {
     synchronized(this) {
-        if (provider(providerId) == null) return
+        val provider = provider(providerId) ?: return
+        if (provider.models != models) modelCostConsent?.revokeProvider(providerId)
         _providers.value = _providers.value.map {
             if (it.id == providerId) it.copy(models = models, savedUntested = false) else it
         }

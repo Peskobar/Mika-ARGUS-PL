@@ -41,6 +41,9 @@ data class VideoSettingsState(
     }
 }
 
+internal fun videoCostOptions(state: VideoSettingsState): String =
+    "${state.durationSec}s / ${state.aspect} / ${state.resolution} / ${state.maxPerTask}"
+
 class VideoSettings(private val prefs: SharedPreferences) {
     private val _state = MutableStateFlow(read())
     val state: StateFlow<VideoSettingsState> = _state.asStateFlow()

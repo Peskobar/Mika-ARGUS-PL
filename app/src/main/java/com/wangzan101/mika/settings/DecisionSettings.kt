@@ -28,6 +28,7 @@ class DecisionSettings(
     private val cipher: KeyCipher,
     private val usage: UsageSink = UsageSink { _, _ -> },
     private val geminiKeyProvider: () -> String? = { null },
+    private val allowRemote: Boolean = true,
 ) {
     private val file = File(dir, "decision-model.bin")
     private val mutable = MutableStateFlow(runCatching { read()?.first }.getOrNull() ?: DecisionConfig())
@@ -73,7 +74,7 @@ class DecisionSettings(
     /** Disabled, corrupt, unreadable or incomplete settings fall back to the existing models. */
     @Synchronized fun createModel(): DecisionModel? {
         val config = state.value
-        if (!config.enabled) return null
+        if (!allowRemote || !config.enabled) return null
         val key = apiKey()
         if (!canSave(config, key)) return null
         return runCatching { testModel(config, key) }.getOrNull()
@@ -81,6 +82,7 @@ class DecisionSettings(
 
     /** Unsaved synthetic probes use the same client and accounting, without enabling the service. */
     internal fun testModel(config: DecisionConfig, apiKey: String): DecisionModel {
+        if (!allowRemote) throw com.wangzan101.mika.core.model.ModelError.CostConsentRequired()
         val resolvedKey = effectiveApiKey(config, apiKey)
         val protocol = if (config.protocol == DecisionProtocol.Google) {
             DecisionProtocol.Google
@@ -134,6 +136,7 @@ class DecisionSettings(
                 KeystoreKeyCipher("mika-decision-key"),
                 (app as? MikaApp)?.usage ?: UsageSink { _, _ -> },
                 geminiKeyProvider = { ProviderStore.get(app).geminiDeveloperApiKey() },
+                allowRemote = false,
             ).also { instance = it }
         }
 

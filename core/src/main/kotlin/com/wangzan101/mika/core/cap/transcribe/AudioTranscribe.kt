@@ -81,6 +81,7 @@ private fun failure(e: Throwable): ToolExecution = when (e) {
     is ModelError.ModelNotAvailable -> fail("transcribe_model_unavailable", "This account cannot use this transcription model.", recoverable = false)
     is ModelError.Network, is ModelError.Proxy -> fail("transcribe_network_failed", "Could not reach the transcription service. Check the network or proxy.")
     is ModelError.Server -> fail("transcribe_server_error", "The transcription service had a server error. Try again later.")
+    is ModelError.CostConsentRequired -> fail("cost_consent_required", e.message.orEmpty())
     is ModelError.BadResponse -> fail("transcribe_bad_response", "The transcription service returned something unreadable.")
     else -> fail("transcribe_failed", e.message?.take(300) ?: "Transcription failed.")
 }

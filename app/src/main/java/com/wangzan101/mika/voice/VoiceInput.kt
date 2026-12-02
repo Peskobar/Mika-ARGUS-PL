@@ -153,6 +153,9 @@ class VoiceInput(
         if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             return FailedSession(SpeechFailure.NoPermission)
         }
+        if (providers.modelCostConsent != null && spec !is SpeechEngineSpec.System) {
+            return FailedSession(SpeechFailure.Provider(VoiceModelError.from(ModelError.CostConsentRequired())))
+        }
         val tag = language ?: SystemSpeech.speechTag(AppLanguage.current(context))
         return when (spec) {
             is SpeechEngineSpec.Doubao -> {

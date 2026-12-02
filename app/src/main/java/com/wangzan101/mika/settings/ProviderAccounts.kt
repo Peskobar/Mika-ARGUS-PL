@@ -72,9 +72,28 @@ internal fun ProviderStore.saveChatGptSession(providerId: String, session: ChatG
     }
 }
 
+internal fun ProviderStore.replaceChatGptSession(
+    providerId: String, before: ChatGptSession, after: ChatGptSession,
+): Boolean = synchronized(this) {
+    if (provider(providerId)?.kind != ProviderConfig.Kind.ChatGpt || chatGptSession(providerId) != before)
+        return@synchronized false
+    // A reply from the configured OAuth token endpoint may rotate credentials in the
+    // existing session. A changed identity token requires fresh human approval.
+    val sameAccount = before.signedIn && after.signedIn && before.sub.isNotBlank() &&
+        before.clientId == after.clientId && before.sub == after.sub && before.idToken.isNotBlank() &&
+        before.idToken == after.idToken && before.scopes.toSet() == after.scopes.toSet()
+    setKey(providerId, after.toJson(), sameCostAccount = sameAccount)
+    true
+}
+
 internal fun ProviderStore.tokensFor(providerId: String): ChatGptTokens = synchronized(chatGptTokens) {
     chatGptTokens.getOrPut(providerId) {
-        ChatGptTokens(chatGptAuth, { chatGptSession(providerId) }, { saveChatGptSession(providerId, it) })
+        ChatGptTokens(
+            chatGptAuth,
+            { chatGptSession(providerId) },
+            { saveChatGptSession(providerId, it) },
+            replace = { before, after -> replaceChatGptSession(providerId, before, after) },
+        )
     }
 }
 
@@ -147,8 +166,7 @@ fun ProviderStore.signOutOpenRouter(providerId: String) {
  */
 internal fun ProviderStore.saveRefreshed(providerId: String, before: AccountSession, after: AccountSession) {
     synchronized(this) {
-        val now = accountSession(providerId) ?: return
-        if (now.refreshToken != before.refreshToken || now.accessToken != before.accessToken) return
+        if (accountSession(providerId) != before) return
         saveAccount(providerId, after)
     }
 }

@@ -14,6 +14,7 @@ import com.wangzan101.mika.cap.phone.display.PhoneViewport
 import com.wangzan101.mika.cap.phone.display.PipInput
 import com.wangzan101.mika.cap.phone.display.phoneViewport
 import com.wangzan101.mika.cap.sandbox.AndroidSandbox
+import com.wangzan101.mika.settings.videoCostOptions
 import com.wangzan101.mika.cap.sandbox.SandboxDirs
 import com.wangzan101.mika.cap.sandbox.SandboxState
 import com.wangzan101.mika.cap.sandbox.WorkspaceKey
@@ -543,7 +544,7 @@ class TaskRun(
     internal val videoGenerationPort by lazy {
         val state = videoSettings.state.value
         if (!state.enabled || provenance.origin != RunOrigin.Ui) null
-        else com.wangzan101.mika.settings.ProviderStore.get(service).videoModel(state.choice)?.let { model ->
+        else com.wangzan101.mika.settings.ProviderStore.get(service).videoModel(state.choice, videoCostOptions(state))?.let { model ->
             com.wangzan101.mika.media.AndroidVideoGenerationPort(
                 service, conversationId, model,
                 com.wangzan101.mika.settings.ProviderStore.modelHttp,
@@ -715,6 +716,7 @@ class TaskRun(
             // 整个运行共用一份已报告 Token 预算；子任务沿用协程上下文里的这份，不另开额度。
             tokenBudget = if (conditionCheck) null else FeatureFlags.get(service).taskTokenBudget(),
             showCost = FeatureFlags.get(service).showTaskCost(),
+            restrictUnmeteredTools = FeatureFlags.get(service).restrictUnmeteredTools(),
             approvalControl = (service.application as MikaApp).approvalControl,
             // 任务期间的旁路协程(助手连接状态、静音与挪走监视、状态发布),任务结束一并取消
             side = CoroutineScope(

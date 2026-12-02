@@ -178,6 +178,7 @@ class VoiceModelEnvironment(
                 catalog = VoiceCatalogStore(backend, migrated = prefs.getBoolean("migration_complete", false)),
                 accountResolver = VoiceAccountResolver(ProviderStore.get(context), credentials),
                 registry = VoiceAdapterRegistry(
+                    allowRemote = false,
                     sttAdapters = VoiceAdapterRegistry.defaultSttAdapters() +
                         OnDeviceSttAdapter(packCatalogSource, packs, OnDeviceEngines.shared, backends),
                 ),

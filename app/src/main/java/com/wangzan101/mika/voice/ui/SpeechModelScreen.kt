@@ -134,7 +134,11 @@ fun SpeechModelScreen(
         liveProbe = LiveProbeUi(testing = true)
         scope.launch {
             val error = withContext(Dispatchers.IO) {
-                runCatching { probeLiveAsr(protocol, { LiveAsrTransport().connect(url, headers) }) }.exceptionOrNull()
+                runCatching {
+                    if (store.modelCostConsent != null)
+                        throw com.wangzan101.mika.core.model.ModelError.CostConsentRequired()
+                    probeLiveAsr(protocol, { LiveAsrTransport().connect(url, headers) })
+                }.exceptionOrNull()
             }
             liveProbe = if (error == null) {
                 runCatching(save).exceptionOrNull()?.let { LiveProbeUi(error = tr(R.string.speech_doubao_save_failed)) } ?: LiveProbeUi()

@@ -47,6 +47,7 @@ internal class RunAssembly(
     val approvalControl: com.wangzan101.mika.settings.ApprovalControl,
     // 任务期间的旁路协程(助手连接状态、静音与挪走监视、状态发布),任务结束一并取消
     val side: CoroutineScope,
+    val restrictUnmeteredTools: Boolean = false,
 ) {
     // 虚拟屏、网页显示等:建好当场归它,收尾时一起放掉
     val resources = ResourceScope()

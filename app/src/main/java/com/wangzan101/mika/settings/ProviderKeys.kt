@@ -58,11 +58,14 @@ internal fun ProviderStore.matchesAllowanceConnection(provider: Provider, revisi
 /** 这个服务商存了 Key 没有(本地服务可以不填)。 */
 fun ProviderStore.hasKey(providerId: String): Boolean = synchronized(this) { providerId in keys }
 
-internal fun ProviderStore.setKey(providerId: String, apiKey: String) {
+internal fun ProviderStore.setKey(providerId: String, apiKey: String, sameCostAccount: Boolean = false) {
     // Invalidate before changing credentials, even when persistence subsequently fails.
     val revisions = _providerKeyRevisions.value
     _providerKeyRevisions.value = revisions + (providerId to ((revisions[providerId] ?: 0L) + 1))
-    modelCostConsent?.revokeProvider(providerId)
+    if (!sameCostAccount) {
+        costCredentialRevisions[providerId] = (costCredentialRevisions[providerId] ?: 0L) + 1
+        modelCostConsent?.revokeProvider(providerId)
+    }
     keys = if (apiKey.isEmpty()) keys - providerId else keys + (providerId to encode(cipher.encrypt(apiKey.toByteArray())))
     writeAtomically(keyFile, keysJson())
     KeyPoolManager.shared.register(providerId, apiKey)

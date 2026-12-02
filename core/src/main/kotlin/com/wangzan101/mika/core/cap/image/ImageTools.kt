@@ -257,6 +257,7 @@ private fun failure(e: Throwable): ToolExecution = when (e) {
     is ModelError.ModelNotAvailable -> fail("image_model_unavailable", "This account cannot use this image model. Check Settings › Image model or the provider's console.", recoverable = false)
     is ModelError.Network, is ModelError.Proxy -> fail("image_network_failed", "Could not reach the image service. Check the network or proxy, then try again.")
     is ModelError.Server -> fail("image_server_error", "The image service had a server error. Try again later.")
+    is ModelError.CostConsentRequired -> fail("cost_consent_required", e.message.orEmpty())
     is ModelError.BadResponse -> fail("image_bad_response", "The image service returned something unreadable (${e.message ?: "bad response"}).")
     else -> fail("image_failed", e.message?.take(300) ?: "Image generation failed.")
 }

@@ -105,6 +105,7 @@ class AccountTokens(
                     apiBase = t.apiBase ?: s.apiBase,
                 )
                 save(s, next)
+                if (load() != next) throw ModelError.SignInExpired(account)
                 next.accessToken
             }
             is OauthTokenResult.Rejected -> {

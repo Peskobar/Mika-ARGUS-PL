@@ -28,6 +28,7 @@ import com.wangzan101.mika.core.model.Part
 import com.wangzan101.mika.core.model.Role
 import com.wangzan101.mika.core.search.GoogleGroundingSearch
 import com.wangzan101.mika.core.search.WebSearch
+import com.wangzan101.mika.core.model.usage.ModelCostConsent.Purpose
 import com.wangzan101.mika.core.model.usage.ProactiveBudget
 import com.wangzan101.mika.core.proactive.ProactiveCall
 import com.wangzan101.mika.core.proactive.TargetedModel
@@ -143,7 +144,7 @@ fun ProviderStore.geminiDeveloperApiKey(): String? {
     }
 }
 
-internal fun ProviderStore.resolveGrounding(): GroundingTarget? {
+internal fun ProviderStore.resolveGrounding(): GroundingTarget? = synchronized(this) {
     val cfg = configFor(ModelRole.Main) ?: return null
     val p = provider(cfg.providerId)
     val providerName = p?.name?.ifBlank { null } ?: ProviderConnection.displayName(cfg)
@@ -160,7 +161,8 @@ internal fun ProviderStore.resolveGrounding(): GroundingTarget? {
             if (key.isBlank() || !ApiKeyText.isHeaderLegal(key) || !validUrl) {
                 GroundingTarget.Unsupported(providerName)
             } else {
-                GroundingTarget.Gemini(providerName, cleanBase, key, cfg.model, p?.sessionHeader)
+                GroundingTarget.Gemini(providerName, cleanBase, key, cfg.model, p?.sessionHeader,
+                    costTarget(cfg.id, Purpose.Grounding))
             }
         }
         else -> GroundingTarget.Unsupported(providerName)
@@ -182,7 +184,7 @@ fun ProviderStore.googleGroundingSearch(session: ModelSession = ModelSession.fre
             baseUrl = target.baseUrl,
             apiKey = target.apiKey,
             model = target.model,
-            client = http,
+            client = costGuardedHttp(http, target.costTarget),
             headers = headers(target.sessionHeader, session),
         )
     }
@@ -191,11 +193,12 @@ fun ProviderStore.googleGroundingSearch(session: ModelSession = ModelSession.fre
  * 声音模型:地址、Key、请求头取这家服务商;不套对话模型的计量(朗读用量由调用方另记)。
  * 服务商不存在或地址不合法时为 null。合成比一句话慢，读超时放到 120 秒。
  */
-fun ProviderStore.ttsModel(choice: VoiceChoice, capabilities: TtsCapabilities): TtsModel? {
+fun ProviderStore.ttsModel(choice: VoiceChoice, capabilities: TtsCapabilities): TtsModel? = synchronized(this) {
     val p = provider(choice.providerId) ?: return null
     val model = choice.model.trim()
     if (p.baseUrl.trim().toHttpUrlOrNull() == null) return null
-    val client = modelHttp.newBuilder().readTimeout(120, TimeUnit.SECONDS).build()
+    val scope = serviceCostTarget(p, model, choice.protocol.name, Purpose.Speech, speechCostOptions(capabilities))
+    val client = costGuardedHttp(modelHttp, scope).newBuilder().readTimeout(120, TimeUnit.SECONDS).build()
     val header = headers(p.sessionHeader, ModelSession.fresh())
     val key = activeApiKey(p.id) ?: providerKey(p.id)?.let { KeyPoolManager.shared.parseKeys(it).firstOrNull() }
     return when (choice.protocol) {
@@ -209,10 +212,11 @@ fun ProviderStore.ttsModel(choice: VoiceChoice, capabilities: TtsCapabilities): 
  * 图片生成用的模型:地址、Key、请求头都取这家服务商;不套对话模型的计量(图片用量由调用方另记)。
  * 服务商、模型或协议缺失时为 null。图比一句话慢,读超时放到 180 秒。
  */
-fun ProviderStore.imageModel(choice: ImageChoice, capabilities: ImageCapabilities): ImageModel? {
+fun ProviderStore.imageModel(choice: ImageChoice, capabilities: ImageCapabilities): ImageModel? = synchronized(this) {
     val p = provider(choice.providerId) ?: return null
     if (choice.model.isBlank()) return null
-    val client = modelHttp.newBuilder().readTimeout(180, TimeUnit.SECONDS).build()
+    val scope = serviceCostTarget(p, choice.model, choice.protocol.name, Purpose.Image, imageCostOptions(capabilities))
+    val client = costGuardedHttp(modelHttp, scope).newBuilder().readTimeout(180, TimeUnit.SECONDS).build()
     val header = headers(p.sessionHeader, ModelSession.fresh())
     val key = activeApiKey(p.id)
     return when (choice.protocol) {
@@ -231,12 +235,13 @@ internal fun ProviderStore.usageSource(cfg: ProviderConfig, endpoint: ModelEndpo
  * 地址、Key、请求头取这家服务商,协议和模型能力由它的 [com.wangzan101.mika.core.model.VideoBackend] 决定。
  * 不套对话模型的计量。没有 Key 或 Key 含有不能放进请求头的字符时为 null。提交和轮询都是短请求,结果另行下载。
  */
-fun ProviderStore.videoModel(choice: VideoChoice?): VideoModel? {
+fun ProviderStore.videoModel(choice: VideoChoice?, options: String = ""): VideoModel? = synchronized(this) {
     val ready = VideoProviders.resolve(choice, providers.value) as? VideoSelection.Ready ?: return null
     val p = ready.target.provider
     val key = (activeApiKey(p.id) ?: providerKey(p.id)?.let { KeyPoolManager.shared.parseKeys(it).firstOrNull() })
         ?.trim()?.takeIf { it.isNotEmpty() && ApiKeyText.isHeaderLegal(it) } ?: return null
-    val client = modelHttp.newBuilder().readTimeout(60, TimeUnit.SECONDS).build()
+    val scope = serviceCostTarget(p, ready.model, ready.target.backend.id, Purpose.Video, options)
+    val client = costGuardedHttp(modelHttp, scope).newBuilder().readTimeout(60, TimeUnit.SECONDS).build()
     val header = headers(p.sessionHeader, ModelSession.fresh())
     return ready.target.backend.create(VideoEndpoint(p.baseUrl.trim(), key, ready.model, client, header))
 }
@@ -254,8 +259,21 @@ suspend fun ProviderStore.probe(
 ): ProbeResult {
     val probeKey = apiKey?.let { KeyPoolManager.shared.parseKeys(it).firstOrNull() ?: it }
     val cfg = ProviderConfig(PROBE_ID, kind, baseUrl, model, caps.copy(toolCalls = true), providerId = providerId)
-    val m = modelFactory(cfg, probeKey, endpoint, ClientSetup(headers(sessionHeader, ModelSession.fresh()), PROBE_MAX_TOKENS, connectionProbe = true))
     return try {
+        val m = synchronized(this) {
+            val p = provider(providerId)
+            val requested = adapterFor(cfg, endpoint)
+            val target = _configs.value.asSequence().filter { it.providerId == providerId && it.model == model }
+                .mapNotNull { costTarget(it.id, Purpose.Probe) }
+                .firstOrNull {
+                    it.protocol == requested.first.name && it.endpoint == requested.second &&
+                        p != null && baseUrl == p.baseUrl && sessionHeader == p.sessionHeader &&
+                        probeKey == activeApiKey(providerId) && modelCostAllowed(it)
+                }
+            checkModelCost(target)
+            modelFactory(cfg, probeKey, endpoint,
+                ClientSetup(headers(sessionHeader, ModelSession.fresh()), PROBE_MAX_TOKENS, costTarget = target))
+        }
         val reply = m.complete(PROBE_SYSTEM, listOf(Message(Role.User, listOf(Part.Text(PROBE_TEXT)), Author.Mika)), listOf(PROBE_TOOL))
         if (reply.parts.any { it is Part.ToolCall }) ProbeResult.ToolCalled else ProbeResult.NoToolCall
     } catch (e: ModelError) {

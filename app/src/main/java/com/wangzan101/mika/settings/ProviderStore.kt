@@ -124,6 +124,8 @@ class ProviderStore(
         load()
     }
 
+    internal val costCredentialRevisions = mutableMapOf<String, Long>()
+
     fun list(): List<ProviderConfig> = _configs.value
 
     fun provider(id: String): Provider? = _providers.value.firstOrNull { it.id == id }
@@ -139,6 +141,7 @@ class ProviderStore(
             val apiKey: String,
             val model: String,
             val sessionHeader: String?,
+            val costTarget: com.wangzan101.mika.core.model.usage.ModelCostConsent.Target?,
         ) : GroundingTarget
 
         class Unsupported(override val providerName: String) : GroundingTarget
@@ -199,9 +202,13 @@ class ProviderStore(
 
         internal val catalog by lazy { ModelCatalog(shortHttp) }
 
-        internal val defaultChatGptAuth by lazy { ChatGptAuth(shortHttp) }
-        internal val defaultOpenRouterAuth by lazy { OpenRouterAuth(shortHttp) }
-        internal val defaultXaiAuth by lazy { XaiAuth(shortHttp) }
+        private val oauthHttp by lazy {
+            shortHttp.newBuilder().followRedirects(false).followSslRedirects(false)
+                .retryOnConnectionFailure(false).build()
+        }
+        internal val defaultChatGptAuth by lazy { ChatGptAuth(oauthHttp) }
+        internal val defaultOpenRouterAuth by lazy { OpenRouterAuth(oauthHttp) }
+        internal val defaultXaiAuth by lazy { XaiAuth(oauthHttp) }
 
         /** ChatGPT 服务商的名字(品牌名,不随界面语言变)。 */
         const val CHATGPT_NAME = "ChatGPT"

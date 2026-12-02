@@ -3,6 +3,10 @@ package com.wangzan101.mika.core.model
 import com.wangzan101.mika.core.net.ProxyFailure
 
 sealed class ModelError(message: String, cause: Throwable? = null) : Exception(message, cause) {
+    class CostConsentRequired : ModelError(
+        "Wywołanie zablokowane. Otwórz Ustawienia → Modele → Dostawca i zatwierdź zgodę dla tej funkcji.",
+    )
+
     class Auth : ModelError("API Key 无效或没有权限")
     /**
      * 请求头的值含有 OkHttp 拒绝的字符(换行、其它控制字符、非 ASCII)。在调用 `header()` 之前抛出,

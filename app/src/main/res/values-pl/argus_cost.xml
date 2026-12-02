@@ -11,4 +11,15 @@
     <string name="argus_cost_confirm_body">Model: %1$s\nAdres: %2$s\nTryb obsługi: %3$s\nWywołania mogą kosztować. Zezwól tylko po sprawdzeniu swojego planu. Zgoda obejmuje automatyczne ponowienia, przełączenia, zadania w tle i wszystkie role konwersacyjne tego modelu.</string>
     <string name="argus_cost_default_tier">Domyślny dostawcy</string>
     <string name="argus_cost_confirm">Zezwól na zapytania</string>
+    <string name="argus_cost_target_label">%1$s · %2$s</string>
+    <string name="argus_cost_chat">Rozmowa</string>
+    <string name="argus_cost_probe">Test połączenia</string>
+    <string name="argus_cost_grounding">Wyszukiwanie z Google</string>
+    <string name="argus_cost_speech">Czytanie na głos</string>
+    <string name="argus_cost_image">Tworzenie obrazów</string>
+    <string name="argus_cost_video">Tworzenie wideo</string>
+    <string name="argus_cost_device_lock">Ustaw PIN, hasło lub wzór blokady urządzenia, aby zatwierdzać wywołania. Po imporcie kopii uruchom Mikę ponownie.</string>
+    <string name="argus_cost_confirm_body_scoped">Model: %1$s\nUsługa: %2$s\nFunkcja: %3$s\nOpcje: %4$s\nDostawca może naliczyć opłatę za każde żądanie. Potwierdź blokadą urządzenia.</string>
+    <string name="argus_cost_strict_tools">Ogranicz zewnętrzne narzędzia zadań</string>
+    <string name="argus_cost_strict_tools_detail">Nowe zadania pomijają połączenia z serwerami MCP, skrypty wtyczek, wbudowaną przeglądarkę, wyszukiwarkę, piaskownicę i polecenia root. Inne aplikacje nadal mają dostęp do sieci.</string>
 </resources>

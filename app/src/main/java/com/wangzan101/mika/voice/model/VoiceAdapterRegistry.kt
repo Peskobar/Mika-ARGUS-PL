@@ -27,6 +27,7 @@ class VoiceAdapterRegistry(
         VolcDuplexRealtimeAdapter(),
         OpenAiRealtimeAdapter(),
     ),
+    private val allowRemote: Boolean = true,
 ) {
     private val stt = sttAdapters.associateBy { it.protocol }
     private val tts = ttsAdapters.associateBy { it.protocol }
@@ -34,13 +35,21 @@ class VoiceAdapterRegistry(
 
     fun stt(model: ResolvedVoiceModel): SttAdapter {
         val binding = model.model.stt ?: throw VoiceModelError.Unsupported(VoiceCapability.STT)
+        if (!allowRemote && binding.protocol != SttProtocol.AndroidSystem && binding.protocol != SttProtocol.OnDevice)
+            denyRemote()
         return stt[binding.protocol] ?: throw VoiceModelError.Unsupported(VoiceCapability.STT, binding.protocol.name)
     }
 
     fun tts(model: ResolvedVoiceModel): TtsAdapter {
         val binding = model.model.tts ?: throw VoiceModelError.Unsupported(VoiceCapability.TTS)
+        if (!allowRemote && binding.protocol != TtsProtocol.AndroidSystem) denyRemote()
         return tts[binding.protocol] ?: throw VoiceModelError.Unsupported(VoiceCapability.TTS, binding.protocol.name)
     }
+
+
+    private fun denyRemote(): Nothing = throw VoiceModelError.from(
+        com.wangzan101.mika.core.model.ModelError.CostConsentRequired(),
+    )
 
     companion object {
         /**
@@ -60,6 +69,7 @@ class VoiceAdapterRegistry(
 
     fun realtime(model: ResolvedVoiceModel): RealtimeAdapter {
         val binding = model.model.realtime ?: throw VoiceModelError.Unsupported(VoiceCapability.REALTIME)
+        if (!allowRemote) denyRemote()
         return realtime[binding.protocol]
             ?: throw VoiceModelError.Unsupported(VoiceCapability.REALTIME, binding.protocol.name)
     }

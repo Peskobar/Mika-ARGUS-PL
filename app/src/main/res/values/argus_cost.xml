@@ -11,4 +11,15 @@
     <string name="argus_cost_confirm_body">Model: %1$s\nEndpoint: %2$s\nService tier: %3$s\nThis may incur provider charges. Allow only if you have verified your plan. This includes automatic retries, fallback, background calls and all conversation roles for this model.</string>
     <string name="argus_cost_default_tier">Provider default</string>
     <string name="argus_cost_confirm">Allow model calls</string>
+    <string name="argus_cost_target_label">%1$s · %2$s</string>
+    <string name="argus_cost_chat">Conversation</string>
+    <string name="argus_cost_probe">Connection test</string>
+    <string name="argus_cost_grounding">Google Search grounding</string>
+    <string name="argus_cost_speech">Read aloud</string>
+    <string name="argus_cost_image">Image generation</string>
+    <string name="argus_cost_video">Video generation</string>
+    <string name="argus_cost_device_lock">Set up a device PIN, password or pattern to approve calls. Restart Mika after importing a backup.</string>
+    <string name="argus_cost_confirm_body_scoped">Model: %1$s\nService: %2$s\nFunction: %3$s\nOptions: %4$s\nThe service may charge for each request. Confirm with your device lock.</string>
+    <string name="argus_cost_strict_tools">Restrict external task tools</string>
+    <string name="argus_cost_strict_tools_detail">New tasks skip MCP server connections, plug-in scripts, the built-in browser, web search, sandbox and root commands. Other apps can still use the network.</string>
 </resources>

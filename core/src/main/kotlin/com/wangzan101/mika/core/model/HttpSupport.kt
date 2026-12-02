@@ -12,6 +12,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import java.io.IOException
+import com.wangzan101.mika.core.model.usage.CostConsentIOException
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
@@ -37,7 +38,8 @@ internal object HttpSupport {
 
     /** 连接失败:走了代理且错在代理那一段的说成代理的问题,别的照旧算网络失败。 */
     fun networkError(http: OkHttpClient, req: Request, e: IOException): ModelError =
-        NetProxy.failure(http, req.url, e)?.let { ModelError.Proxy(it, e) } ?: ModelError.Network(e)
+        if (e is CostConsentIOException) ModelError.CostConsentRequired()
+        else NetProxy.failure(http, req.url, e)?.let { ModelError.Proxy(it, e) } ?: ModelError.Network(e)
 
     private suspend inline fun observe(req: Request, send: (TraceCall.Attempt?) -> RawResponse): RawResponse {
         val wire = req.tag(InferenceRequest::class.java) ?: return send(null)

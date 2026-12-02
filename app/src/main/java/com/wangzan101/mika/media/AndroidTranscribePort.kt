@@ -44,6 +44,8 @@ class AndroidTranscribePort(
         if (migrated && batch == null) {
             throw TranscribeError.Unsupported("the selected STT model cannot transcribe files; choose a batch speech model")
         }
+        if (!migrated && ProviderStore.get(context).modelCostConsent != null)
+            throw com.wangzan101.mika.core.model.ModelError.CostConsentRequired()
         val bytes = readFile?.invoke(path) ?: readAudio(path)
         if (migrated) return transcribeMigrated(requireNotNull(batch), bytes, path, language)
         return transcribeLegacy(requireNotNull(choice), bytes, path, language)

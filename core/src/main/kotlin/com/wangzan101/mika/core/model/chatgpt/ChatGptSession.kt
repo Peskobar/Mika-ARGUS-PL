@@ -54,6 +54,7 @@ class ChatGptTokens(
     private val save: (ChatGptSession) -> Unit,
     private val now: () -> Long = System::currentTimeMillis,
     private val refreshAheadMs: Long = 5 * 60_000L,
+    private val replace: ((ChatGptSession, ChatGptSession) -> Boolean)? = null,
 ) : BearerToken {
     private val lock = Mutex()
     override val refreshable: Boolean get() = true
@@ -62,7 +63,7 @@ class ChatGptTokens(
         val s = load()?.takeIf { it.signedIn } ?: throw ModelError.SignInExpired()
         if (!fresh && s.accessToken.isNotEmpty() && now() < s.expiresAtMs - refreshAheadMs) return@withLock s.accessToken
         if (s.refreshToken.isEmpty()) {
-            save(s.signedOut())
+            saveIfCurrent(s, s.signedOut())
             throw ModelError.SignInExpired()
         }
         when (val r = auth.refresh(s.clientId, s.refreshToken)) {
@@ -75,13 +76,13 @@ class ChatGptTokens(
                     expiresAtMs = now() + t.expiresInSec * 1000,
                     scopes = t.scopes.ifEmpty { s.scopes },
                 )
-                save(next)
+                if (!saveIfCurrent(s, next)) throw ModelError.SignInExpired()
                 if (!next.planUsage) throw ModelError.ChatGptNotEligible()
                 next.accessToken
             }
             is TokenResult.Rejected -> {
                 if (r.terminal) {
-                    save(s.signedOut())
+                    saveIfCurrent(s, s.signedOut())
                     throw ModelError.SignInExpired()
                 }
                 // 客户端配置不对等:重试没用,但也不是令牌失效,不清
@@ -89,6 +90,13 @@ class ChatGptTokens(
             }
             is TokenResult.Failed -> throw r.error
         }
+    }
+
+    private fun saveIfCurrent(before: ChatGptSession, after: ChatGptSession): Boolean {
+        replace?.let { return it(before, after) }
+        if (load() != before) return false
+        save(after)
+        return true
     }
 }
 

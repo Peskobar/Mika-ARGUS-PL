@@ -5,6 +5,12 @@ import com.wangzan101.mika.core.model.ChatModel
 import com.wangzan101.mika.core.model.ModelError
 import com.wangzan101.mika.core.model.ModelRole
 import com.wangzan101.mika.core.model.usage.ModelCostConsent
+import com.wangzan101.mika.core.model.usage.ModelCostConsent.Purpose
+import com.wangzan101.mika.core.model.usage.CostConsentIOException
+import com.wangzan101.mika.core.model.chatgpt.ChatGptAuth
+import com.wangzan101.mika.core.model.chatgpt.ChatGptSession
+import okhttp3.OkHttpClient
+import okhttp3.Request
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -21,6 +27,11 @@ class ModelCostConsentIntegrationTest {
     private fun store() = ProviderStore(tmp.root, AesGcmKeyCipher { key }, modelCostConsent = ModelCostConsent())
     private fun config(id: String, url: String) = ProviderConfig(id, ProviderConfig.Kind.OpenAiCompat, url, "test-model",
         Capabilities(toolCalls = true, vision = false, contextTokens = 64_000, reasoning = false), name = id)
+    private fun ProviderStore.saveAsMain(config: ProviderConfig, apiKey: String?) {
+        save(config, apiKey)
+        assertTrue(choose(ModelRole.Main, RoleChoice.Model(config.id)))
+    }
+
     private fun success() = MockResponse().setHeader("Content-Type", "application/json")
         .setBody("""{"choices":[{"message":{"content":"hi"},"finish_reason":"stop"}]}""")
 
@@ -28,7 +39,7 @@ class ModelCostConsentIntegrationTest {
         try {
             model.complete("test", emptyList(), emptyList())
             fail("Expected the model consent gate to block before sending")
-        } catch (_: ModelError.BadResponse) {
+        } catch (_: ModelError.CostConsentRequired) {
             // Expected explicit rejection, not a network timeout.
         }
     }
@@ -82,5 +93,80 @@ class ModelCostConsentIntegrationTest {
                 assertEquals(0, other.requestCount)
             }
         }
+    }
+
+    @Test fun functionGrantsAreIndependentAndTransportDoesNotRepeat503() {
+        MockWebServer().use { server ->
+            val s = store()
+            val cfg = config("cost-scope", server.url("/v1").toString())
+            s.saveAsMain(cfg, "synthetic-key")
+            val chat = requireNotNull(s.costTarget(cfg.id))
+            val provider = requireNotNull(s.provider(chat.providerId))
+            val image = requireNotNull(s.serviceCostTarget(provider, cfg.model, "OpenAiImages", Purpose.Image))
+            val req = Request.Builder().url(server.url("/v1/images/generations")).build()
+            val http = s.costGuardedHttp(OkHttpClient(), image)
+
+            assertTrue(s.grantModelCost(chat))
+            assertThrows(CostConsentIOException::class.java) { http.newCall(req).execute().close() }
+            assertEquals(0, server.requestCount)
+            assertTrue(s.grantModelCost(image))
+            server.enqueue(MockResponse().setResponseCode(503).setHeader("Retry-After", "0"))
+            server.enqueue(MockResponse().setResponseCode(200))
+            http.newCall(req).execute().use { assertEquals(503, it.code) }
+            assertEquals(1, server.requestCount)
+            assertTrue(s.modelCostAllowed(chat))
+
+            s.modelCostConsent!!.suspendForImport()
+            assertFalse(s.grantModelCost(chat))
+            assertFalse(s.grantModelCost(image))
+            assertThrows(CostConsentIOException::class.java) { http.newCall(req).execute().close() }
+            assertEquals(1, server.requestCount)
+        }
+    }
+
+    @Test fun connectionProbeNeedsItsOwnScopeAndStoredKey() = runTest {
+        MockWebServer().use { server ->
+            val s = store()
+            val cfg = config("cost-probe", server.url("/v1").toString())
+            val key = "synthetic-key"
+            s.saveAsMain(cfg, key)
+            val chat = requireNotNull(s.costTarget(cfg.id))
+            val probe = requireNotNull(s.costTarget(cfg.id, Purpose.Probe))
+            suspend fun test(keyUnderTest: String) = s.probe(
+                cfg.kind, cfg.baseUrl, keyUnderTest, null, cfg.model, null, cfg.capabilities, probe.providerId,
+            )
+
+            assertTrue(s.grantModelCost(chat))
+            assertTrue((test(key) as ProbeResult.Failed).error is ModelError.CostConsentRequired)
+            assertEquals(0, server.requestCount)
+            assertTrue(s.grantModelCost(probe))
+            assertTrue((test("other-key") as ProbeResult.Failed).error is ModelError.CostConsentRequired)
+            assertEquals(0, server.requestCount)
+            server.enqueue(success())
+            assertEquals(ProbeResult.NoToolCall, test(key))
+            assertEquals(1, server.requestCount)
+        }
+    }
+
+    @Test fun unchangedChatGptRefreshChainKeepsConsentAndStaleRefreshCannotOverwriteSignOut() {
+        val s = store()
+        val account = ChatGptSession("client", "verified-subject", accessToken = "old-access",
+            refreshToken = "old-refresh", idToken = "original-id", scopes = listOf(ChatGptAuth.PLAN_SCOPE))
+        val provider = s.connectChatGpt(account, emptyList())
+        val cfg = config("cost-oauth", provider.baseUrl).copy(kind = provider.kind, providerId = provider.id)
+        s.saveAsMain(cfg, null)
+        val chat = requireNotNull(s.costTarget(cfg.id))
+        assertTrue(s.grantModelCost(chat))
+
+        val rotated = account.copy(accessToken = "new-access", refreshToken = "new-refresh")
+        assertTrue(s.replaceChatGptSession(provider.id, account, rotated))
+        assertTrue(s.modelCostAllowed(chat))
+        val uncertain = rotated.copy(idToken = "different-id")
+        assertTrue(s.replaceChatGptSession(provider.id, rotated, uncertain))
+        assertFalse(s.modelCostAllowed(chat))
+
+        s.saveChatGptSession(provider.id, uncertain.signedOut())
+        assertFalse(s.replaceChatGptSession(provider.id, uncertain, rotated))
+        assertFalse(requireNotNull(s.chatGptSession(provider.id)).signedIn)
     }
 }

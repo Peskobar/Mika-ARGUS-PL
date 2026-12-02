@@ -15,12 +15,14 @@ class PluginPromptHook(
     private val modelName: () -> String,
     private val env: () -> Map<String, String> = { emptyMap() },
     private val timeoutMs: Long = 3000,
+    private val enabled: Boolean = true,
 ) {
     private data class CacheKey(val prompt: String, val model: String, val scripts: List<Pair<File, Long>>)
     private val lock = Mutex()
     private var cached: Pair<CacheKey, String>? = null
 
     suspend fun transform(prompt: String): String = lock.withLock {
+        if (!enabled) return@withLock prompt
         val scripts = selectedScripts()
         val model = modelName()
         val environment = env() + ("MIKA_MODEL" to model)

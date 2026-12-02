@@ -35,6 +35,12 @@ class FeatureFlags(private val prefs: SharedPreferences) {
         prefs.edit().putString(SCHEDULED_QUIET_HOURS, "${hours.enabled},${hours.start},${hours.end}").apply()
     }
 
+    fun restrictUnmeteredTools(): Boolean = prefs.getBoolean("argus_restrict_unmetered_tools", false)
+
+    fun setRestrictUnmeteredTools(on: Boolean) {
+        prefs.edit().putBoolean("argus_restrict_unmetered_tools", on).apply()
+    }
+
     fun personalStart(): Boolean = prefs.getBoolean(PERSONAL_START, false)
 
     /** 用户自己打开 App 时自动点掉开屏广告(Mika 任务里打开的 App 一直会点)。默认开。 */

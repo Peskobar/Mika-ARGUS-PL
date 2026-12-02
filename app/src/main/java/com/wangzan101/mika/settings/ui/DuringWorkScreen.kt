@@ -73,6 +73,8 @@ fun DuringWorkScreen(
     scrollState: ScrollState = rememberScrollState(),
 ) {
     val context = LocalContext.current
+    val featureFlags = remember(context) { FeatureFlags.get(context) }
+    var restricted by remember(context) { mutableStateOf(featureFlags.restrictUnmeteredTools()) }
     var editingLimit by remember { mutableStateOf(false) }
     var editingTriggerLimit by remember { mutableStateOf(false) }
     var customLimit by remember { mutableStateOf("") }
@@ -87,6 +89,17 @@ fun DuringWorkScreen(
                 modifier = Modifier.focusHighlightTarget(SettingsFocusKey.AUTONOMOUS),
             ) {
                 MikaSwitch(autonomous, onAutonomous, Modifier.testTag("work-autonomous"))
+            }
+        }
+        GroupCard {
+            val updateRestriction: (Boolean) -> Unit = {
+                featureFlags.setRestrictUnmeteredTools(it)
+                restricted = it
+            }
+            ListRow(null, stringResource(R.string.argus_cost_strict_tools), first = true,
+                note = stringResource(R.string.argus_cost_strict_tools_detail),
+                onClick = { updateRestriction(!restricted) }) {
+                MikaSwitch(restricted, updateRestriction)
             }
         }
         GroupCard {

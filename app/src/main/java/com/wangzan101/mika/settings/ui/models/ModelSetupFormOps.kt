@@ -278,6 +278,7 @@ internal suspend fun ModelSetupViewModel.probeModel(
             )
             // 代理那一段的问题:说是代理,不说成模型或服务商不行
             is ModelError.Proxy -> ProbeOutcome.Failed(tr(R.string.model_probe_failed, model, proxyReason(e)))
+            is ModelError.CostConsentRequired -> ProbeOutcome.Failed(e.message.orEmpty())
             is ModelError.IllegalHeader -> ProbeOutcome.Failed(tr(R.string.model_key_illegal_chars))
             else -> ProbeOutcome.Failed(tr(R.string.model_probe_failed, model, e.message.orEmpty()))
         }

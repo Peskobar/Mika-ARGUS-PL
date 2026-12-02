@@ -113,6 +113,7 @@ internal suspend fun TaskRun.assembleMemory(m: RunModels, ph: RunPhone): RunMemo
 }
 
 internal suspend fun TaskRun.assembleWeb(a: RunAssembly, ph: RunPhone): LazyWebPort? {
+    if (a.restrictUnmeteredTools) return null
     var webStack by a::webStack
     var dispatcher by a::dispatcher
     val resources = a.resources

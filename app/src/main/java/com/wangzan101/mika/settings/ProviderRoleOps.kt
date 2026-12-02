@@ -267,6 +267,7 @@ internal fun ProviderStore.saveProviderSettings(p: Provider): Boolean {
     } catch (_: Exception) {
         return false
     }
+    if (provider(p.id)?.serviceTiers != p.serviceTiers) modelCostConsent?.revokeProvider(p.id)
     _providers.value = updated
     return true
 }

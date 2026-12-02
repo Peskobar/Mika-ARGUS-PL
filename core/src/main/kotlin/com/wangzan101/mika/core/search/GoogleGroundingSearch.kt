@@ -24,6 +24,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import java.io.IOException
+import com.wangzan101.mika.core.model.usage.CostConsentIOException
 import kotlin.math.ceil
 
 /**
@@ -128,6 +129,10 @@ class GoogleGroundingSearch private constructor(
                 val body = readBounded(response) ?: return@awaitBody HttpOutcome.TooLarge
                 HttpOutcome.Body(response.code, response.header("Retry-After"), body)
             }
+        } catch (_: CostConsentIOException) {
+            return ExecuteResult.Failure(
+                WebSearchResult.Failure("cost_consent_required", ModelError.CostConsentRequired().message.orEmpty()),
+            )
         } catch (_: IOException) {
             return ExecuteResult.Failure(
                 WebSearchResult.Failure(

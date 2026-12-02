@@ -150,6 +150,7 @@ private fun failure(e: Throwable): ToolExecution = when (e) {
     is ModelError.ModelNotAvailable -> fail("audio_model_unavailable", "This account cannot use this voice model.", recoverable = false)
     is ModelError.Network, is ModelError.Proxy -> fail("audio_network_failed", "Could not reach the voice service. Check the network or proxy.")
     is ModelError.Server -> fail("audio_server_error", "The voice service had a server error. Try again later.")
+    is ModelError.CostConsentRequired -> fail("cost_consent_required", e.message.orEmpty())
     is ModelError.BadResponse -> fail("audio_bad_response", "The voice service returned something unreadable.")
     else -> fail("audio_failed", e.message?.take(300) ?: "Speech generation failed.")
 }

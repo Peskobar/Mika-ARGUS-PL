@@ -58,6 +58,7 @@ object SpeechOptions {
 
     /** 边说边转的服务在设置页里试连没通时的说法;不带服务端原话。 */
     fun probeFailure(e: Throwable): String = when {
+        e is ModelError.CostConsentRequired -> e.message.orEmpty()
         e is ModelError.Auth || e is LiveAsrError && e.auth -> tr(R.string.speech_live_auth)
         e is LiveAsrError -> tr(R.string.speech_live_refused, e.code)
         e is ModelError.RateLimited -> tr(R.string.speech_live_refused, "429")

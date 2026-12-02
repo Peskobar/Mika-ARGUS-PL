@@ -62,7 +62,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
     val personaLabel = pr.personaLabel
     val runSpec = pr.runSpec
     // 外部 MCP server 只在主任务接;子任务/条件检查/评测不接,避免绕过父任务审批、影响评测可复现
-    if (!conditionCheck) {
+    if (!conditionCheck && !a.restrictUnmeteredTools) {
         // 连上的当场归 resources:收尾(含取消、失败、连到一半被停)关作用域时一起关,stdio server 的进程和沙箱租约跟着放掉
         mcpConnections = (service.application as MikaApp).mcpServers.connectionsFor(
             resources,
@@ -83,9 +83,10 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
     // 插件:环境变量、工具规格、提示词钩子共用同一个脚本入口
     val pluginRunner = com.wangzan101.mika.plugin.PluginScriptRunner(
         envProvider = { com.wangzan101.mika.settings.EnvVarStore.get(service).all() })
-    val pluginTools = (service.application as MikaApp).plugins.toolSpecs()
+    val pluginTools = if (a.restrictUnmeteredTools) emptyList() else (service.application as MikaApp).plugins.toolSpecs()
     val promptHook = com.wangzan101.mika.plugin.PluginPromptHook(
-        (service.application as MikaApp).plugins, pluginRunner, { model.name })
+        (service.application as MikaApp).plugins, pluginRunner, { model.name },
+        enabled = !a.restrictUnmeteredTools)
     // 一个任务里沙箱命令累计时长上限(设置 › 干活时,默认 30 分钟);主任务和它派的子任务同档,各自独立累计
     val sandboxBudgetMs = FeatureFlags.get(service).sandboxBudgetMinutes() * 60_000L
     val childRunner = if (provenance.origin == RunOrigin.Ui && web != null) ChildAgentRunner(
@@ -161,7 +162,7 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         // 上传只认当前工作区里的普通文件(与沙箱同一套路径规则);技能目录、工作区外一律越界
         workspacePath = web?.let { { p: String -> sandbox.uploadCheck(workspaceKey, p) } },
         // 同项目对话共用 p:<projectId>,其余按对话隔离
-        sandbox = sandbox, workspace = { workspaceKey.wire },
+        sandbox = sandbox.takeUnless { a.restrictUnmeteredTools }, workspace = { workspaceKey.wire },
         sandboxBudgetMs = sandboxBudgetMs,
         deviceFiles = if (deviceImports != null && FeatureFlags.get(service).deviceFiles()) {
             AndroidDeviceFiles(phoneServices.hub, com.wangzan101.mika.settings.DeviceDirectoryStore.get(service), deviceImports)
@@ -205,11 +206,12 @@ internal suspend fun TaskRun.assembleTools(a: RunAssembly, m: RunModels, ph: Run
         wechatOwner = if (provenance.origin == RunOrigin.Ui && !conditionCheck && explicitWechatOwnerRequest(goal)) {
             AndroidWechatOwnerPort(service.application as MikaApp, key)
         } else null,
-        mcpServers = mcpEndpoints(),
+        mcpServers = if (a.restrictUnmeteredTools) emptyList() else mcpEndpoints(),
         // 仅用户明确配置并启用时提供通用搜索;否则继续用浏览器搜索。
-        webSearch = com.wangzan101.mika.settings.WebSearchSettings.get(service).service(),
+        webSearch = if (a.restrictUnmeteredTools) null
+            else com.wangzan101.mika.settings.WebSearchSettings.get(service).service(),
         // 已 root 的手机上用户打开了「允许 Mika 执行 root 命令」才登记 root 工具(子任务、条件检查不给)
-        root = phoneServices.shellManager.root.takeIf { !conditionCheck && it.commandsAllowed() }
+        root = phoneServices.shellManager.root.takeIf { !conditionCheck && !a.restrictUnmeteredTools && it.commandsAllowed() }
             ?.let { r -> RootCommands(RootShell::su, r::commandsAllowed) { a -> if (a == null) r.suGone() else r.commandsDenied(a) } },
         // 看/操作 Mika 自己;开关关着时只给只读状态
         self = selfPort,

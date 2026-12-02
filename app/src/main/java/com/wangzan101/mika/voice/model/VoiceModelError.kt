@@ -87,6 +87,7 @@ sealed class VoiceModelError(
                 429 -> Protocol(VoiceErrorCategory.RATE_LIMITED, detailOf(error), error)
                 else -> Protocol(VoiceErrorCategory.PROTOCOL_ERROR, detailOf(error), error)
             }
+            is ModelError.CostConsentRequired -> Protocol(VoiceErrorCategory.PROTOCOL_ERROR, detailOf(error), error)
             is ModelError.BadResponse -> Protocol(VoiceErrorCategory.PROTOCOL_ERROR, detailOf(error), error)
             is TtsError.Unsupported -> Protocol(VoiceErrorCategory.UNSUPPORTED, detailOf(error), error)
             is TtsError.BadAudio -> Protocol(VoiceErrorCategory.PROTOCOL_ERROR, detailOf(error), error)
