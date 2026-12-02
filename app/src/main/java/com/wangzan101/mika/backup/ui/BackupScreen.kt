@@ -64,6 +64,9 @@ fun BackupScreen(onBack: () -> Unit) {
     var confirmExport by remember { mutableStateOf(false) }
 
     suspend fun doImport(uri: Uri, replace: Boolean) {
+        // Do not carry session cost approvals across imported provider credentials.
+        (context.applicationContext as? com.wangzan101.mika.settings.ProviderStore.Owner)
+            ?.providers?.modelCostConsent?.clear()
         try {
             val manifest = withContext(Dispatchers.IO) {
                 context.contentResolver.openInputStream(uri)?.use { engine.import(it, replace) }
