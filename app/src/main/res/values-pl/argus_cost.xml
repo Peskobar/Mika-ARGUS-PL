@@ -8,7 +8,7 @@
     <string name="argus_cost_empty">Najpierw wybierz model. Testy połączenia podczas konfiguracji działają osobno.</string>
     <string name="argus_cost_changed">Konfiguracja się zmieniła. Sprawdź aktualny model ponownie.</string>
     <string name="argus_cost_confirm_title">Zezwolić na model do restartu?</string>
-    <string name="argus_cost_confirm_body">Model: %1$s\nAdres: %2$s\nTryb rozliczeniowy: %3$s\nWywołania mogą kosztować. Zezwól tylko po sprawdzeniu swojego planu. Zgoda obejmuje automatyczne ponowienia, przełączenia, zadania w tle i wszystkie role konwersacyjne tego modelu.</string>
+    <string name="argus_cost_confirm_body">Model: %1$s\nAdres: %2$s\nTryb obsługi: %3$s\nWywołania mogą kosztować. Zezwól tylko po sprawdzeniu swojego planu. Zgoda obejmuje automatyczne ponowienia, przełączenia, zadania w tle i wszystkie role konwersacyjne tego modelu.</string>
     <string name="argus_cost_default_tier">Domyślny dostawcy</string>
     <string name="argus_cost_confirm">Zezwól na zapytania</string>
 </resources>
