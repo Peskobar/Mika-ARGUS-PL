@@ -78,6 +78,7 @@ class ProviderStore(
      * 为 null 时用内置的适配器(测试里换成假的)。
      */
     modelFactory: ((ProviderConfig, String?, ModelEndpoint?, ClientSetup) -> ChatModel)? = null,
+    internal val modelCostConsent: com.wangzan101.mika.core.model.usage.ModelCostConsent? = null,
 ) {
     internal val modelFactory: (ProviderConfig, String?, ModelEndpoint?, ClientSetup) -> ChatModel = modelFactory ?: ::buildModel
     /** 每个 ChatGPT 服务商一份:同一时刻只有一个在换令牌。 */
@@ -250,7 +251,8 @@ class ProviderStore(
         ): ProviderStore =
             ProviderStore(File(context.applicationContext.filesDir, "settings"), KeystoreKeyCipher(), usage,
                 dailyUsage = dailyUsage, userAgent = userAgent, proactiveUsage = proactiveUsage, proactiveLimit = proactiveLimit,
-                proactiveCalls = proactiveCalls, externalConfigReferences = externalConfigReferences)
+                proactiveCalls = proactiveCalls, externalConfigReferences = externalConfigReferences,
+                modelCostConsent = com.wangzan101.mika.core.model.usage.ModelCostConsent())
 
         /** App 内共用的那份(经 [Owner] 给出)。 */
         fun get(context: Context): ProviderStore = (context.applicationContext as? Owner)?.providers
