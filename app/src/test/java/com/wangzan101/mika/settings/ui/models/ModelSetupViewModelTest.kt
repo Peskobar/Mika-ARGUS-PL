@@ -27,6 +27,13 @@ import com.wangzan101.mika.settings.apiKey
 import com.wangzan101.mika.settings.choose
 import com.wangzan101.mika.settings.configFor
 import com.wangzan101.mika.settings.connect
+import com.wangzan101.mika.settings.connectChatGpt
+import com.wangzan101.mika.settings.modelFor
+import com.wangzan101.mika.settings.saveChatGptSession
+import com.wangzan101.mika.settings.mainFallbackChain
+import com.wangzan101.mika.core.model.chatgpt.ChatGptAuth
+import com.wangzan101.mika.core.model.usage.ModelCostConsent
+import com.wangzan101.mika.core.model.chatgpt.ChatGptSession
 import com.wangzan101.mika.settings.markTyped
 import com.wangzan101.mika.settings.markVerified
 import com.wangzan101.mika.settings.providerKey
@@ -78,7 +85,8 @@ class ModelSetupViewModelTest {
     private var listBoom: Throwable? = null
     private var ids = 0
 
-    private fun store() = ProviderStore(
+    private fun store(policy: ModelCostConsent? = null) = ProviderStore(
+        modelCostConsent = policy,
         tmp.root, AesGcmKeyCipher { key },
         newId = { "id${++ids}" },
         userAgent = "Mika/1.2.3",
@@ -90,6 +98,43 @@ class ModelSetupViewModelTest {
             listing[url] ?: ModelListResult.Ok(emptyList())
         },
     )
+
+    @Test fun selectingChatGptMainIsLocalAndDoesNotProbe() = runTest {
+        val first = store(ModelCostConsent())
+        val account = ChatGptSession("client", "test-account", accessToken = "synthetic",
+            expiresAtMs = Long.MAX_VALUE, scopes = listOf(ChatGptAuth.PLAN_SCOPE))
+        val catalog = listOf(ListedModel("gpt-test"))
+        val p = first.connectChatGpt(account, catalog)
+        val setup = vm(first)
+        setup.pick(ModelRole.Main, p.id, "gpt-test")
+        runCurrent()
+        assertEquals("gpt-test", first.configFor(ModelRole.Main)?.model)
+        assertTrue(built.isEmpty())
+        assertTrue(listCalls.isEmpty())
+        assertTrue(setup.probeSaved(p, "gpt-test") is ModelSetupViewModel.ProbeOutcome.Failed)
+        assertTrue(probes.isEmpty())
+        setup.retestModel(p.id, "gpt-test")
+        runCurrent()
+        assertEquals(1, probes.size)
+        reply = { ModelReply(listOf(Part.Text("Cześć")), StopReason.EndTurn, null) }
+        suspend fun chat(s: ProviderStore) = requireNotNull(s.modelFor(ModelRole.Main))
+            .complete("test", emptyList(), emptyList()).parts.first()
+        assertEquals(Part.Text("Cześć"), chat(first))
+        val reopened = store(ModelCostConsent())
+        assertEquals("gpt-test", reopened.configFor(ModelRole.Main)?.model)
+        assertEquals(Part.Text("Cześć"), chat(reopened))
+        reopened.saveChatGptSession(p.id, account.signedOut())
+        try {
+            chat(reopened)
+            error("Expected re-login")
+        } catch (_: ModelError.SignInExpired) {}
+        assertEquals(3, probes.size)
+        assertTrue(reopened.mainFallbackChain().first.isEmpty())
+        reopened.connectChatGpt(account.copy(accessToken = "new-synthetic"), catalog)
+        assertEquals(Part.Text("Cześć"), chat(reopened))
+        assertEquals(4, probes.size)
+        assertTrue(built.all { it.first == "gpt-test" })
+    }
 
     /** 建过的模型(模型名、请求头等); 显式试调用的结果由 [reply] 决定。 */
     private val built = mutableListOf<Pair<String, ClientSetup>>()
