@@ -1,6 +1,7 @@
 package com.wangzan101.mika.settings
 
 import com.wangzan101.mika.core.model.ChatModel
+import com.wangzan101.mika.core.model.chatgpt.ChatGptAuth
 import com.wangzan101.mika.core.model.ModelEndpoint
 import com.wangzan101.mika.core.model.ModelError
 import com.wangzan101.mika.core.model.usage.ModelCostConsent
@@ -61,13 +62,29 @@ internal fun ProviderStore.grantModelCost(target: ModelCostConsent.Target): Bool
     currentCostTarget(target) == target && modelCostConsent?.grant(target) == true
 }
 
+internal fun Provider.isChatGptPlanRoute() =
+    kind == ProviderConfig.Kind.ChatGpt && baseUrl == ChatGptAuth.API_BASE
+
+/** Exempt only authenticated ChatGPT plan traffic, never an API key or a catalog override. */
+internal fun ProviderStore.isChatGptPlanTarget(target: ModelCostConsent.Target): Boolean =
+    (target.purpose == Purpose.Chat || target.purpose == Purpose.Probe) &&
+        target.protocol == ProviderConfig.Kind.ChatGpt.name && target.endpoint == ChatGptAuth.API_BASE &&
+        provider(target.providerId)?.isChatGptPlanRoute() == true &&
+        chatGptSession(target.providerId)?.let { it.signedIn && it.planUsage } == true
+
 internal fun ProviderStore.modelCostAllowed(target: ModelCostConsent.Target?): Boolean =
     if (modelCostConsent == null) true
     else synchronized(this) {
-        target != null && currentCostTarget(target) == target && modelCostConsent.allows(target)
+        target != null && currentCostTarget(target) == target && modelCostConsent.allows(target, isChatGptPlanTarget(target))
     }
 
 internal fun ProviderStore.checkModelCost(target: ModelCostConsent.Target?) {
+    if (target != null && target.protocol == ProviderConfig.Kind.ChatGpt.name &&
+        provider(target.providerId)?.isChatGptPlanRoute() == true) {
+        val session = chatGptSession(target.providerId)
+        if (session?.signedIn != true) throw ModelError.SignInExpired()
+        if (!session.planUsage) throw ModelError.ChatGptNotEligible()
+    }
     if (!modelCostAllowed(target)) throw ModelError.CostConsentRequired()
 }
 

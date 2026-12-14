@@ -199,7 +199,7 @@ class ModelCostConsentIntegrationTest {
         }
     }
 
-    @Test fun unchangedChatGptRefreshChainKeepsConsentAndStaleRefreshCannotOverwriteSignOut() {
+    @Test fun chatGptPlanNeedsNoPinButStillChecksCurrentAccountAndImportSuspension() {
         val s = store()
         val account = ChatGptSession("client", "verified-subject", accessToken = "old-access",
             refreshToken = "old-refresh", idToken = "original-id", scopes = listOf(ChatGptAuth.PLAN_SCOPE))
@@ -207,7 +207,16 @@ class ModelCostConsentIntegrationTest {
         val cfg = config("cost-oauth", provider.baseUrl).copy(kind = provider.kind, providerId = provider.id)
         s.saveAsMain(cfg, null)
         val chat = requireNotNull(s.costTarget(cfg.id))
-        assertTrue(s.grantModelCost(chat))
+        val probe = requireNotNull(s.costTarget(cfg.id, Purpose.Probe))
+        assertTrue(s.modelCostAllowed(chat))
+        assertTrue(s.modelCostAllowed(probe))
+        val speech = requireNotNull(s.serviceCostTarget(provider, cfg.model, cfg.kind.name, Purpose.Speech))
+        assertFalse(s.modelCostAllowed(speech))
+
+        val backup = config("api-backup", "https://api.example.test/v1")
+        s.save(backup, "synthetic-key")
+        assertTrue(s.setMainFallback(0, backup.id))
+        assertTrue(s.mainFallbackChain().first.isEmpty())
 
         val rotated = account.copy(accessToken = "new-access", refreshToken = "new-refresh")
         assertTrue(s.replaceChatGptSession(provider.id, account, rotated))
@@ -215,6 +224,9 @@ class ModelCostConsentIntegrationTest {
         val uncertain = rotated.copy(idToken = "different-id")
         assertTrue(s.replaceChatGptSession(provider.id, rotated, uncertain))
         assertFalse(s.modelCostAllowed(chat))
+        assertTrue(s.modelCostAllowed(s.costTarget(cfg.id)))
+        s.modelCostConsent!!.suspendForImport()
+        assertFalse(s.modelCostAllowed(s.costTarget(cfg.id)))
 
         s.saveChatGptSession(provider.id, uncertain.signedOut())
         assertFalse(s.replaceChatGptSession(provider.id, uncertain, rotated))

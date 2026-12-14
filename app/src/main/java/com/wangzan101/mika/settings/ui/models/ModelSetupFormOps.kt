@@ -13,6 +13,8 @@ import com.wangzan101.mika.i18n.tr
 import com.wangzan101.mika.settings.ModelOptions
 import com.wangzan101.mika.settings.ProbeResult
 import com.wangzan101.mika.settings.Provider
+import com.wangzan101.mika.settings.isChatGptPlanRoute
+import com.wangzan101.mika.settings.chatGptSession
 import com.wangzan101.mika.settings.ProviderConfig
 import com.wangzan101.mika.settings.ProviderPresets
 import com.wangzan101.mika.settings.connect
@@ -278,6 +280,7 @@ internal suspend fun ModelSetupViewModel.probeModel(
             )
             // 代理那一段的问题:说是代理,不说成模型或服务商不行
             is ModelError.Proxy -> ProbeOutcome.Failed(tr(R.string.model_probe_failed, model, proxyReason(e)))
+            is ModelError.SignInExpired, is ModelError.ChatGptNotEligible -> ProbeOutcome.Failed(tr(R.string.chatgpt_fail_no_plan))
             is ModelError.CostConsentRequired -> ProbeOutcome.Failed(e.message.orEmpty())
             is ModelError.IllegalHeader -> ProbeOutcome.Failed(tr(R.string.model_key_illegal_chars))
             else -> ProbeOutcome.Failed(tr(R.string.model_probe_failed, model, e.message.orEmpty()))
@@ -288,7 +291,9 @@ internal suspend fun ModelSetupViewModel.probeModel(
 /**
  * 已连上的服务商里试调用 [model]:用存着的 Key、请求头,能力按已有的配置或预设。
  */
-internal suspend fun ModelSetupViewModel.probeSaved(p: Provider, model: String): ProbeOutcome {
+internal suspend fun ModelSetupViewModel.probeSaved(p: Provider, model: String, explicitRetest: Boolean = false): ProbeOutcome {
+    if (p.isChatGptPlanRoute() && !explicitRetest)
+        return ProbeOutcome.Failed(tr(R.string.model_probe_no_tools_pick, model))
     val stored = store.provider(p.id)
         ?: return ProbeOutcome.Failed(tr(R.string.model_probe_not_found, model, ModelSetupCopy.modelExample(p.kind)))
     val options = ModelOptions.ofProvider(stored, store.list())
@@ -308,6 +313,13 @@ internal suspend fun ModelSetupViewModel.probeSaved(p: Provider, model: String):
  */
 internal suspend fun ModelSetupViewModel.verifyMain(p: Provider, model: String): String? {
     // verifiedModels 只说明回复过(转写、无工具回复也算),不能证明会调用工具;只有已经是主模型的不再测
+    // This plan is selected locally; the existing Retest action is explicit.
+    if (p.isChatGptPlanRoute()) {
+        val session = store.chatGptSession(p.id)
+        return if (session?.signedIn != true || !session.planUsage ||
+            (session.refreshToken.isEmpty() && session.expiresAtMs <= System.currentTimeMillis()))
+            tr(R.string.chatgpt_fail_no_plan) else null
+    }
     if (store.isMainModel(p.id, model)) return null
     return when (val outcome = probeSaved(p, model)) {
         ProbeOutcome.Passed -> {

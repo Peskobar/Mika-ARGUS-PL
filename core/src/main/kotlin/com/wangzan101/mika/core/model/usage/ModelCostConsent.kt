@@ -52,7 +52,8 @@ class ModelCostConsent {
         return true
     }
 
-    @Synchronized fun allows(target: Target?): Boolean = target != null && target in grants
+    @Synchronized fun allows(target: Target?, planAlreadyAuthorized: Boolean = false): Boolean =
+        !suspendedForImport && target != null && (planAlreadyAuthorized || target in grants)
 
     @Synchronized fun revoke(target: Target) { grants.remove(target) }
 

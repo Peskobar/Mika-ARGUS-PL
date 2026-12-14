@@ -29,6 +29,7 @@ import com.wangzan101.mika.settings.videoCostOptions
 import com.wangzan101.mika.settings.Provider
 import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.costTarget
+import com.wangzan101.mika.settings.isChatGptPlanTarget
 import com.wangzan101.mika.settings.grantModelCost
 import com.wangzan101.mika.settings.modelCostAllowed
 import com.wangzan101.mika.ui.components.FooterNote
@@ -74,7 +75,7 @@ internal fun ModelCostConsentSection(store: ProviderStore, p: Provider) {
             configs.filter { it.providerId == p.id }.forEach { config ->
                 Purpose.entries.forEach { purpose ->
                     if (purpose == Purpose.Chat || purpose == Purpose.Grounding || purpose == Purpose.Probe) {
-                        store.costTarget(config.id, purpose)?.let(::add)
+                        store.costTarget(config.id, purpose)?.takeUnless(store::isChatGptPlanTarget)?.let(::add)
                     }
                 }
             }

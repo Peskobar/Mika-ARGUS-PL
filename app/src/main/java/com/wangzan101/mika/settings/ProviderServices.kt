@@ -262,13 +262,15 @@ suspend fun ProviderStore.probe(
     return try {
         val m = synchronized(this) {
             val p = provider(providerId)
+            if (p?.isChatGptPlanRoute() == true && chatGptSession(p.id)?.signedIn != true)
+                throw ModelError.SignInExpired()
             val requested = adapterFor(cfg, endpoint)
             val target = _configs.value.asSequence().filter { it.providerId == providerId && it.model == model }
                 .mapNotNull { costTarget(it.id, Purpose.Probe) }
                 .firstOrNull {
                     it.protocol == requested.first.name && it.endpoint == requested.second &&
                         p != null && baseUrl == p.baseUrl && sessionHeader == p.sessionHeader &&
-                        probeKey == activeApiKey(providerId) && modelCostAllowed(it)
+                        (isChatGptPlanTarget(it) || probeKey == activeApiKey(providerId)) && modelCostAllowed(it)
                 }
             checkModelCost(target)
             modelFactory(cfg, probeKey, endpoint,

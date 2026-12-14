@@ -321,7 +321,7 @@ fun ModelSetupViewModel.retestModel(providerId: String, model: String) {
     if (model !in _state.value.usedChatModels(provider) || _state.value.retest[key] == ListState.Running) return
     _state.update { it.copy(retest = it.retest + (key to ListState.Running)) }
     scope.launch {
-        val outcome = probeSaved(provider, model)
+        val outcome = probeSaved(provider, model, explicitRetest = true)
         val problem = when {
             outcome is ProbeOutcome.Failed -> outcome.message
             outcome is ProbeOutcome.NoToolCall && store.isMainModel(providerId, model) ->

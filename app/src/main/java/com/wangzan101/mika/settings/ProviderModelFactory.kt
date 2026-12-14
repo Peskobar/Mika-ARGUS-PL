@@ -200,9 +200,17 @@ fun ProviderStore.fallbackChain(
     val providerIds = ArrayList<String>()
     val choices = effectiveRoles(mainOverride, mainEffort)
     val rolePrimaryId = choices.resolve(role)
+    val primary = configFor(role, choices)
+    val planProviderId = primary?.let { cfg ->
+        cfg.providerId.takeIf {
+            choices.resolveGroup(role) == null && provider(it)?.isChatGptPlanRoute() == true
+        }
+    }
     for (id in choices.fallbacks(role)) {
         if (id == rolePrimaryId) continue
         val cfg = configById(id) ?: continue
+        if (planProviderId != null && (cfg.providerId != planProviderId ||
+                adapterFor(cfg, listedOf(cfg)?.endpoint) != (ProviderConfig.Kind.ChatGpt to cfg.baseUrl) || cfg.baseUrl != primary?.baseUrl)) continue
         val m = modelForRoleConfig(role, id, session, choices.reasoningEffort(role)) ?: continue
         models += m
         providerIds += cfg.providerId
