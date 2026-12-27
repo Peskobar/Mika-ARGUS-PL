@@ -260,7 +260,6 @@ internal suspend fun CallRuntime.runWork(w: Work) {
             VolcRealtimeException.Kind.RATE_LIMITED -> "实时语音达到服务限额，电话由系统处理"
             VolcRealtimeException.Kind.TIMEOUT, VolcRealtimeException.Kind.NETWORK -> "实时语音连接不可用，电话由系统处理"
             VolcRealtimeException.Kind.BACKPRESSURE -> "实时音频拥塞，电话由系统处理"
-            VolcRealtimeException.Kind.MODEL_UNAVAILABLE -> "选定的语音模型不可用，请换一个模型"
             else -> "实时语音服务未能继续，请检查通话配置"
         })
     } catch (e: VoiceModelError) {
