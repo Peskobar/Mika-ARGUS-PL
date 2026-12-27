@@ -208,6 +208,7 @@ suspend fun CallRuntime.testVoiceProfile(id: String): CallActionResult = onMain 
                 VoiceErrorCategory.AUTH_FAILED -> "凭据或服务权限无效"
                 VoiceErrorCategory.RATE_LIMITED -> "实时语音服务请求过于频繁"
                 VoiceErrorCategory.TIMEOUT -> "实时语音服务连接超时"
+                VoiceErrorCategory.UNSUPPORTED -> app.getString(R.string.calls_voice_model_unavailable)
                 else -> "无法连接实时语音服务"
             }
             fail(reason)
