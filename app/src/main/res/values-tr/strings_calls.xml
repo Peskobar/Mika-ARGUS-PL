@@ -152,4 +152,5 @@
     <string name="calls_result_handed_off_to_dialer">Sistem çeviriciye devredildi</string>
     <string name="calls_result_answer_canceled">Yapay zeka yanıtlama iptal edildi</string>
     <string name="calls_label_value">%1$s: %2$s</string>
+    <string name="calls_voice_model_unavailable">Seçilen ses modeli kullanılamıyor. Başka bir model seçin.</string>
 </resources>

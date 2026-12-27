@@ -152,4 +152,5 @@
     <string name="calls_result_handed_off_to_dialer">Transferida para o discador</string>
     <string name="calls_result_answer_canceled">Atendimento por IA cancelado</string>
     <string name="calls_label_value">%1$s: %2$s</string>
+    <string name="calls_voice_model_unavailable">O modelo de voz selecionado não está disponível. Escolha outro modelo.</string>
 </resources>
