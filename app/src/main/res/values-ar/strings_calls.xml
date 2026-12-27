@@ -17,7 +17,7 @@
     <string name="calls_all_incoming">تضمين جميع الأرقام الواردة</string>
     <string name="calls_all_note">يشمل الأرقام غير المدرجة والمتصلين مجهولي الرقم</string>
     <string name="calls_allowlist">الأرقام الواردة المسموح بالرد عليها تلقائيًا</string>
-    <string name="calls_privacy_note">لا يُرسل صوت المكالمة إلى خدمة الصوت المحددة إلا أثناء تولّي الذكاء الاصطناعي لها. لا تُحفظ تسجيلات صوتية. يُحفظ النص مشفّرًا على هذا الهاتف، ويمكن تولّي المكالمة يدويًا في أي وقت.</string>
+    <string name="calls_privacy_note">لا يُرسل صوت المكالمة إلى خدمة الصوت المحددة إلا أثناء تولّي الذكاء الاصطناعي لها. لا تُحفظ تسجيلات صوتية. يُحفظ النص مشفّرًا على هذا الهاتف， ويمكن تولّي المكالمة يدويًا في أي وقت.</string>
     <string name="calls_history_empty">لا توجد مكالمات بالذكاء الاصطناعي في السجل بعد</string>
     <string name="calls_collapse">طيّ</string>
     <string name="calls_transcript">إظهار نص المكالمة</string>
@@ -34,11 +34,11 @@
     <string name="calls_cancel">إلغاء</string>
     <string name="calls_greeting">التحية</string>
     <string name="calls_instructions">الغرض والتعليمات</string>
-    <string name="calls_duration">الحد الأقصى للمدة بالذكاء الاصطناعي (0 = بلا حدود، 15–600 ثانية)</string>
+    <string name="calls_duration">الحد الأقصى للمدة بالذكاء الاصطناعي (0 = بلا حدود， 15–600 ثانية)</string>
     <string name="calls_speaker">معرّف الصوت في خدمة الصوت المحددة</string>
     <string name="calls_audio_route">مسار صوت المكالمة</string>
     <string name="calls_audio_verified">تحقّقت من أن الطرفين يسمعان الصوت في مكالمات الذكاء الاصطناعي على هذا الهاتف</string>
-    <string name="calls_verify_note">أجرِ مكالمة اختبار أو ردّ عليها يدويًا أولًا وتحقّق من وصول الصوت في الاتجاهين، ثم فعّل الرد التلقائي.</string>
+    <string name="calls_verify_note">أجرِ مكالمة اختبار أو ردّ عليها يدويًا أولًا وتحقّق من وصول الصوت في الاتجاهين， ثم فعّل الرد التلقائي.</string>
     <string name="calls_tool_state">حالة المكالمة</string>
     <string name="calls_tool_dial">إجراء مكالمة</string>
     <string name="calls_tool_hangup">إنهاء المكالمة</string>
@@ -73,7 +73,7 @@
     <string name="calls_auto_paused">الرد التلقائي متوقف مؤقتًا</string>
     <string name="calls_auto_paused_until">متوقف مؤقتًا حتى %1$s</string>
     <string name="calls_auto_resume">استئناف الرد التلقائي</string>
-    <string name="calls_bypass_note">ترن المكالمات من هذه الأرقام كالمعتاد لترد بنفسك، حتى إذا شمل الرد التلقائي جميع المتصلين.</string>
+    <string name="calls_bypass_note">ترن المكالمات من هذه الأرقام كالمعتاد لترد بنفسك， حتى إذا شمل الرد التلقائي جميع المتصلين.</string>
     <string name="calls_bypass_title">الرد شخصيًا دائمًا</string>
     <string name="calls_history_all">الكل</string>
     <string name="calls_history_clear">مسح الكل</string>
@@ -104,12 +104,12 @@
     <string name="calls_standby_ai_active">انتظار المكالمات في الخلفية مفعّل. الذكاء الاصطناعي يتولى المكالمة.</string>
     <string name="calls_standby_running">انتظار المكالمات في الخلفية مفعّل. يمكنك إيقافه من إعدادات الهاتف.</string>
     <string name="calls_standby_start_blocked">لم يسمح Android ببدء انتظار المكالمات في الخلفية. أعد المحاولة من التطبيق.</string>
-    <string name="calls_standby_not_ready">انتظار المكالمات في الخلفية غير مفعّل، أو لم يتم فتح قفل الهاتف بعد إعادة التشغيل.</string>
+    <string name="calls_standby_not_ready">انتظار المكالمات في الخلفية غير مفعّل， أو لم يتم فتح قفل الهاتف بعد إعادة التشغيل.</string>
     <string name="calls_standby_notifications_required">اسمح بإشعارات انتظار المكالمات في الخلفية.</string>
     <string name="calls_notification_preparing">جارٍ تحضير مكالمة الذكاء الاصطناعي</string>
     <string name="calls_notification_answer_preparing">جارٍ تحضير رد الذكاء الاصطناعي</string>
     <string name="calls_notification_connecting_audio">جارٍ توصيل صوت المكالمة</string>
-    <string name="calls_notification_connected_waiting">تم اتصال الذكاء الاصطناعي. بانتظار حديث الطرف الآخر، ويمكنك تولي المكالمة في أي وقت.</string>
+    <string name="calls_notification_connected_waiting">تم اتصال الذكاء الاصطناعي. بانتظار حديث الطرف الآخر， ويمكنك تولي المكالمة في أي وقت.</string>
     <string name="calls_notification_connected">تم اتصال الذكاء الاصطناعي. يمكنك تولي المكالمة بنفسك في أي وقت.</string>
     <string name="calls_only_types">أنواع المكالمات المحددة فقط</string>
     <string name="calls_pick_types">اختر نوع مكالمة واحدًا على الأقل</string>
@@ -133,14 +133,14 @@
     <string name="calls_delete_digit">حذف</string>
     <string name="calls_clear_draft">مسح المسودة</string>
     <string name="calls_reset_history_filters">إعادة ضبط الفلاتر</string>
-    <string name="calls_default_greeting">مرحباً، أنا ميكا، مساعد المكالمات بالذكاء الاصطناعي. هل هناك أي شيء تود أن أنقله؟</string>
-    <string name="calls_task_greeting">مرحباً، أنا ميكا، مساعد المكالمات بالذكاء الاصطناعي. هل الوقت مناسب للتحدث الآن؟</string>
-    <string name="calls_closing_line">لقد أوشك وقتنا على الانتهاء، لنختتم المكالمة هنا. مع السلامة.</string>
-    <string name="calls_audio_probe_ready">مسار الصوت جاهز، لكن الصوت ثنائي الاتجاه لا يزال يحتاج إلى مكالمة اختبار فعلية</string>
+    <string name="calls_default_greeting">مرحباً， أنا ميكا， مساعد المكالمات بالذكاء الاصطناعي. هل هناك أي شيء تود أن أنقله؟</string>
+    <string name="calls_task_greeting">مرحباً， أنا ميكا， مساعد المكالمات بالذكاء الاصطناعي. هل الوقت مناسب للتحدث الآن؟</string>
+    <string name="calls_closing_line">لقد أوشك وقتنا على الانتهاء， لنختتم المكالمة هنا. مع السلامة.</string>
+    <string name="calls_audio_probe_ready">مسار الصوت جاهز， لكن الصوت ثنائي الاتجاه لا يزال يحتاج إلى مكالمة اختبار فعلية</string>
     <string name="calls_audio_probe_unavailable">تعذّر على المساعد المدمج اكتشاف صوت المكالمة</string>
     <string name="calls_history_summary_updated">تم تحديث الملخص</string>
-    <string name="calls_voice_briefing_left_foreground">تمت مغادرة الواجهة، لم يتم إجراء المكالمة</string>
-    <string name="calls_voice_briefing_greeting">من فضلك أخبرني بالغرض من هذه المكالمة، أنا أستمع.</string>
+    <string name="calls_voice_briefing_left_foreground">تمت مغادرة الواجهة， لم يتم إجراء المكالمة</string>
+    <string name="calls_voice_briefing_greeting">من فضلك أخبرني بالغرض من هذه المكالمة， أنا أستمع.</string>
     <string name="calls_draft_placeholder">اكتب رسالة متابعة قصيرة لإرسالها بعد هذه المكالمة…</string>
     <string name="calls_result_farewell_ended">انتهت المكالمة · تم الإنهاء عبر Android</string>
     <string name="calls_result_max_duration_ended">تم بلوغ الحد الزمني · تم الإنهاء عبر Android</string>
@@ -152,4 +152,5 @@
     <string name="calls_result_handed_off_to_dialer">تم تسليم المكالمة إلى تطبيق الهاتف</string>
     <string name="calls_result_answer_canceled">تم إلغاء الرد بالذكاء الاصطناعي</string>
     <string name="calls_label_value">%1$s: %2$s</string>
+    <string name="calls_voice_model_unavailable">نموذج الصوت المحدد غير متاح. اختر نموذجًا آخر.</string>
 </resources>
