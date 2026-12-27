@@ -260,6 +260,7 @@ internal suspend fun CallRuntime.runWork(w: Work) {
             VolcRealtimeException.Kind.RATE_LIMITED -> "实时语音达到服务限额，电话由系统处理"
             VolcRealtimeException.Kind.TIMEOUT, VolcRealtimeException.Kind.NETWORK -> "实时语音连接不可用，电话由系统处理"
             VolcRealtimeException.Kind.BACKPRESSURE -> "实时音频拥塞，电话由系统处理"
+            VolcRealtimeException.Kind.MODEL_UNAVAILABLE -> "选定的语音模型不可用，请换一个模型"
             else -> "实时语音服务未能继续，请检查通话配置"
         })
     } catch (e: VoiceModelError) {
@@ -268,6 +269,7 @@ internal suspend fun CallRuntime.runWork(w: Work) {
             VoiceErrorCategory.AUTH_FAILED -> "实时语音服务拒绝认证，请检查电话语音凭据和服务开通状态"
             VoiceErrorCategory.RATE_LIMITED -> "实时语音达到服务限额，电话由系统处理"
             VoiceErrorCategory.TIMEOUT, VoiceErrorCategory.NETWORK -> "实时语音连接不可用，电话由系统处理"
+            VoiceErrorCategory.UNSUPPORTED -> "选定的语音模型不可用，请换一个模型"
             else -> "实时语音服务未能继续，请检查通话配置"
         })
     } catch (e: Exception) {
@@ -348,19 +350,5 @@ internal fun CallRuntime.cancelWork(reason: String): Work? {
     active.stopReason.record(reason)
     active.track?.suppressed = true
     active.job?.cancel()
-    publish()
     return active
 }
-
-internal suspend fun CallRuntime.awaitCleanup(w: Work?): Boolean =
-    w == null || withTimeoutOrNull(CallPolicy.CONTROL_TIMEOUT_MS) { w.cleaned.await() } == true
-
-internal suspend fun CallRuntime.awaitResult(w: Work): CallActionResult = try {
-    w.result.await()
-} catch (e: CancellationException) {
-    if (!w.telecomActionIssued && !w.automatic && work === w) cancelWork("操作已取消，电话由系统处理")
-    throw e
-}
-
-internal suspend fun CallRuntime.waitFor(timeout: Long, test: () -> Boolean): Boolean =
-    withTimeoutOrNull(timeout) { changes.first { test() }; true } == true
