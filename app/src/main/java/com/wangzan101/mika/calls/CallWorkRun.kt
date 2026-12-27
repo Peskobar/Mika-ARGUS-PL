@@ -264,7 +264,7 @@ internal suspend fun CallRuntime.runWork(w: Work) {
         })
     } catch (e: VoiceModelError) {
         debugMediaException(w, e)
-        w.stopReason.record(voiceStopReason(app, e.category))
+        w.stopReason.record(voiceStopReason(e.category) { app.getString(it) })
     } catch (e: Exception) {
         debugMediaException(w, e)
         w.stopReason.record("AI 音频连接失败，电话由系统处理")
@@ -353,7 +353,7 @@ internal suspend fun CallRuntime.awaitCleanup(w: Work?): Boolean =
 internal suspend fun CallRuntime.awaitResult(w: Work): CallActionResult = try {
     w.result.await()
 } catch (e: CancellationException) {
-    if (!w.telecomActionIssued && !w.automatic && work === w) cancelWork("操作已取消")
+    if (!w.telecomActionIssued && !w.automatic && work === w) cancelWork("操作已取消，电话由系统处理")
     throw e
 }
 
