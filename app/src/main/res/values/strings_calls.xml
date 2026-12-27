@@ -152,4 +152,5 @@
     <string name="calls_result_handed_off_to_dialer">Handed off to dialer</string>
     <string name="calls_result_answer_canceled">AI answering canceled</string>
     <string name="calls_label_value">%1$s: %2$s</string>
+    <string name="calls_voice_model_unavailable">Selected voice model is unavailable. Choose another model.</string>
 </resources>
