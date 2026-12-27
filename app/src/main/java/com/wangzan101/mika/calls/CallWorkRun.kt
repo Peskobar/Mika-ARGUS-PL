@@ -268,7 +268,7 @@ internal suspend fun CallRuntime.runWork(w: Work) {
             VoiceErrorCategory.AUTH_FAILED -> "实时语音服务拒绝认证，请检查电话语音凭据和服务开通状态"
             VoiceErrorCategory.RATE_LIMITED -> "实时语音达到服务限额，电话由系统处理"
             VoiceErrorCategory.TIMEOUT, VoiceErrorCategory.NETWORK -> "实时语音连接不可用，电话由系统处理"
-            VoiceErrorCategory.UNSUPPORTED -> "选定的语音模型不可用，请换一个模型"
+            VoiceErrorCategory.UNSUPPORTED -> app.getString(R.string.calls_voice_model_unavailable)
             else -> "实时语音服务未能继续，请检查通话配置"
         })
     } catch (e: Exception) {
@@ -349,6 +349,7 @@ internal fun CallRuntime.cancelWork(reason: String): Work? {
     active.stopReason.record(reason)
     active.track?.suppressed = true
     active.job?.cancel()
+    publish()
     return active
 }
 
