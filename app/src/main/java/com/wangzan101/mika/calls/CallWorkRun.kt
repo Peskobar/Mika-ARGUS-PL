@@ -351,3 +351,16 @@ internal fun CallRuntime.cancelWork(reason: String): Work? {
     active.job?.cancel()
     return active
 }
+
+internal suspend fun CallRuntime.awaitCleanup(w: Work?): Boolean =
+    w == null || withTimeoutOrNull(CallPolicy.CONTROL_TIMEOUT_MS) { w.cleaned.await() } == true
+
+internal suspend fun CallRuntime.awaitResult(w: Work): CallActionResult = try {
+    w.result.await()
+} catch (e: CancellationException) {
+    if (!w.telecomActionIssued && !w.automatic && work === w) cancelWork("操作已取消")
+    throw e
+}
+
+internal suspend fun CallRuntime.waitFor(timeout: Long, test: () -> Boolean): Boolean =
+    withTimeoutOrNull(timeout) { changes.first { test() }; true } == true
