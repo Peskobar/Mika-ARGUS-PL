@@ -204,8 +204,13 @@ suspend fun CallRuntime.testVoiceProfile(id: String): CallActionResult = onMain 
             ok("实时语音服务连接成功；手机双向音频仍需通过测试电话验证")
         } catch (error: Exception) {
             if (error is CancellationException) throw error
-            val reason = (error as? VoiceModelError)?.let { voiceStopReason(app, it.category) }
-                ?: "无法连接实时语音服务"
+            val reason = when ((error as? VoiceModelError)?.category) {
+                VoiceErrorCategory.AUTH_FAILED -> "凭据或服务权限无效"
+                VoiceErrorCategory.RATE_LIMITED -> "实时语音服务请求过于频繁"
+                VoiceErrorCategory.TIMEOUT -> "实时语音服务连接超时"
+                VoiceErrorCategory.UNSUPPORTED -> voiceStopReason(VoiceErrorCategory.UNSUPPORTED) { app.getString(it) }
+                else -> "无法连接实时语音服务"
+            }
             fail(reason)
         }
         return@onMain result
