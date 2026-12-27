@@ -264,13 +264,7 @@ internal suspend fun CallRuntime.runWork(w: Work) {
         })
     } catch (e: VoiceModelError) {
         debugMediaException(w, e)
-        w.stopReason.record(when (e.category) {
-            VoiceErrorCategory.AUTH_FAILED -> "实时语音服务拒绝认证，请检查电话语音凭据和服务开通状态"
-            VoiceErrorCategory.RATE_LIMITED -> "实时语音达到服务限额，电话由系统处理"
-            VoiceErrorCategory.TIMEOUT, VoiceErrorCategory.NETWORK -> "实时语音连接不可用，电话由系统处理"
-            VoiceErrorCategory.UNSUPPORTED -> app.getString(R.string.calls_voice_model_unavailable)
-            else -> "实时语音服务未能继续，请检查通话配置"
-        })
+        w.stopReason.record(voiceStopReason(app, e.category))
     } catch (e: Exception) {
         debugMediaException(w, e)
         w.stopReason.record("AI 音频连接失败，电话由系统处理")
