@@ -38,7 +38,7 @@
     <string name="calls_speaker">음성 ID</string>
     <string name="calls_audio_route">통화 오디오 경로</string>
     <string name="calls_audio_verified">이 휴대전화에서 AI 통화 중 양쪽 모두 소리가 들리는지 확인했습니다</string>
-    <string name="calls_verify_note">먼저 테스트 전화를 직접 걸거나 받은 뒤 양방향으로 소리가 들리는지 확인하고 자동 응답을 켜세요.</string>
+    <string name="calls_verify_note">먼저 테스트 전화를 직접 거느나 받은 뒤 양방향으로 소리가 들리는지 확인하고 자동 응답을 켜세요.</string>
     <string name="calls_tool_state">통화 상태</string>
     <string name="calls_tool_dial">전화 걸기</string>
     <string name="calls_tool_hangup">전화 끊기</string>
@@ -152,4 +152,5 @@
     <string name="calls_result_handed_off_to_dialer">AI 중지, 기본 전화 앱으로 전환됨</string>
     <string name="calls_result_answer_canceled">AI 응대 취소됨</string>
     <string name="calls_label_value">%1$s: %2$s</string>
+    <string name="calls_voice_model_unavailable">선택한 음성 모델을 사용할 수 없습니다. 다른 모델을 선택하세요.</string>
 </resources>
