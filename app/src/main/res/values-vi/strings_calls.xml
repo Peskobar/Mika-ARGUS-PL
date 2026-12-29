@@ -152,4 +152,5 @@
     <string name="calls_result_handed_off_to_dialer">Đã chuyển sang trình quay số</string>
     <string name="calls_result_answer_canceled">Đã hủy AI trả lời</string>
     <string name="calls_label_value">%1$s: %2$s</string>
+    <string name="calls_voice_model_unavailable">Mô hình giọng nói đã chọn không khả dụng. Hãy chọn mô hình khác.</string>
 </resources>

@@ -152,4 +152,5 @@
     <string name="calls_result_handed_off_to_dialer">AI 중지, 기본 전화 앱으로 전환됨</string>
     <string name="calls_result_answer_canceled">AI 응대 취소됨</string>
     <string name="calls_label_value">%1$s: %2$s</string>
+    <string name="calls_voice_model_unavailable">선택한 음성 모델을 사용할 수 없습니다. 다른 모델을 선택하세요.</string>
 </resources>

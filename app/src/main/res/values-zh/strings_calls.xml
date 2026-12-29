@@ -152,4 +152,5 @@
     <string name="calls_result_handed_off_to_dialer">已停止 AI，通话交给系统拨号器</string>
     <string name="calls_result_answer_canceled">已取消本次 AI 接听</string>
     <string name="calls_label_value">%1$s：%2$s</string>
+    <string name="calls_voice_model_unavailable">选定的语音模型不可用，请换一个模型</string>
 </resources>

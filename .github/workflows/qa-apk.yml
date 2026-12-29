@@ -1,0 +1,78 @@
+name: Mika QA APK
+
+# P0 QA: parallel package com.wangzan101.mika.argus.pl.qa named "Mika QA".
+# Does not conflict with production Mika or previous Mika Dev installs.
+on:
+  push:
+    branches: [grok/mika-reactivation]
+    paths: ['.github/workflows/qa-apk.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Build and upload Mika QA
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+      - name: Unit tests and QA APK
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug -PqaInstall --stacktrace
+      - name: Verify APK (signature, package, integrity)
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          BUILD_TOOLS="${ANDROID_SDK_ROOT:-${ANDROID_HOME:?Android SDK missing}}/build-tools/35.0.0"
+          test -x "$BUILD_TOOLS/apksigner"
+          test -x "$BUILD_TOOLS/aapt"
+          echo "=== apksigner verify --print-certs ==="
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
+          echo "=== aapt dump badging (package / version) ==="
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -E "package:|application-label:"
+          # Expect applicationId ending in .qa
+          PKG=$("$BUILD_TOOLS/aapt" dump badging "$APK" | sed -n "s/.*package: name='\\([^']*\\)'.*/\\1/p")
+          echo "Detected package: $PKG"
+          if [[ "$PKG" != "com.wangzan101.mika.argus.pl.qa" ]]; then
+            echo "ERROR: expected applicationId com.wangzan101.mika.argus.pl.qa, got $PKG"
+            exit 1
+          fi
+          echo "=== SHA-256 ==="
+          sha256sum "$APK"
+          echo "=== ZIP integrity ==="
+          unzip -t "$APK" | tail -5
+      - name: Prepare download
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/test-apk
+          task_apk_name="Mika-QA-${GITHUB_SHA::7}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/test-apk/${task_apk_name}"
+          (cd dist/test-apk && sha256sum *.apk > SHA256SUMS.txt)
+          {
+            printf '%s\n' '## Mika QA test APK'
+            printf '%s\n' 'Download the artifact, unzip, install the APK.'
+            printf '%s\n' 'Package: com.wangzan101.mika.argus.pl.qa. Parallel to Mika and Mika Dev. Configure model and permissions separately.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload test APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: Mika-QA-${{ github.sha }}
+          path: dist/test-apk/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0

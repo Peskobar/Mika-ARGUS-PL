@@ -152,4 +152,5 @@
     <string name="calls_result_handed_off_to_dialer">Przekazano do dialera</string>
     <string name="calls_result_answer_canceled">Odpowiadanie AI zostało anulowane</string>
     <string name="calls_label_value">%1$s: %2$s</string>
+    <string name="calls_voice_model_unavailable">Wybrany model głosowy jest niedostępny. Wybierz inny model.</string>
 </resources>

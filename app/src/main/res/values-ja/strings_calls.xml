@@ -152,4 +152,5 @@
     <string name="calls_result_handed_off_to_dialer">AI を停止し、標準の電話アプリへ引き継ぎました</string>
     <string name="calls_result_answer_canceled">AI 応答をキャンセルしました</string>
     <string name="calls_label_value">%1$s：%2$s</string>
+    <string name="calls_voice_model_unavailable">選択した音声モデルは利用できません。別のモデルを選んでください。</string>
 </resources>

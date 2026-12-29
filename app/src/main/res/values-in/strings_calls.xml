@@ -152,4 +152,5 @@
     <string name="calls_result_handed_off_to_dialer">Dialihkan ke aplikasi telepon</string>
     <string name="calls_result_answer_canceled">Penjawaban AI dibatalkan</string>
     <string name="calls_label_value">%1$s: %2$s</string>
+    <string name="calls_voice_model_unavailable">Model suara yang dipilih tidak tersedia. Pilih model lain.</string>
 </resources>
