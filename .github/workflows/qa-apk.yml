@@ -37,15 +37,18 @@ jobs:
         run: |
           set -euo pipefail
           APK="app/build/outputs/apk/debug/app-debug.apk"
+          BUILD_TOOLS="${ANDROID_SDK_ROOT:-${ANDROID_HOME:?Android SDK missing}}/build-tools/35.0.0"
+          test -x "$BUILD_TOOLS/apksigner"
+          test -x "$BUILD_TOOLS/aapt"
           echo "=== apksigner verify --print-certs ==="
-          apksigner verify --verbose --print-certs "$APK"
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
           echo "=== aapt dump badging (package / version) ==="
-          aapt dump badging "$APK" | grep -E "package:|application-label:"
+          "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -E "package:|application-label:"
           # Expect applicationId ending in .qa
-          PKG=$(aapt dump badging "$APK" | sed -n "s/.*package: name='\\([^']*\\)'.*/\\1/p")
+          PKG=$("$BUILD_TOOLS/aapt" dump badging "$APK" | sed -n "s/.*package: name='\\([^']*\\)'.*/\\1/p")
           echo "Detected package: $PKG"
-          if [[ "$PKG" != *.qa ]]; then
-            echo "ERROR: expected applicationId suffix .qa, got $PKG"
+          if [[ "$PKG" != "com.wangzan101.mika.argus.pl.qa" ]]; then
+            echo "ERROR: expected applicationId com.wangzan101.mika.argus.pl.qa, got $PKG"
             exit 1
           fi
           echo "=== SHA-256 ==="
