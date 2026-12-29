@@ -84,6 +84,11 @@ android {
             applicationIdSuffix = ".dev"
             resValue("string", "app_name", "Mika Dev")
         }
+        // P0 QA: równoległy pakiet testowy, nie koliduje z Mika ani Mika Dev.
+        if (providers.gradleProperty("qaInstall").isPresent) getByName("debug") {
+            applicationIdSuffix = ".qa"
+            resValue("string", "app_name", "Mika QA")
+        }
         // 看流畅度用的包:和发布版一样不可调试(调试包不做预先编译,界面慢好几倍,手感不作数),
         // 用本机调试签名,能直接覆盖调试包、保留数据;可被性能工具采样。./gradlew :app:assemblePerf
         create("perf") {

@@ -1,0 +1,52 @@
+name: Mika QA APK
+
+# P0 QA: parallel package com.wangzan101.mika.argus.pl.qa named "Mika QA".
+# Does not conflict with production Mika or previous Mika Dev installs.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    name: Build and upload Mika QA
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: android-actions/setup-android@v4
+        with:
+          packages: "platform-tools platforms;android-36 build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-provider: basic
+      - name: Unit tests and QA APK
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug -PqaInstall --stacktrace
+      - name: Prepare download
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist/test-apk
+          task_apk_name="Mika-QA-${GITHUB_SHA::7}.apk"
+          cp app/build/outputs/apk/debug/app-debug.apk "dist/test-apk/${task_apk_name}"
+          (cd dist/test-apk && sha256sum *.apk > SHA256SUMS.txt)
+          {
+            printf '%s\n' '## Mika QA test APK'
+            printf '%s\n' 'Download the artifact, unzip, install the APK.'
+            printf '%s\n' 'Package: com.wangzan101.mika.argus.pl.qa. Parallel to Mika and Mika Dev. Configure model and permissions separately.'
+          } >> "$GITHUB_STEP_SUMMARY"
+      - name: Upload test APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: Mika-QA-${{ github.sha }}
+          path: dist/test-apk/
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
