@@ -3,6 +3,9 @@ name: Mika QA APK
 # P0 QA: parallel package com.wangzan101.mika.argus.pl.qa named "Mika QA".
 # Does not conflict with production Mika or previous Mika Dev installs.
 on:
+  push:
+    branches: [grok/mika-reactivation]
+    paths: ['.github/workflows/qa-apk.yml']
   workflow_dispatch:
 
 permissions:
@@ -29,6 +32,26 @@ jobs:
           cache-provider: basic
       - name: Unit tests and QA APK
         run: ./gradlew :app:testDebugUnitTest :app:assembleDebug -PqaInstall --stacktrace
+      - name: Verify APK (signature, package, integrity)
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="app/build/outputs/apk/debug/app-debug.apk"
+          echo "=== apksigner verify --print-certs ==="
+          apksigner verify --verbose --print-certs "$APK"
+          echo "=== aapt dump badging (package / version) ==="
+          aapt dump badging "$APK" | grep -E "package:|application-label:"
+          # Expect applicationId ending in .qa
+          PKG=$(aapt dump badging "$APK" | sed -n "s/.*package: name='\\([^']*\\)'.*/\\1/p")
+          echo "Detected package: $PKG"
+          if [[ "$PKG" != *.qa ]]; then
+            echo "ERROR: expected applicationId suffix .qa, got $PKG"
+            exit 1
+          fi
+          echo "=== SHA-256 ==="
+          sha256sum "$APK"
+          echo "=== ZIP integrity ==="
+          unzip -t "$APK" | tail -5
       - name: Prepare download
         shell: bash
         run: |
