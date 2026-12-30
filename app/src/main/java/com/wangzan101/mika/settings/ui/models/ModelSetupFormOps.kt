@@ -16,6 +16,7 @@ import com.wangzan101.mika.settings.Provider
 import com.wangzan101.mika.settings.ProviderConfig
 import com.wangzan101.mika.settings.ProviderPresets
 import com.wangzan101.mika.settings.connect
+import com.wangzan101.mika.settings.ensureConfig
 import com.wangzan101.mika.settings.isMainModel
 import com.wangzan101.mika.settings.listModels
 import com.wangzan101.mika.settings.markTyped
@@ -293,6 +294,12 @@ internal suspend fun ModelSetupViewModel.probeSaved(p: Provider, model: String):
         ?: return ProbeOutcome.Failed(tr(R.string.model_probe_not_found, model, ModelSetupCopy.modelExample(p.kind)))
     val options = ModelOptions.ofProvider(stored, store.list())
     val caps = options.firstOrNull { it.id == model }?.capabilities ?: ModelOptions.baseOf(stored)
+    // The consent UI only displays saved configurations. Prepare an inactive
+    // configuration before the first probe so the user can approve that exact
+    // model and purpose. This does not select it or grant any consent.
+    if (store.modelCostConsent != null && store.ensureConfig(stored.id, model, caps.copy(toolCalls = true)) == null) {
+        return ProbeOutcome.Failed(tr(R.string.model_context_save_failed))
+    }
     val listed = stored.models?.firstOrNull { it.id == model }
     val example = ProviderPresets.forHost(stored.baseUrl)?.kind ?: stored.kind
     return probeModel(

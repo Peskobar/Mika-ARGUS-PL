@@ -27,6 +27,10 @@ import com.wangzan101.mika.settings.apiKey
 import com.wangzan101.mika.settings.choose
 import com.wangzan101.mika.settings.configFor
 import com.wangzan101.mika.settings.connect
+import com.wangzan101.mika.settings.costTarget
+import com.wangzan101.mika.settings.grantModelCost
+import com.wangzan101.mika.settings.modelCostAllowed
+import com.wangzan101.mika.core.model.usage.ModelCostConsent
 import com.wangzan101.mika.settings.markTyped
 import com.wangzan101.mika.settings.markVerified
 import com.wangzan101.mika.settings.providerKey
@@ -78,8 +82,9 @@ class ModelSetupViewModelTest {
     private var listBoom: Throwable? = null
     private var ids = 0
 
-    private fun store() = ProviderStore(
+    private fun store(consent: ModelCostConsent? = null) = ProviderStore(
         tmp.root, AesGcmKeyCipher { key },
+        modelCostConsent = consent,
         newId = { "id${++ids}" },
         userAgent = "Mika/1.2.3",
         modelFactory = { cfg, _, _, setup -> built += cfg.model to setup; Fake(cfg.capabilities) { reply() } },
@@ -181,6 +186,29 @@ class ModelSetupViewModelTest {
         vm.pick(ModelRole.Light, p.id, "b"); runCurrent()
         assertEquals("b", store.configFor(ModelRole.Light)?.model)
         assertEquals("轻量不试调用", 2, built.size)
+    }
+
+    @Test fun newMainModelCanBeApprovedBeforeProbeWithoutChangingCurrentModel() = runTest {
+        val store = store(ModelCostConsent())
+        val p = store.connect("Relay", ProviderConfig.Kind.OpenAiCompat, "https://relay.test/v1", "k",
+            listOf(ListedModel("astra"), ListedModel("sol")))
+        assertTrue(store.use(ModelRole.Main, p.id, "astra", ProviderPresets.custom.capabilities))
+        val vm = vm(store)
+        vm.pick(ModelRole.Main, p.id, "sol")
+        runCurrent()
+        assertEquals("astra", store.configFor(ModelRole.Main)?.model)
+        assertTrue(built.isEmpty())
+        val prepared = store.configs.value.single { it.model == "sol" }
+        val probe = requireNotNull(store.costTarget(prepared.id, ModelCostConsent.Purpose.Probe))
+        val chat = requireNotNull(store.costTarget(prepared.id, ModelCostConsent.Purpose.Chat))
+        assertFalse(store.modelCostAllowed(probe))
+        assertFalse(store.modelCostAllowed(chat))
+        assertTrue(store.grantModelCost(probe))
+        vm.pick(ModelRole.Main, p.id, "sol")
+        runCurrent()
+        assertEquals("sol", store.configFor(ModelRole.Main)?.model)
+        assertEquals(listOf("sol"), built.map { it.first })
+        assertFalse(store.modelCostAllowed(chat))
     }
 
     /** 手填的轻量模型先试调用:没通过(找不到、不调用工具)原来的轻量不动,也不记为手填;列表里选的不试。 */
