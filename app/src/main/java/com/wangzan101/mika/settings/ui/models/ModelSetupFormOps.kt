@@ -297,7 +297,7 @@ internal suspend fun ModelSetupViewModel.probeSaved(p: Provider, model: String):
     // The consent UI only displays saved configurations. Prepare an inactive
     // configuration before the first probe so the user can approve that exact
     // model and purpose. This does not select it or grant any consent.
-    if (store.modelCostConsent != null && store.ensureConfig(stored.id, model, caps.copy(toolCalls = true)) == null) {
+    if (store.modelCostConsent != null && store.ensureConfig(stored.id, model, caps) == null) {
         return ProbeOutcome.Failed(tr(R.string.model_context_save_failed))
     }
     val listed = stored.models?.firstOrNull { it.id == model }

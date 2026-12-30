@@ -263,15 +263,26 @@ suspend fun ProviderStore.probe(
         val m = synchronized(this) {
             val p = provider(providerId)
             val requested = adapterFor(cfg, endpoint)
+            // OAuth credentials are serialized sessions, not a pool of API keys.
+            // Comparing the first JSON fragment to a rotating pool entry falsely
+            // denies valid probes. Match the complete stored session under the
+            // same lock; the OAuth adapter obtains tokens itself.
+            val credentialMatches = when (kind) {
+                ProviderConfig.Kind.ChatGpt -> p?.kind == kind &&
+                    apiKey == providerKey(providerId) && chatGptSession(providerId)?.signedIn == true
+                ProviderConfig.Kind.Xai -> p?.kind == kind &&
+                    apiKey == providerKey(providerId) && accountSession(providerId)?.signedIn == true
+                else -> p?.kind == kind && probeKey == activeApiKey(providerId)
+            }
             val target = _configs.value.asSequence().filter { it.providerId == providerId && it.model == model }
                 .mapNotNull { costTarget(it.id, Purpose.Probe) }
                 .firstOrNull {
                     it.protocol == requested.first.name && it.endpoint == requested.second &&
                         p != null && baseUrl == p.baseUrl && sessionHeader == p.sessionHeader &&
-                        probeKey == activeApiKey(providerId) && modelCostAllowed(it)
+                        credentialMatches && modelCostAllowed(it)
                 }
             checkModelCost(target)
-            modelFactory(cfg, probeKey, endpoint,
+            modelFactory(cfg, if (kind == ProviderConfig.Kind.ChatGpt || kind == ProviderConfig.Kind.Xai) null else probeKey, endpoint,
                 ClientSetup(headers(sessionHeader, ModelSession.fresh()), PROBE_MAX_TOKENS, costTarget = target))
         }
         val reply = m.complete(PROBE_SYSTEM, listOf(Message(Role.User, listOf(Part.Text(PROBE_TEXT)), Author.Mika)), listOf(PROBE_TOOL))
