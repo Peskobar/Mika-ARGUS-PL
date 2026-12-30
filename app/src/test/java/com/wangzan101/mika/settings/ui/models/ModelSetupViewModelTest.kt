@@ -24,9 +24,20 @@ import com.wangzan101.mika.settings.ProviderPresets
 import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.RoleChoice
 import com.wangzan101.mika.settings.apiKey
+import com.wangzan101.mika.settings.activeApiKey
+import com.wangzan101.mika.settings.connectChatGpt
+import com.wangzan101.mika.settings.probe
+import com.wangzan101.mika.settings.ProbeResult
+import com.wangzan101.mika.core.model.chatgpt.ChatGptAuth
+import com.wangzan101.mika.core.model.chatgpt.ChatGptSession
+import com.wangzan101.mika.core.model.KeyPoolManager
 import com.wangzan101.mika.settings.choose
 import com.wangzan101.mika.settings.configFor
 import com.wangzan101.mika.settings.connect
+import com.wangzan101.mika.settings.costTarget
+import com.wangzan101.mika.settings.grantModelCost
+import com.wangzan101.mika.settings.modelCostAllowed
+import com.wangzan101.mika.core.model.usage.ModelCostConsent
 import com.wangzan101.mika.settings.markTyped
 import com.wangzan101.mika.settings.markVerified
 import com.wangzan101.mika.settings.providerKey
@@ -78,8 +89,9 @@ class ModelSetupViewModelTest {
     private var listBoom: Throwable? = null
     private var ids = 0
 
-    private fun store() = ProviderStore(
+    private fun store(consent: ModelCostConsent? = null) = ProviderStore(
         tmp.root, AesGcmKeyCipher { key },
+        modelCostConsent = consent,
         newId = { "id${++ids}" },
         userAgent = "Mika/1.2.3",
         modelFactory = { cfg, _, _, setup -> built += cfg.model to setup; Fake(cfg.capabilities) { reply() } },
@@ -181,6 +193,66 @@ class ModelSetupViewModelTest {
         vm.pick(ModelRole.Light, p.id, "b"); runCurrent()
         assertEquals("b", store.configFor(ModelRole.Light)?.model)
         assertEquals("轻量不试调用", 2, built.size)
+    }
+
+    @Test fun newMainModelCanBeApprovedBeforeProbeWithoutChangingCurrentModel() = runTest {
+        val store = store(ModelCostConsent())
+        val p = store.connect("Relay", ProviderConfig.Kind.OpenAiCompat, "https://relay.test/v1", "k",
+            listOf(ListedModel("astra"), ListedModel("sol")))
+        assertTrue(store.use(ModelRole.Main, p.id, "astra", ProviderPresets.custom.capabilities))
+        val vm = vm(store)
+        vm.pick(ModelRole.Main, p.id, "sol")
+        runCurrent()
+        assertEquals("astra", store.configFor(ModelRole.Main)?.model)
+        assertTrue(built.isEmpty())
+        val prepared = store.configs.value.single { it.model == "sol" }
+        val probe = requireNotNull(store.costTarget(prepared.id, ModelCostConsent.Purpose.Probe))
+        val chat = requireNotNull(store.costTarget(prepared.id, ModelCostConsent.Purpose.Chat))
+        assertFalse(store.modelCostAllowed(probe))
+        assertFalse(store.modelCostAllowed(chat))
+        assertTrue(store.grantModelCost(probe))
+        vm.pick(ModelRole.Main, p.id, "sol")
+        runCurrent()
+        assertEquals("sol", store.configFor(ModelRole.Main)?.model)
+        assertEquals(listOf("sol"), built.map { it.first })
+        assertFalse(store.modelCostAllowed(chat))
+    }
+
+    @Test fun signedInChatGptProbeUsesSessionNotRotatingJsonFragments() = runTest {
+        val store = store(ModelCostConsent())
+        val account = ChatGptSession("client", "verified-subject", accessToken = "synthetic-access",
+            refreshToken = "synthetic-refresh", idToken = "synthetic-id", scopes = listOf(ChatGptAuth.PLAN_SCOPE))
+        val p = store.connectChatGpt(account, listOf(ListedModel("gpt-6.2-astra"), ListedModel("gpt-6.2-sol")))
+        val caps = ProviderPresets.custom.capabilities
+        assertTrue(store.use(ModelRole.Main, p.id, "gpt-6.2-astra", caps))
+        assertTrue(store.use(ModelRole.Light, p.id, "gpt-6.2-sol", caps))
+        val sol = store.configs.value.single { it.model == "gpt-6.2-sol" }
+        val probe = requireNotNull(store.costTarget(sol.id, ModelCostConsent.Purpose.Probe))
+        val chat = requireNotNull(store.costTarget(sol.id, ModelCostConsent.Purpose.Chat))
+        assertTrue(store.grantModelCost(chat))
+        val vm = vm(store)
+        vm.pick(ModelRole.Main, p.id, sol.model); runCurrent()
+        assertTrue(built.isEmpty())
+        assertEquals("gpt-6.2-astra", store.configFor(ModelRole.Main)?.model)
+        assertTrue(store.grantModelCost(probe))
+        // Force the old implementation's next pool entry to differ from the
+        // first fragment. No network or real credentials are involved.
+        val fragments = KeyPoolManager.shared.parseKeys(account.toJson())
+        assertTrue(fragments.size > 1)
+        assertTrue((1..fragments.size).any { store.activeApiKey(p.id) == fragments.first() })
+        vm.pick(ModelRole.Main, p.id, sol.model); runCurrent()
+        assertEquals(sol.model, store.configFor(ModelRole.Main)?.model)
+        assertEquals(listOf(sol.model), built.map { it.first })
+        assertTrue(store.modelCostAllowed(chat))
+        // A stale or different serialized session cannot borrow the grant.
+        val wrong = account.copy(accessToken = "other-access").toJson()
+        val invalid = store.probe(p.kind, p.baseUrl, wrong, p.sessionHeader, sol.model, null, caps, p.id)
+        assertTrue((invalid as ProbeResult.Failed).error is ModelError.CostConsentRequired)
+        assertEquals(1, built.size)
+        store.modelCostConsent!!.revoke(probe)
+        val revoked = store.probe(p.kind, p.baseUrl, account.toJson(), p.sessionHeader, sol.model, null, caps, p.id)
+        assertTrue((revoked as ProbeResult.Failed).error is ModelError.CostConsentRequired)
+        assertEquals(1, built.size)
     }
 
     /** 手填的轻量模型先试调用:没通过(找不到、不调用工具)原来的轻量不动,也不记为手填;列表里选的不试。 */

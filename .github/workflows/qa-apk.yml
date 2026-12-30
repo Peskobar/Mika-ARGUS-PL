@@ -4,7 +4,7 @@ name: Mika QA APK
 # Does not conflict with production Mika or previous Mika Dev installs.
 on:
   push:
-    branches: [grok/mika-reactivation]
+    branches: [grok/mika-reactivation, topek/mika-consent-fix-2026-12-30]
     paths: ['.github/workflows/qa-apk.yml']
   workflow_dispatch:
 
