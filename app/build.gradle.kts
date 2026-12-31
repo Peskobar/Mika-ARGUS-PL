@@ -172,6 +172,16 @@ dependencies {
 
 // JVM 单测只在 debug 上跑:release/perf/logs 的代码与 debug 相同,各编一遍、跑一遍只是重复(裸 :app:test 还会因此内存不够)
 androidComponents {
+    // QA release numbers are isolated from the production package.
+    if (providers.gradleProperty("qaInstall").isPresent) {
+        providers.gradleProperty("qaVersionCode").orNull?.let { code ->
+            val parsed = code.toIntOrNull()
+            require(parsed != null && parsed in 101..2_100_000_000) { "Invalid QA version code" }
+            onVariants(selector().withBuildType("debug")) { variant ->
+                variant.outputs.forEach { it.versionCode.set(parsed) }
+            }
+        }
+    }
     beforeVariants { variant -> if (variant.buildType != "debug") variant.enableUnitTest = false }
 }
 
