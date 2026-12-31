@@ -1,25 +1,49 @@
 name: Mika QA APK
 
-# P0 QA: parallel package com.wangzan101.mika.argus.pl.qa named "Mika QA".
-# Does not conflict with production Mika or previous Mika Dev installs.
+# A QA release is manual, separately approved, and signed with a durable QA key.
+# No upload by default. Never distribute the runner's ephemeral debug APK.
 on:
-  push:
-    branches: [grok/mika-reactivation, topek/mika-consent-fix-2026-12-30]
-    paths: ['.github/workflows/qa-apk.yml']
   workflow_dispatch:
+    inputs:
+      qa_version_code:
+        description: "New QA versionCode, strictly greater than last issued"
+        required: true
+        type: string
+      publish_artifact:
+        description: "Upload the verified QA ZIP (requires explicit approval)"
+        default: false
+        type: boolean
 
 permissions:
   contents: read
 
+concurrency:
+  group: mika-qa-signed-release
+  cancel-in-progress: false
+
 jobs:
   apk:
-    name: Build and upload Mika QA
+    name: Build and verify signed Mika QA
     runs-on: ubuntu-latest
+    environment: mika-qa-signing
     timeout-minutes: 40
+    env:
+      MIKA_QA_VERSION_CODE: ${{ inputs.qa_version_code }}
+      MIKA_QA_EXPECTED_CERT_SHA256: ${{ vars.MIKA_QA_EXPECTED_CERT_SHA256 }}
+      MIKA_QA_LAST_VERSION_CODE: ${{ vars.MIKA_QA_LAST_VERSION_CODE }}
     steps:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+      - name: Gate regression tests (no secrets)
+        run: python3 tools/test-qa-signing-gate.py
+      - name: Require protected signing configuration
+        env:
+          MIKA_QA_KEYSTORE_B64: ${{ secrets.MIKA_QA_KEYSTORE_B64 }}
+          MIKA_QA_STORE_PASSWORD: ${{ secrets.MIKA_QA_STORE_PASSWORD }}
+          MIKA_QA_KEY_PASSWORD: ${{ secrets.MIKA_QA_KEY_PASSWORD }}
+          MIKA_QA_KEY_ALIAS: ${{ secrets.MIKA_QA_KEY_ALIAS }}
+        run: python3 tools/qa-signing-gate.py preflight
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -30,45 +54,51 @@ jobs:
       - uses: gradle/actions/setup-gradle@v6
         with:
           cache-provider: basic
-      - name: Unit tests and QA APK
-        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug -PqaInstall --stacktrace
-      - name: Verify APK (signature, package, integrity)
+      - name: Unit tests and QA build (no signing secrets)
+        run: ./gradlew :app:testDebugUnitTest :app:assembleDebug -PqaInstall "-PqaVersionCode=$MIKA_QA_VERSION_CODE" --stacktrace
+      - name: Sign, verify and stage QA APK
         shell: bash
+        env:
+          MIKA_QA_KEYSTORE_B64: ${{ secrets.MIKA_QA_KEYSTORE_B64 }}
+          MIKA_QA_STORE_PASSWORD: ${{ secrets.MIKA_QA_STORE_PASSWORD }}
+          MIKA_QA_KEY_PASSWORD: ${{ secrets.MIKA_QA_KEY_PASSWORD }}
+          MIKA_QA_KEY_ALIAS: ${{ secrets.MIKA_QA_KEY_ALIAS }}
         run: |
           set -euo pipefail
-          APK="app/build/outputs/apk/debug/app-debug.apk"
+          set +x
+          umask 077
+          python3 tools/qa-signing-gate.py preflight
           BUILD_TOOLS="${ANDROID_SDK_ROOT:-${ANDROID_HOME:?Android SDK missing}}/build-tools/35.0.0"
+          INPUT=app/build/outputs/apk/debug/app-debug.apk
+          test -f "$INPUT"
           test -x "$BUILD_TOOLS/apksigner"
           test -x "$BUILD_TOOLS/aapt"
-          echo "=== apksigner verify --print-certs ==="
-          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$APK"
-          echo "=== aapt dump badging (package / version) ==="
-          "$BUILD_TOOLS/aapt" dump badging "$APK" | grep -E "package:|application-label:"
-          # Expect applicationId ending in .qa
-          PKG=$("$BUILD_TOOLS/aapt" dump badging "$APK" | sed -n "s/.*package: name='\\([^']*\\)'.*/\\1/p")
-          echo "Detected package: $PKG"
-          if [[ "$PKG" != "com.wangzan101.mika.argus.pl.qa" ]]; then
-            echo "ERROR: expected applicationId com.wangzan101.mika.argus.pl.qa, got $PKG"
-            exit 1
-          fi
-          echo "=== SHA-256 ==="
-          sha256sum "$APK"
-          echo "=== ZIP integrity ==="
-          unzip -t "$APK" | tail -5
-      - name: Prepare download
-        shell: bash
-        run: |
-          set -euo pipefail
+          TEMP_DIR=$(mktemp -d "$RUNNER_TEMP/mika-qa-signing.XXXXXXXX")
+          trap 'rm -f -- "$TEMP_DIR/key.store" "$TEMP_DIR/signed.apk" "$TEMP_DIR/signer.txt" "$TEMP_DIR/badging.txt"; rmdir -- "$TEMP_DIR"' EXIT
+          printf '%s' "$MIKA_QA_KEYSTORE_B64" | base64 --decode > "$TEMP_DIR/key.store"
+          unset MIKA_QA_KEYSTORE_B64
+          "$BUILD_TOOLS/apksigner" sign --ks "$TEMP_DIR/key.store" \
+            --ks-key-alias "$MIKA_QA_KEY_ALIAS" \
+            --ks-pass env:MIKA_QA_STORE_PASSWORD --key-pass env:MIKA_QA_KEY_PASSWORD \
+            --out "$TEMP_DIR/signed.apk" "$INPUT"
+          rm -f -- "$TEMP_DIR/key.store"
+          unset MIKA_QA_STORE_PASSWORD MIKA_QA_KEY_PASSWORD MIKA_QA_KEY_ALIAS
+          "$BUILD_TOOLS/apksigner" verify --verbose --print-certs "$TEMP_DIR/signed.apk" > "$TEMP_DIR/signer.txt"
+          "$BUILD_TOOLS/aapt" dump badging "$TEMP_DIR/signed.apk" > "$TEMP_DIR/badging.txt"
+          python3 tools/qa-signing-gate.py verify "$TEMP_DIR/signer.txt" "$TEMP_DIR/badging.txt"
+          unzip -t "$TEMP_DIR/signed.apk" | tail -5
           mkdir -p dist/test-apk
           task_apk_name="Mika-QA-${GITHUB_SHA::7}.apk"
-          cp app/build/outputs/apk/debug/app-debug.apk "dist/test-apk/${task_apk_name}"
-          (cd dist/test-apk && sha256sum *.apk > SHA256SUMS.txt)
+          cp "$TEMP_DIR/signed.apk" "dist/test-apk/$task_apk_name"
+          (cd dist/test-apk && sha256sum "$task_apk_name" > SHA256SUMS.txt)
           {
-            printf '%s\n' '## Mika QA test APK'
-            printf '%s\n' 'Download the artifact, unzip, install the APK.'
-            printf '%s\n' 'Package: com.wangzan101.mika.argus.pl.qa. Parallel to Mika and Mika Dev. Configure model and permissions separately.'
+            printf '%s\n' '## Mika QA verified package'
+            grep -E '^Signer #[0-9]+ certificate SHA-256 digest:' "$TEMP_DIR/signer.txt"
+            grep -E '^package:' "$TEMP_DIR/badging.txt"
+            cat dist/test-apk/SHA256SUMS.txt
           } >> "$GITHUB_STEP_SUMMARY"
-      - name: Upload test APK
+      - name: Upload verified QA ZIP (opt-in)
+        if: inputs.publish_artifact == true
         uses: actions/upload-artifact@v7
         with:
           name: Mika-QA-${{ github.sha }}
