@@ -213,15 +213,10 @@ class VoicePlayer(private val context: Context) {
             check(requestFocus { change ->
                 // 代次作废或换了新轨道后,旧轨道上的焦点回调一律忽略
                 if (pcmTrack === track && tickets.owns(ticket)) {
-                    when (change) {
-                        AudioManager.AUDIOFOCUS_LOSS -> stop()
-                        AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> track.pause()
-                        AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> track.setVolume(0.2f)
-                        AudioManager.AUDIOFOCUS_GAIN -> {
-                            track.setVolume(1f)
-                            track.resume()
-                        }
-                    }
+                    handlePlaybackFocus(
+                        change, stop = { stop() }, pause = { track.pause() },
+                        volume = { track.setVolume(it) }, resume = { track.resume() },
+                    )
                 }
             }) { "audio focus is not available" }
             track.resume()
@@ -313,14 +308,12 @@ class VoicePlayer(private val context: Context) {
             .setOnAudioFocusChangeListener { change ->
                 // 焦点回调挂在旧播放器上时,代次和实例都对不上,直接忽略
                 if (!tickets.owns(ticket) || player !== mp) return@setOnAudioFocusChangeListener
-                when (change) {
-                    AudioManager.AUDIOFOCUS_LOSS, AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> if (mp.isPlaying) mp.pause()
-                    AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> mp.setVolume(0.2f, 0.2f)
-                    AudioManager.AUDIOFOCUS_GAIN -> {
-                        mp.setVolume(1f, 1f)
-                        if (!mp.isPlaying) runCatching { mp.start() }
-                    }
-                }
+                handlePlaybackFocus(
+                    change, stop = { stop() },
+                    pause = { if (mp.isPlaying) mp.pause() },
+                    volume = { mp.setVolume(it, it) },
+                    resume = { if (!mp.isPlaying) runCatching { mp.start() } },
+                )
             }
             .build()
         focus = req
@@ -379,3 +372,21 @@ class VoicePlayer(private val context: Context) {
     }
 }
 
+/** Permanent focus loss has no promised gain. Release the player and cancel segment waiters. */
+internal inline fun handlePlaybackFocus(
+    change: Int,
+    stop: () -> Unit,
+    pause: () -> Unit,
+    volume: (Float) -> Unit,
+    resume: () -> Unit,
+) {
+    when (change) {
+        AudioManager.AUDIOFOCUS_LOSS -> stop()
+        AudioManager.AUDIOFOCUS_LOSS_TRANSIENT -> pause()
+        AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK -> volume(0.2f)
+        AudioManager.AUDIOFOCUS_GAIN -> {
+            volume(1f)
+            resume()
+        }
+    }
+}
