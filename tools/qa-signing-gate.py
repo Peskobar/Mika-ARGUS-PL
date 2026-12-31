@@ -9,6 +9,8 @@ from pathlib import Path
 PACKAGE = "com.wangzan101.mika.argus.pl.qa"
 MIN_BASELINE = 100  # dbf0008 on S23
 MAX_VERSION = 2_100_000_000  # Android/Play upper bound
+# The known ephemeral Android Debug certificate used by dbf0008.
+BLOCKED_DEBUG_CERT = "be732a4c2acc621e9aa9d345be869bb0f11d08216fee55400844f8fa4227b574"
 REQUIRED_SECRETS = (
     "MIKA_QA_KEYSTORE_B64",
     "MIKA_QA_STORE_PASSWORD",
@@ -35,6 +37,8 @@ def version(value):
 
 def check_config(env, require_secrets):
     expected = fingerprint(env.get("MIKA_QA_EXPECTED_CERT_SHA256", ""))
+    if expected == BLOCKED_DEBUG_CERT:
+        raise ValueError("The previous ephemeral Android Debug certificate is not a QA release signer")
     previous = version(env.get("MIKA_QA_LAST_VERSION_CODE", ""))
     requested = version(env.get("MIKA_QA_VERSION_CODE", ""))
     if previous < MIN_BASELINE or requested <= previous:
@@ -48,10 +52,19 @@ def check_config(env, require_secrets):
 
 def verify(env, signer_output, badging_output):
     expected, requested = check_config(env, require_secrets=False)
-    signers = re.findall(r"^Signer #[0-9]+ certificate SHA-256 digest:\s*([^\s]+)\s*$",
+    signers = re.findall(r"^Signer #([0-9]+) certificate SHA-256 digest:\s*([^\s]+)\s*$",
                          signer_output, flags=re.MULTILINE)
-    if len(signers) != 1 or fingerprint(signers[0]) != expected:
+    subjects = re.findall(r"^Signer #([0-9]+) certificate DN:[ \t]*([^\r\n]+)$",
+                          signer_output, flags=re.MULTILINE)
+    if len(signers) != 1 or fingerprint(signers[0][1]) != expected:
         raise ValueError("QA APK signer does not match the protected expected certificate")
+    if len(subjects) != 1 or subjects[0][0] != signers[0][0] or not subjects[0][1].strip():
+        raise ValueError("QA APK signer subject missing or ambiguous")
+    # Standard debug keystores have CN=Android Debug, regardless of fingerprint.
+    subject = subjects[0][1].strip().replace("\\ ", " ")
+    if re.search(r'(?:^|[,;+])\s*CN\s*=\s*"?Android\s+Debug"?\s*(?:$|[,;+])',
+                 subject, flags=re.IGNORECASE):
+        raise ValueError("Android Debug signer is prohibited for QA releases")
     packages = re.findall(r"^package: name='([^']+)' versionCode='([^']+)'",
                           badging_output, flags=re.MULTILINE)
     if len(packages) != 1 or packages[0] != (PACKAGE, str(requested)):

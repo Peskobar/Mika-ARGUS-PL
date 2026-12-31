@@ -11,7 +11,7 @@ ENV = {
     "MIKA_QA_VERSION_CODE": "101",
     **{key: "synthetic-only" for key in gate["REQUIRED_SECRETS"]},
 }
-SIGNER = "Signer #1 certificate SHA-256 digest: " + FP + "\n"
+SIGNER = "Signer #1 certificate DN: CN=Mika QA Release, O=QA\n" + "Signer #1 certificate SHA-256 digest: " + FP + "\n"
 BADGING = "package: name='com.wangzan101.mika.argus.pl.qa' versionCode='101' versionName='1.0'\n"
 
 class GateTest(unittest.TestCase):
@@ -35,6 +35,21 @@ class GateTest(unittest.TestCase):
     def test_missing_or_multiple_signers(self):
         for log in ("", SIGNER + SIGNER.replace("#1", "#2")):
             with self.subTest(log=log), self.assertRaises(ValueError):
+                gate["verify"](ENV, log, BADGING)
+
+    def test_debug_subject_even_with_expected_fingerprint(self):
+        for dn in ("C=US, O=Android, CN=Android Debug", 'CN = "android debug", O=Android', "CN=Android  Debug"):
+            with self.subTest(dn=dn), self.assertRaisesRegex(ValueError, "Debug signer"):
+                gate["verify"](ENV, SIGNER.replace("CN=Mika QA Release, O=QA", dn), BADGING)
+
+    def test_reject_known_ephemeral_fingerprint(self):
+        with self.assertRaisesRegex(ValueError, "previous ephemeral"):
+            gate["check_config"]({**ENV, "MIKA_QA_EXPECTED_CERT_SHA256": gate["BLOCKED_DEBUG_CERT"]}, True)
+
+    def test_missing_duplicate_or_mismatched_subject(self):
+        lines = SIGNER.splitlines()
+        for log in (lines[1], SIGNER + lines[0], SIGNER.replace("#1 certificate DN", "#2 certificate DN")):
+            with self.subTest(log=log), self.assertRaisesRegex(ValueError, "subject missing or ambiguous"):
                 gate["verify"](ENV, log, BADGING)
 
     def test_wrong_package(self):
