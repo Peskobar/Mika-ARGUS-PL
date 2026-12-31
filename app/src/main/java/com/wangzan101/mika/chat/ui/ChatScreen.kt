@@ -558,7 +558,11 @@ fun ChatScreen(
                 }
             },
             freeText = freeText,
-            onToggleFreeText = { vm.setFreeTextMode(!freeText) },
+            onToggleFreeText = {
+                if (!vm.setFreeTextMode(!freeText)) {
+                    Toast.makeText(context, R.string.device_access_save_failed, Toast.LENGTH_LONG).show()
+                }
+            },
             onStop = vm::stopAll,
             working = ui.deskTasks.any { it.inProgress } || ui.exchanges.any { it.deskReply != null && it.status == ExchangeStatus.Working },
             queued = if (freeText) emptyList() else ui.queued,

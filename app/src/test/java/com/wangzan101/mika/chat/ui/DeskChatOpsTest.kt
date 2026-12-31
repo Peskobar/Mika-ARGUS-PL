@@ -62,6 +62,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import java.io.File
 import kotlin.coroutines.CoroutineContext
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -161,6 +162,7 @@ class DeskChatOpsTest {
         io: CoroutineContext = StandardTestDispatcher(testScheduler),
         mainModels: MainModelCatalog? = null,
         sharedDrafts: SharedDraftStore? = null,
+        freeTextMarker: File? = null,
     ): Harness {
         val port = FakePort()
         val sunk = mutableListOf<Pair<String, DeskReport>>()
@@ -183,7 +185,7 @@ class DeskChatOpsTest {
             freeBrain = freeBrain,
         )
         val vm = ChatViewModel(backgroundScope, MutableStateFlow(TaskState.Idle), MutableStateFlow(Takeover.Stage.None), actions, store,
-            io = io, desk = deps, sandboxReady = MutableStateFlow(true), mainModels = mainModels,
+            io = io, desk = deps, freeTextMarker = freeTextMarker, sandboxReady = MutableStateFlow(true), mainModels = mainModels,
             sharedDrafts = sharedDrafts, importAttachments = importAttachments, branchWorkspace = branchWorkspace).also { runCurrent() }
         return Harness(vm, store, port, sunk) { entry(it).first }
     }
@@ -197,6 +199,54 @@ class DeskChatOpsTest {
         override fun label(value: ModelChoice) = "selected"
         override fun globalLabel() = "global"
         override fun isGroup(value: ModelChoice) = false
+    }
+
+    @Test fun freeChoiceSurvivesRecreationUntilExplicitlyDisabled() = runTest {
+        val marker = tmp.root.resolve("free-text-mode")
+        val first = harness(null, freeTextMarker = marker).vm
+        assertFalse(first.freeTextMode.value)
+        assertTrue(first.setFreeTextMode(true))
+
+        var ordinary = 0
+        var titles = 0
+        val restored = harness(null, freeTextMarker = marker,
+            brains = { ordinary++; null }, title = { _, _ -> titles++ }).vm
+        assertTrue(restored.freeTextMode.value)
+        assertFalse(restored.sendFreeText("no free provider"))
+        assertFalse(restored.send("ordinary", ok))
+        runCurrent()
+        assertEquals(0, ordinary)
+        assertEquals(0, titles)
+        assertTrue(calls.isEmpty())
+
+        assertTrue(restored.setFreeTextMode(false))
+        assertFalse(harness(null, freeTextMarker = marker).vm.freeTextMode.value)
+    }
+
+    @Test fun staleOrdinarySendCannotBypassFreeModeOrClearInput() = runTest {
+        var ordinary = 0
+        val vm = harness(null, brains = { ordinary++; null }).vm
+        vm.input("draft")
+        vm.setFreeTextMode(true)
+        assertFalse(vm.send("draft", ok))
+        runCurrent()
+        assertEquals(0, ordinary)
+        assertEquals("draft", vm.ui.value.input)
+    }
+
+    @Test fun failedToggleDoesNotEnableOrdinaryChat() = runTest {
+        val missingParent = tmp.root.resolve("missing/free-text-mode")
+        val vm = harness(null, freeTextMarker = missingParent).vm
+        assertFalse(vm.setFreeTextMode(true))
+        assertTrue(vm.freeTextMode.value)
+        assertFalse(vm.send("blocked", ok))
+
+        val invalid = tmp.newFolder()
+        val restored = harness(null, freeTextMarker = invalid).vm
+        assertTrue(restored.freeTextMode.value)
+        assertFalse(restored.setFreeTextMode(false))
+        assertTrue(restored.freeTextMode.value)
+        assertTrue(invalid.isDirectory)
     }
 
     @Test fun freeTextSuccessDoesNotCallPaidModelTitleOrTools() = runTest {

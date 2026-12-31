@@ -63,6 +63,8 @@ import com.wangzan101.mika.files.ui.LibraryMergeResult
 import com.wangzan101.mika.files.ui.LibraryStaged
 import com.wangzan101.mika.settings.ui.models.refresh
 import com.wangzan101.mika.ui.ToolLabels
+import java.io.File
+import java.nio.file.Files
 
 /**
  * 聊天界面的状态。步骤列表来自运行事件里实际做过的事(活动);进展那一行是模型这一步的话,
@@ -184,6 +186,7 @@ class ChatViewModel(
     internal val mainModels: MainModelCatalog? = null,
     /** 聊天走前台:打的字交给这条会话的前台,派出的任务挂成卡片;没给时(只在测试里)照旧直接开任务。 */
     desk: DeskChatDeps? = null,
+    private val freeTextMarker: File? = null,
 ) {
     internal val session = ChatSession(this)
     internal val live = ChatLiveFollow(this, session)
@@ -194,9 +197,24 @@ class ChatViewModel(
     internal val sending = ChatSendOps(this, session)
     internal val noting = ChatNoteOps(this, session)
     internal val desking: ChatDesk? = desk?.let { ChatDesk(this, session, it) }
-    private val _freeTextMode = MutableStateFlow(false)
+    // An empty marker persists only the user's choice, never a provider or cost consent.
+    // Only a confirmed absence permits ordinary chat. Unknown storage state stays free.
+    private val _freeTextMode = MutableStateFlow(freeTextMarker?.let {
+        runCatching { !Files.notExists(it.toPath()) }.getOrDefault(true)
+    } ?: false)
     internal val freeTextMode = _freeTextMode.asStateFlow()
-    internal fun setFreeTextMode(enabled: Boolean) { _freeTextMode.value = enabled }
+
+    internal fun setFreeTextMode(enabled: Boolean): Boolean {
+        // Complete the single filesystem operation before acknowledging the toggle.
+        val saved = freeTextMarker?.let { marker ->
+            runCatching {
+                if (enabled) marker.createNewFile() || marker.isFile
+                else Files.notExists(marker.toPath()) || (marker.isFile && marker.delete())
+            }.getOrDefault(false)
+        } ?: true
+        _freeTextMode.value = enabled || !saved
+        return saved
+    }
 
     /** 接这条会话的前台;没接前台、或这是前台派出的子任务的对话时为 null(照旧直接对任务说,见 [ChatDesk.handles])。 */
     internal fun deskFor(conversationId: String?): ChatDesk? = desking?.takeIf { it.handles(conversationId) }
@@ -514,7 +532,9 @@ class ChatViewModel(
     // ChatSendOps
     fun quote(from: QuoteMessage.From, text: String) = sending.quote(from, text)
     fun clearQuote() = sending.clearQuote()
-    fun send(text: String, check: Prerequisites.Check): Boolean = sending.send(text, check)
+    // A previously composed callback can still request an ordinary send after a toggle.
+    fun send(text: String, check: Prerequisites.Check): Boolean =
+        !freeTextMode.value && sending.send(text, check)
 
     internal fun sendFreeText(text: String): Boolean = sending.sendFreeText(text)
     fun startQueued() = sending.startQueued()

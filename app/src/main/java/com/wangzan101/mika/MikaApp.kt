@@ -577,6 +577,7 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
             },
             conversations,
             mainModels = com.wangzan101.mika.chat.ui.ProviderMainModelCatalog(providers),
+            freeTextMarker = java.io.File(app.noBackupFilesDir, "free-text-mode"),
             // 通话里在等主人回话时,这个对话里的下一句就是回话
             ownerAnswer = { id, text -> ownerQuestions.answerIn(id, text) },
             followUps = followUpQueue.changes,
