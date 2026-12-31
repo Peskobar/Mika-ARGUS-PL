@@ -19,18 +19,12 @@ fun ProviderStore.choose(role: ModelRole, choice: RoleChoice): Boolean {
         if (choice is RoleChoice.Model && configById(choice.configId)?.canUseForChat() != true) return false
         if (choice is RoleChoice.Group && !groupUsable(choice.groupId, role)) return false
         val next = _roles.value.with(role, choice) ?: return false
-        if (choice is RoleChoice.Model) {
-            _configs.value = _configs.value.map { c ->
-                if (c.id != choice.configId) c
-                else if (role == ModelRole.Main) c.copy(capabilities = c.capabilities.copy(toolCalls = true))
-                else c
+        val configs = if (choice is RoleChoice.Model && role == ModelRole.Main) {
+            _configs.value.map { c ->
+                if (c.id == choice.configId) c.copy(capabilities = c.capabilities.copy(toolCalls = true)) else c
             }
-        }
-        _roles.value = next
-        dropMainFromFallbacks()
-        prune()
-        writeConfig()
-        return true
+        } else _configs.value
+        return saveSelectedRoles(configs, next)
     }
 }
 
@@ -224,10 +218,9 @@ fun ProviderStore.setReasoningEffort(role: ModelRole, effort: String?): Boolean 
                 val options = ReasoningOptions.of(cfg, listedOf(cfg))
                 options != null && effort in options.levels
             }) return false
-        _roles.value = _roles.value.copy(reasoningEfforts =
+        val next = _roles.value.copy(reasoningEfforts =
             if (effort == null) _roles.value.reasoningEfforts - role else _roles.value.reasoningEfforts + (role to effort))
-        writeConfig()
-        return true
+        return saveRoleSelection(_providers.value, _configs.value, next)
     }
 }
 

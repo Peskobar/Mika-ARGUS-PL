@@ -150,6 +150,9 @@ fun ModelSetupScreen(
 
     val provider = openProvider?.let { id -> ui.providers.firstOrNull { it.id == id } }
     val role = picking
+    val saveFailed = {
+        android.widget.Toast.makeText(context, R.string.model_context_save_failed, android.widget.Toast.LENGTH_LONG).show()
+    }
     val actions = ModelSetupActions(
         selectPreset = vm::selectPreset, setKind = vm::setKind, setBaseUrl = vm::setBaseUrl, setAccountId = vm::setAccountId, setApiKey = vm::setApiKey,
         setModel = vm::setModel, setManual = vm::setManual, setName = vm::setName, setNickname = vm::setNickname,
@@ -172,7 +175,8 @@ fun ModelSetupScreen(
         openVoice = onOpenVoice, openImage = onOpenImage, openVideo = onOpenVideo, openUsage = onOpenUsage,
         openVoiceCatalog = onOpenVoiceCatalog, openCallMode = onOpenCallMode,
         openDecision = { openDecision = true }, openSignIn = { signInSheet = it },
-        setReasoningEffort = vm::setReasoningEffort, setModelContext = vm::setModelContext,
+        setReasoningEffort = { role, effort -> if (!vm.setReasoningEffort(role, effort)) saveFailed() },
+        setModelContext = vm::setModelContext,
     )
     // 内部子页:标识稳定(换数据不重演动画)、带着层级(决定滑动方向)
     val origin: ModelSubPage = when {
@@ -320,8 +324,8 @@ fun ModelSetupScreen(
                 RolePickerActions(
                     pick = { pid, model -> vm.pick(role, pid, model) { picking = null } },
                     pickManual = { pid, model -> vm.pickManual(role, pid, model) { picking = null } },
-                    choose = { vm.choose(role, it); picking = null },
-                    chooseGroup = { vm.chooseGroup(role, it); picking = null },
+                    choose = { vm.choose(role, it, saveFailed); picking = null },
+                    chooseGroup = { vm.chooseGroup(role, it, saveFailed); picking = null },
                     manageGroups = { picking = null; groupsOpen = true },
                     addProvider = vm::openForm,
                 ),

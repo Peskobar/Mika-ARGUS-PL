@@ -29,6 +29,39 @@ class ReasoningSettingsTest {
     private fun connected(s: ProviderStore) = s.connect("Responses", ProviderConfig.Kind.OpenAiResponses, "https://example.test/v1", "k",
         listOf(ListedModel("m", reasoningEfforts = listOf("low", "medium", "high")), ListedModel("other", reasoningEfforts = emptyList())))
 
+    @Test fun failedEffortWriteKeepsTheSavedLevelInMemoryAndOnReopen() {
+        val s = store()
+        val p = connected(s)
+        assertTrue(s.use(ModelRole.Main, p.id, "m", caps))
+        assertTrue(s.setReasoningEffort(ModelRole.Main, "low"))
+        val blocked = tmp.root.resolve("providers.json.tmp")
+        assertTrue(blocked.mkdir())
+        assertFalse(s.setReasoningEffort(ModelRole.Main, "high"))
+        assertEquals("low", s.roles.value.reasoningEffort(ModelRole.Main))
+        assertTrue(blocked.delete())
+        assertEquals("low", store().roles.value.reasoningEffort(ModelRole.Main))
+        assertTrue(s.setReasoningEffort(ModelRole.Main, "high"))
+        assertEquals("high", store().roles.value.reasoningEffort(ModelRole.Main))
+    }
+
+    @Test fun failedFollowMainWriteKeepsTheLightModelAndItsEffort() {
+        val s = store()
+        val p = connected(s)
+        assertTrue(s.use(ModelRole.Main, p.id, "other", caps))
+        assertTrue(s.use(ModelRole.Light, p.id, "m", caps))
+        assertTrue(s.setReasoningEffort(ModelRole.Light, "medium"))
+        val before = s.roles.value
+        val blocked = tmp.root.resolve("providers.json.tmp")
+        assertTrue(blocked.mkdir())
+        assertFalse(s.choose(ModelRole.Light, RoleChoice.SameAsMain))
+        assertEquals(before, s.roles.value)
+        assertEquals("m", s.configFor(ModelRole.Light)?.model)
+        assertTrue(blocked.delete())
+        assertEquals(before, store().roles.value)
+        assertTrue(s.choose(ModelRole.Light, RoleChoice.SameAsMain))
+        assertEquals("other", store().configFor(ModelRole.Light)?.model)
+    }
+
     @Test fun sameModelCanHaveDifferentEffortPerRoleAndSurvivesReload() {
         val s = store()
         val p = connected(s)

@@ -167,11 +167,16 @@ class ProviderStore(
         val existing = _configs.value.firstOrNull { it.providerId == p.id && it.model == name }
         val config = existing ?: ProviderConfig(newId(), p.kind, p.baseUrl, name, caps, p.name, p.id)
         val selected = if (role == ModelRole.Main) config.copy(capabilities = config.capabilities.copy(toolCalls = true)) else config
-        var roles = _roles.value.with(role, RoleChoice.Model(config.id)) ?: return false
-        roles.main?.let { roles = roles.copy(mainFallbacks = roles.mainFallbacks - it) }
+        val roles = _roles.value.with(role, RoleChoice.Model(config.id)) ?: return false
         val configs = if (existing == null) _configs.value + selected else _configs.value.map {
             if (it.id == existing.id) selected else it
         }
+        return saveSelectedRoles(configs, roles)
+    }
+
+    // Called under the store lock. Publish role and config changes only after the write succeeds.
+    internal fun saveSelectedRoles(configs: List<ProviderConfig>, selected: RoleChoices): Boolean {
+        val roles = selected.main?.let { selected.copy(mainFallbacks = selected.mainFallbacks - it) } ?: selected
         // 没有用途、组或对话引用的配置删掉(和 [prune] 一样)
         val used = roles.referenced + _groups.value.flatMap { g -> g.members.map { it.configId } } + externalConfigReferences()
         return saveRoleSelection(_providers.value, configs.filter { it.id in used }, roles)

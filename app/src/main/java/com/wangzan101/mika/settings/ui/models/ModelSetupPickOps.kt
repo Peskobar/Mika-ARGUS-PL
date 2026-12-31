@@ -50,9 +50,10 @@ fun ModelSetupViewModel.useAsMain(providerId: String) {
     pick(ModelRole.Main, providerId, m)
 }
 
-fun ModelSetupViewModel.setReasoningEffort(role: ModelRole, effort: String?) {
-    store.setReasoningEffort(role, effort)
+fun ModelSetupViewModel.setReasoningEffort(role: ModelRole, effort: String?): Boolean {
+    val saved = store.setReasoningEffort(role, effort)
     sync()
+    return saved
 }
 
 fun ModelSetupViewModel.setModelContext(configId: String, settings: ModelContextSettings): Boolean {
@@ -219,20 +220,17 @@ fun ModelSetupViewModel.clearFallback(role: ModelRole, slot: Int) {
 fun ModelSetupViewModel.clearFallback(slot: Int) = clearFallback(ModelRole.Main, slot)
 
 /** 看图、轻量的固定选项:「用主模型」或(只有看图)「不用」。 */
-fun ModelSetupViewModel.choose(role: ModelRole, choice: RoleChoice) {
+fun ModelSetupViewModel.choose(role: ModelRole, choice: RoleChoice, onFailure: () -> Unit = {}) {
     scope.launch {
-        withContext(io) { store.choose(role, choice) }
+        val saved = withContext(io) { store.choose(role, choice) }
         sync()
+        if (!saved) onFailure()
     }
 }
 
 /** 把某个用途切到一个模型组;组不可用时不做。 */
-fun ModelSetupViewModel.chooseGroup(role: ModelRole, groupId: String) {
-    scope.launch {
-        withContext(io) { store.choose(role, RoleChoice.Group(groupId)) }
-        sync()
-    }
-}
+fun ModelSetupViewModel.chooseGroup(role: ModelRole, groupId: String, onFailure: () -> Unit = {}) =
+    choose(role, RoleChoice.Group(groupId), onFailure)
 
 /** 保存组(新建或替换同 id);成员配置不存在、或主模型组不满足全员支持工具时返回 false。 */
 suspend fun ModelSetupViewModel.saveGroup(group: ModelGroup): Boolean = withContext(io) { store.saveGroup(group) }
