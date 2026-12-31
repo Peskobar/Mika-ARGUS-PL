@@ -2,4 +2,5 @@
     <string name="chat_free_text_mode">Trò chuyện văn bản miễn phí</string>
     <string name="chat_free_text_unavailable">Mở cuộc trò chuyện thường không có tệp đính kèm hoặc trích dẫn. Chọn mô hình OpenRouter :free làm mô hình nhẹ hoặc tùy chỉnh cho trò chuyện. Không dùng mô hình trả phí.</string>
     <string name="chat_free_text_provider_failed">Chưa có phản hồi miễn phí. Mika không chuyển sang mô hình trả phí.</string>
+    <string name="chat_free_text_limits">OpenRouter :free có giới hạn riêng và không dùng Sol. Các tác vụ hiện có chạy riêng.</string>
 </resources>

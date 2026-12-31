@@ -2,4 +2,5 @@
     <string name="chat_free_text_mode">محادثة نصية مجانية</string>
     <string name="chat_free_text_unavailable">افتح محادثة عادية بلا مرفقات أو اقتباسات واختر نموذج OpenRouter :free بوصفه النموذج الخفيف أو المخصص للمحادثة. لم يُستخدم نموذج مدفوع بديل.</string>
     <string name="chat_free_text_provider_failed">الرد المجاني غير متاح حاليًا. لم تنتقل Mika إلى نموذج مدفوع.</string>
+    <string name="chat_free_text_limits">يستخدم OpenRouter :free حدوده الخاصة، لا Sol. تعمل المهام القائمة بصورة مستقلة.</string>
 </resources>

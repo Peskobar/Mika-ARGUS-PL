@@ -194,6 +194,9 @@ class ChatViewModel(
     internal val sending = ChatSendOps(this, session)
     internal val noting = ChatNoteOps(this, session)
     internal val desking: ChatDesk? = desk?.let { ChatDesk(this, session, it) }
+    private val _freeTextMode = MutableStateFlow(false)
+    internal val freeTextMode = _freeTextMode.asStateFlow()
+    internal fun setFreeTextMode(enabled: Boolean) { _freeTextMode.value = enabled }
 
     /** 接这条会话的前台;没接前台、或这是前台派出的子任务的对话时为 null(照旧直接对任务说,见 [ChatDesk.handles])。 */
     internal fun deskFor(conversationId: String?): ChatDesk? = desking?.takeIf { it.handles(conversationId) }
@@ -222,10 +225,13 @@ class ChatViewModel(
     val voice: StateFlow<com.wangzan101.mika.voice.VoicePlayback> get() = voicePlayback
 
     /** 有没有可用的声音模型;没有时不显示朗读入口。 */
-    val canSpeak: StateFlow<Boolean> get() = voiceReady
+    val canSpeak: StateFlow<Boolean> = combine(voiceReady, freeTextMode) { ready, free -> ready && !free }
+        .stateIn(scope, SharingStarted.Eagerly, voiceReady.value && !freeTextMode.value)
 
     fun speak(text: String) {
+        if (freeTextMode.value) return
         scope.launch {
+            if (freeTextMode.value) return@launch
             try {
                 speakText(text)
             } catch (e: CancellationException) {

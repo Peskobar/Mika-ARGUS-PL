@@ -306,7 +306,7 @@ class VoiceCallController(
                             DeskPrompt.user(spoken = true, persona = deps.persona()),
                             DeskTools.specs(DeskToolSet.User).map(LlmBrain::toolSpec),
                             language = null,
-                            prior = deps.turns(conversation),
+                            prior = com.wangzan101.mika.core.agent.DeskTurn.ordinaryModelHistory(deps.turns(conversation)),
                             background = deps.desks.background(conversation),
                             meter = deps.meter(conversation),
                         ).also { currentRealtime = it }
@@ -319,7 +319,8 @@ class VoiceCallController(
                     ?: throw VolcRealtimeException(VolcRealtimeException.Kind.AUTH)
                 // 实时模型没有每轮的背景附注:开场时把任务板和相关记忆放进说明(记忆按这条会话最近一句用户原话检索一次),
                 // 之后的变化由前台汇报念给它听。
-                val board = deps.desks.background(conversation).opening(deps.turns(conversation)).orEmpty().take(MAX_OPENING_BOARD_CHARS)
+                val prior = com.wangzan101.mika.core.agent.DeskTurn.ordinaryModelHistory(deps.turns(conversation))
+                val board = deps.desks.background(conversation).opening(prior).orEmpty().take(MAX_OPENING_BOARD_CHARS)
                 VolcRealtimeClient(endpoint = profile.endpoint).connect(
                     credentials,
                     VolcRealtimeConfig(

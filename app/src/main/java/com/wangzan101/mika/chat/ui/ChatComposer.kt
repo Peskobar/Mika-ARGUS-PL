@@ -203,6 +203,8 @@ internal fun Composer(
                     label = { Text(stringResource(R.string.chat_free_text_mode)) },
                     modifier = Modifier.testTag("chat-free-text"),
                 )
+                if (freeText) Text(stringResource(R.string.chat_free_text_limits),
+                    style = MikaType.Caption, color = c.ink2, modifier = Modifier.padding(bottom = 6.dp))
             }
             quote?.let { QuoteChip(it, onRemoveQuote, Modifier.padding(bottom = 6.dp)) }
             if (attachments.isNotEmpty()) PendingTray(attachments, onRemove, Modifier.padding(bottom = 2.dp))

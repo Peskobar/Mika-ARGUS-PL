@@ -2,4 +2,5 @@
     <string name="chat_free_text_mode">Ücretsiz metin sohbeti</string>
     <string name="chat_free_text_unavailable">Ek veya alıntı içermeyen normal bir sohbet açın. OpenRouter :free modelini sohbet için hafif veya özel model olarak seçin. Ücretli modele geçilmedi.</string>
     <string name="chat_free_text_provider_failed">Ücretsiz yanıt şu anda kullanılamıyor. Mika ücretli modele geçmedi.</string>
+    <string name="chat_free_text_limits">OpenRouter :free kendi sınırlarını kullanır, Sol kullanılmaz. Mevcut görevler ayrı çalışır.</string>
 </resources>

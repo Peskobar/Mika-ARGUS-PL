@@ -50,6 +50,15 @@ class ConversationTest {
         assertFalse(t, "not finished" in t)
     }
 
+    @Test fun contextNeverIncludesSavedFreeTextTranscripts() {
+        val privateFree = Turn("private free question", "private free reply", DeskTurn.FREE_TEXT_STATUS)
+        val ordinary = Turn("regular question", "regular reply", DeskTurn.STATUS)
+        assertNull(Conversation.context(listOf(privateFree)))
+        val context = text(listOf(ordinary, privateFree), maxTurns = 1).orEmpty()
+        assertTrue(context.contains("regular question"))
+        assertFalse(context.contains("private free"))
+    }
+
     @Test fun keptPageSaysWhetherItIsStillOpen() {
         val open = text(listOf(Turn("播放课程,挂着别关", "已开始播放", "succeeded", keptPage = "course.example.com")))
         assertTrue("kept the page on course.example.com running in the background" in open)

@@ -2,4 +2,5 @@
     <string name="chat_free_text_mode">무료 텍스트 채팅</string>
     <string name="chat_free_text_unavailable">첨부나 인용이 없는 일반 채팅을 열고 OpenRouter :free 모델을 채팅의 경량 또는 사용자 지정 모델로 선택하세요. 유료 모델로 전환하지 않았습니다.</string>
     <string name="chat_free_text_provider_failed">무료 응답을 지금 이용할 수 없습니다. Mika는 유료 모델로 전환하지 않았습니다.</string>
+    <string name="chat_free_text_limits">OpenRouter :free는 자체 한도를 사용하며 Sol을 사용하지 않습니다. 기존 작업은 별도로 실행됩니다.</string>
 </resources>

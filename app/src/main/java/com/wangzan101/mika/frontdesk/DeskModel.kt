@@ -5,9 +5,11 @@ import com.wangzan101.mika.core.model.ChatModel
 import com.wangzan101.mika.core.agent.FallbackChatModel
 import com.wangzan101.mika.core.model.ModelRole
 import com.wangzan101.mika.core.model.ModelSession
+import com.wangzan101.mika.core.model.usage.ModelCostConsent
 import com.wangzan101.mika.settings.ModelChoice
 import com.wangzan101.mika.settings.ProviderStore
 import com.wangzan101.mika.settings.RoleChoice
+import com.wangzan101.mika.settings.costTarget
 import com.wangzan101.mika.settings.fallbackChain
 import com.wangzan101.mika.settings.modelFor
 import com.wangzan101.mika.settings.modelForRoleConfig
@@ -31,7 +33,9 @@ fun deskModel(
 }
 
 /** Text only: exactly one explicit configuration, never a group, SameAsMain or a fallback. */
-internal fun freeTextDeskModel(context: Context, session: ModelSession): ChatModel? {
+internal data class FreeDeskModel(val client: ChatModel, val accountScope: ModelCostConsent.Target)
+
+internal fun freeTextDeskModel(context: Context, session: ModelSession): FreeDeskModel? {
     val selections = VoiceModelEnvironment.get(context).catalog.state.value.selections
     val store = ProviderStore.get(context)
     val id = when (selections.think) {
@@ -39,10 +43,14 @@ internal fun freeTextDeskModel(context: Context, session: ModelSession): ChatMod
         ThinkModel.Light -> (store.roles.value.light as? RoleChoice.Model)?.configId
         ThinkModel.Main -> null
     } ?: return null
-    // Deliberately use non-streaming complete: no protocol compatibility reposts.
-    val model = store.modelForRoleConfig(ModelRole.Light, id, session, roleEffort = null,
-        openRouterFreeText = true) ?: return null
-    return object : ChatModel by model {}
+    return synchronized(store) {
+        // This is local scope metadata, not a credential. Never persist or send it.
+        val accountScope = store.costTarget(id) ?: return@synchronized null
+        // Deliberately use non-streaming complete: no protocol compatibility reposts.
+        val model = store.modelForRoleConfig(ModelRole.Light, id, session, roleEffort = null,
+            openRouterFreeText = true) ?: return@synchronized null
+        FreeDeskModel(object : ChatModel by model {}, accountScope)
+    }
 }
 
 internal fun resolveDeskModel(

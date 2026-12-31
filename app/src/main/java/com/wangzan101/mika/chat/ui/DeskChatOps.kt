@@ -46,6 +46,9 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
+/** An in-memory identity of one explicit free model and credential revision. */
+data class ScopedFreeDeskBrain(val brain: DeskBrain, val accountScope: Any)
+
 /** 聊天页接前台要的三样东西,由 app 装配,测试换成假的。 */
 class DeskChatDeps(
     /** 这条会话常驻的前台;第一次要时会读会话记录,在 io 上调。 */
@@ -59,7 +62,7 @@ class DeskChatDeps(
     val brain: (conversationId: String, mainOverride: ModelChoice?) -> DeskBrain?,
     /** 给还没有标题、也还没存过一轮的会话按第一句话起标题(见 [com.wangzan101.mika.chat.ConversationTitler.ensure])。 */
     val title: suspend (conversationId: String, first: String) -> Unit = { _, _ -> },
-    val freeBrain: (conversationId: String) -> DeskBrain? = { null },
+    val freeBrain: (conversationId: String) -> ScopedFreeDeskBrain? = { null },
 )
 
 /**
@@ -163,6 +166,10 @@ internal class DeskChatOps(
 ) : DeskSurface {
     private val _ui = session._ui
     private val turns = Mutex()
+    // Guarded by turns. Older saved free/normal turns never get sent to a different
+    // account after a provider change, or after a process restart.
+    private var freeHistoryScope: Any? = null
+    private val freeHistory = ArrayDeque<Turn>()
     private var executor: DeskToolExecutor? = null
 
     /** 汇报一轮用的执行器:不认任何原话(见 [DeskWords.None])。 */
@@ -212,17 +219,17 @@ internal class DeskChatOps(
      * 没配模型时不发,界面上拦下并引导去模型设置,返回 false。
      */
     fun send(text: String, freeText: Boolean = false): Boolean {
-        val brain = if (freeText) deps.freeBrain(conversationId)
-            else deps.brain(conversationId, vm.effectiveMainModelChoice(conversationId))
+        val free = if (freeText) deps.freeBrain(conversationId) else null
+        val brain = if (freeText) free?.brain else deps.brain(conversationId, vm.effectiveMainModelChoice(conversationId))
         if (brain == null) {
             if (!freeText) _ui.update { it.copy(blocked = listOf(Problem.NoModel)) }
             return false
         }
-        remember(text)
         if (freeText) {
             // The chat list already uses the first text as its local title fallback.
             named = true
         } else {
+            remember(text)
             vm.flushPendingMainModel(conversationId)
             name(text)
         }
@@ -243,7 +250,7 @@ internal class DeskChatOps(
                         // 模型仍在原来的可取消上下文里运行。
                         withContext(replyContext) {
                             answering = true
-                            answer(brain, text, runId, startedAt, freeText)
+                            answer(brain, text, runId, startedAt, free?.accountScope)
                         }
                     } catch (e: CancellationException) {
                         if (!answering) {
@@ -348,10 +355,12 @@ internal class DeskChatOps(
 
     /** 没办成、取消了由前台说一句;停止时说出一部分就写下并调 [kept]。 */
     private suspend fun notice(report: DeskReport, kept: () -> Unit): Boolean {
-        val brain = deps.brain(conversationId, vm.effectiveMainModelChoice(conversationId)) ?: return false
         return turns.withLock {
             if (!page.showing(conversationId)) return@withLock false
             val taskId = report.event.taskId
+            fun localRow() = DeskNotifier.rowText(report).orEmpty()
+            if (vm.freeTextMode.value) return@withLock result(taskId, localRow())
+            val brain = deps.brain(conversationId, vm.effectiveMainModelChoice(conversationId)) ?: return@withLock false
             val runId = newRunId()
             val startedAt = vm.clock()
             _ui.update {
@@ -363,9 +372,21 @@ internal class DeskChatOps(
             val tasks = mutableListOf(taskId)
             try {
                 prepare(brain)
-                withContext(vm.store.meter(conversationId)) {
-                    brain.notice(noticeText(report), context(runId, reply, tasks, executor(DeskWords.None)))
+                val exec = executor(DeskWords.None)
+                // A report may have waited while the user switched to free text.
+                if (vm.freeTextMode.value) {
+                    remove(runId)
+                    return@withLock result(taskId, localRow())
                 }
+                withContext(vm.store.meter(conversationId)) {
+                    if (vm.freeTextMode.value) {
+                        remove(runId)
+                        result(taskId, localRow())
+                    } else {
+                        brain.notice(noticeText(report), context(runId, reply, tasks, exec))
+                        null
+                    }
+                }?.let { return@withLock it }
             } catch (e: CancellationException) {
                 val text = reply.toString()
                 if (e is Stopped && text.isNotBlank()) {
@@ -410,12 +431,19 @@ internal class DeskChatOps(
         return true
     }
 
-    private suspend fun answer(brain: DeskBrain, text: String, runId: String, startedAt: Long, freeText: Boolean) {
+    private suspend fun answer(brain: DeskBrain, text: String, runId: String, startedAt: Long, freeScope: Any?) {
+        val freeText = freeScope != null
         val reply = StringBuilder()
         val tasks = mutableListOf<String>()
         var failure: String? = null
         try {
-            prepare(brain, freeText)
+            if (freeText) {
+                if (freeHistoryScope != freeScope) {
+                    freeHistoryScope = freeScope
+                    freeHistory.clear()
+                }
+                brain.seed(freeHistory.toList())
+            } else prepare(brain)
             current = UserWords.saidToDesk(text).ifBlank { null }
             withContext(vm.store.meter(conversationId)) {
                 brain.reply(text, context(runId, reply, tasks, if (freeText) null else executor(words)))
@@ -438,7 +466,12 @@ internal class DeskChatOps(
         update(runId) {
             it.copy(deskReply = spoken, status = failure?.let(ExchangeStatus::Failed) ?: ExchangeStatus.Done(spoken, null))
         }
-        persist(Turn(text, spoken, turnStatus(freeText), note = failure, runId = runId, atMs = startedAt, deskTasks = tasks))
+        val turn = Turn(text, spoken, turnStatus(freeText), note = failure, runId = runId, atMs = startedAt, deskTasks = tasks)
+        persist(turn)
+        if (freeText && failure == null && spoken.isNotBlank()) {
+            while (freeHistory.size >= 20) freeHistory.removeFirst()
+            freeHistory.addLast(turn)
+        }
     }
 
     private fun context(runId: String, reply: StringBuilder, tasks: MutableList<String>, exec: DeskToolExecutor?) = object : ReplyContext {
@@ -467,15 +500,12 @@ internal class DeskChatOps(
      */
     private fun turnStatus(freeText: Boolean) = if (freeText) DeskTurn.FREE_TEXT_STATUS else DeskTurn.STATUS
 
-    private suspend fun prepare(brain: DeskBrain, freeText: Boolean = false) {
-        val prior = withContext(vm.io) { runCatching { vm.store.turns(conversationId) }.getOrDefault(emptyList()) }
-        if (freeText) {
-            // Switching providers must not export older regular/voice/task history.
-            brain.seed(prior.filter { it.status == DeskTurn.FREE_TEXT_STATUS && it.note == null })
-        } else {
-            said.addAllAbsent(prior.map { UserWords.saidToDesk(it.userText) }.filter { it.isNotBlank() })
-            brain.seed(prior)
+    private suspend fun prepare(brain: DeskBrain) {
+        val prior = withContext(vm.io) {
+            DeskTurn.ordinaryModelHistory(runCatching { vm.store.turns(conversationId) }.getOrDefault(emptyList()))
         }
+        said.addAllAbsent(prior.map { UserWords.saidToDesk(it.userText) }.filter { it.isNotBlank() })
+        brain.seed(prior)
     }
 
     /** 和前台共用账本的工具执行器:[check] 是用户开口的一轮用的 [words],或汇报一轮用的 [DeskWords.None];各建一次。 */

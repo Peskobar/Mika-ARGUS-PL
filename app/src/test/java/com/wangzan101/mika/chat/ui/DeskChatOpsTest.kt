@@ -14,6 +14,7 @@ import com.wangzan101.mika.core.agent.QuoteMessage
 import com.wangzan101.mika.core.agent.TaskState
 import com.wangzan101.mika.core.agent.Turn
 import com.wangzan101.mika.core.frontdesk.DeskBrain
+import com.wangzan101.mika.core.frontdesk.DeskEvent
 import com.wangzan101.mika.core.frontdesk.DeskLedger
 import com.wangzan101.mika.core.frontdesk.DeskReport
 import com.wangzan101.mika.core.frontdesk.DeskSink
@@ -156,7 +157,7 @@ class DeskChatOpsTest {
         importAttachments: suspend (String, List<String>) -> ImportResult = { _, _ -> ImportResult(emptyList(), emptyList()) },
         branchWorkspace: BranchWorkspace? = null,
         title: suspend (String, String) -> Unit = { _, _ -> },
-        freeBrain: (String) -> DeskBrain? = { null },
+        freeBrain: (String) -> ScopedFreeDeskBrain? = { null },
         io: CoroutineContext = StandardTestDispatcher(testScheduler),
         mainModels: MainModelCatalog? = null,
         sharedDrafts: SharedDraftStore? = null,
@@ -203,7 +204,7 @@ class DeskChatOpsTest {
         var titleCalls = 0
         val brain = ScriptBrain({ prompt, reply -> reply.say("Reply: $prompt") })
         val h = harness(null, brains = { paidCalls++; error("Paid model was selected") },
-            title = { _, _ -> titleCalls++ }, freeBrain = { brain })
+            title = { _, _ -> titleCalls++ }, freeBrain = { ScopedFreeDeskBrain(brain, "key1") })
         h.vm.input("Hej")
         assertTrue(h.vm.sendFreeText("Hej"))
         runCurrent()
@@ -223,7 +224,7 @@ class DeskChatOpsTest {
         val denied = ScriptBrain({ _, _ -> throw com.wangzan101.mika.core.model.ModelError.RateLimited(null) })
         var free: DeskBrain? = denied
         val h = harness(null, brains = { paidCalls++; error("Paid model was selected") },
-            title = { _, _ -> titleCalls++ }, freeBrain = { free })
+            title = { _, _ -> titleCalls++ }, freeBrain = { free?.let { ScopedFreeDeskBrain(it, "key1") } })
         assertTrue(h.vm.sendFreeText("Hej"))
         runCurrent()
         assertTrue(h.vm.ui.value.exchanges.single().status is ExchangeStatus.Failed)
@@ -241,17 +242,46 @@ class DeskChatOpsTest {
         val brain = ScriptBrain({ prompt, ctx ->
             ctx.callTool(DeskTools.DISPATCH, dispatch(prompt, "Unexpected"))
         })
-        val h = harness(null, freeBrain = { brain })
+        val h = harness(null, freeBrain = { ScopedFreeDeskBrain(brain, "key1") })
         h.store.append("c", Turn("Regular private context", "Private reply", DeskTurn.STATUS))
         h.store.append("c", Turn("Free context", "Free reply", DeskTurn.FREE_TEXT_STATUS))
         h.vm.openConversation("c")
         runCurrent()
         assertTrue(h.vm.sendFreeText("Do it"))
         runCurrent()
-        assertEquals(listOf("Free context"), brain.seeded.single().map(Turn::userText))
+        assertTrue(brain.seeded.single().isEmpty()) // Saved text from a previous process stays local.
         assertTrue(h.vm.ui.value.exchanges.last().status is ExchangeStatus.Failed)
         assertTrue(h.port.dispatched.isEmpty())
         assertTrue(calls.isEmpty())
+    }
+
+    @Test fun freeTextHistoryOnlyFollowsTheSameInMemoryAccountScope() = runTest {
+        val brain = ScriptBrain({ prompt, reply -> reply.say("Reply: $prompt") })
+        var scope = "provider-1:key-revision-1"
+        val h = harness(null, freeBrain = { ScopedFreeDeskBrain(brain, scope) })
+        assertTrue(h.vm.sendFreeText("private first turn"))
+        runCurrent()
+        assertTrue(h.vm.sendFreeText("second turn"))
+        runCurrent()
+        assertEquals(listOf("private first turn"), brain.seeded[1].map(Turn::userText))
+        scope = "provider-1:key-revision-2"
+        assertTrue(h.vm.sendFreeText("new account"))
+        runCurrent()
+        assertTrue(brain.seeded[2].isEmpty())
+    }
+
+    @Test fun failedBackgroundTaskIsReportedLocallyWithFreeTextModeActive() = runTest {
+        var paidCalls = 0
+        val h = harness(null, brains = { paidCalls++; error("Paid notice was selected") })
+        h.vm.openConversation("c")
+        h.vm.pageShown(true)
+        h.vm.setFreeTextMode(true)
+        runCurrent()
+        val report = DeskReport(DeskEvent.Failed("old-task", "failure"), "Another task")
+        assertTrue(checkNotNull(h.vm.deskFor("c")).line("c").deliver(report))
+        assertEquals(0, paidCalls)
+        assertEquals(listOf("old-task"), h.vm.ui.value.exchanges.single().deskTasks)
+        assertEquals(DeskTurn.REPORT_STATUS, h.store.turns("c").single().status)
     }
 
     @Test fun sendStreamsDeskReplyAndPersistsTurn() = runTest {

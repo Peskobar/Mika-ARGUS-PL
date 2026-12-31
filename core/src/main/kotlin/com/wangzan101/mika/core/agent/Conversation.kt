@@ -76,7 +76,7 @@ object Conversation {
      * 只剩一轮还超长时各字段分别截断(用户原话和结局都留一段),仍超长再整段截断。没有轮次返回 null。
      */
     fun context(turns: List<Turn>, maxTurns: Int = 5, maxTokens: Int = 2_500): Message? {
-        var recent = turns.takeLast(maxTurns.coerceAtLeast(0))
+        var recent = DeskTurn.ordinaryModelHistory(turns).takeLast(maxTurns.coerceAtLeast(0))
         if (recent.isEmpty()) return null
         val header = "$HEADER\n"
         fun render(ts: List<Turn>, clip: Int) = ts.mapIndexed { i, t -> line(i + 1, t, clip) }.joinToString("\n")

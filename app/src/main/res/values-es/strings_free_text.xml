@@ -2,4 +2,5 @@
     <string name="chat_free_text_mode">Chat de texto gratuito</string>
     <string name="chat_free_text_unavailable">Abre un chat normal sin adjuntos ni citas. Elige un modelo OpenRouter :free como modelo ligero o personalizado del chat. No se usó ningún modelo de pago.</string>
     <string name="chat_free_text_provider_failed">La respuesta gratuita no está disponible. Mika no cambió a un modelo de pago.</string>
+    <string name="chat_free_text_limits">OpenRouter :free usa sus propios límites, no Sol. Las tareas existentes siguen por separado.</string>
 </resources>

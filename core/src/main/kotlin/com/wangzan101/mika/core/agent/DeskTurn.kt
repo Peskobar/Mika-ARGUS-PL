@@ -14,6 +14,9 @@ object DeskTurn {
     /** 聊天页前台那一轮的 [Turn.runId] 前缀:只用来认这一轮(界面上的和存下的对上),没有对应的运行记录。 */
     const val RUN_PREFIX = "desk:"
 
+    /** Free text is displayed locally but is not implicit context for other models. */
+    fun ordinaryModelHistory(turns: List<Turn>): List<Turn> = turns.filter { it.status != FREE_TEXT_STATUS }
+
     fun isDesk(t: Turn): Boolean = t.status == STATUS || t.status == FREE_TEXT_STATUS || t.status == REPORT_STATUS
 
     /** 前台这一轮没回出来、也没派成时记下的原因([Turn.note]);正常回了话的为 null。 */

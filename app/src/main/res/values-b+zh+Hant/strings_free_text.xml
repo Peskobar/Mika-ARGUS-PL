@@ -2,4 +2,5 @@
     <string name="chat_free_text_mode">免費文字聊天</string>
     <string name="chat_free_text_unavailable">請開啟沒有附件或引用的一般聊天，並將 OpenRouter :free 模型設為前台的輕量或自訂模型。未使用付費備用模型。</string>
     <string name="chat_free_text_provider_failed">暫時無法取得免費回覆，Mika 未切換到付費模型。</string>
+    <string name="chat_free_text_limits">OpenRouter :free 使用自己的額度，不使用 Sol。現有任務獨立執行。</string>
 </resources>

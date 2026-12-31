@@ -2,4 +2,5 @@
     <string name="chat_free_text_mode">Obrolan teks gratis</string>
     <string name="chat_free_text_unavailable">Buka obrolan biasa tanpa lampiran atau kutipan. Pilih model OpenRouter :free sebagai model ringan atau khusus untuk obrolan. Tidak ada model berbayar yang digunakan.</string>
     <string name="chat_free_text_provider_failed">Balasan gratis sedang tidak tersedia. Mika tidak beralih ke model berbayar.</string>
+    <string name="chat_free_text_limits">OpenRouter :free memakai batasnya sendiri, bukan Sol. Tugas yang sudah berjalan tetap terpisah.</string>
 </resources>

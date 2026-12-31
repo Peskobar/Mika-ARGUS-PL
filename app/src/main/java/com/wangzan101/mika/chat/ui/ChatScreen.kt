@@ -167,7 +167,7 @@ fun ChatScreen(
     }
     val recommendedTasks by recommendedTasksFlow.collectAsState()
     val ui by vm.ui.collectAsState()
-    var freeText by rememberSaveable { mutableStateOf(false) }
+    val freeText by vm.freeTextMode.collectAsState()
     val projects by vm.projects.collectAsState()
     val currentProject = remember(projects, ui.projectId) { ui.projectId?.let { pid -> projects.firstOrNull { it.id == pid } } }
     var deviceBrowserConversation by remember { mutableStateOf<String?>(null) }
@@ -558,7 +558,7 @@ fun ChatScreen(
                 }
             },
             freeText = freeText,
-            onToggleFreeText = { freeText = !freeText },
+            onToggleFreeText = { vm.setFreeTextMode(!freeText) },
             onStop = vm::stopAll,
             working = ui.deskTasks.any { it.inProgress } || ui.exchanges.any { it.deskReply != null && it.status == ExchangeStatus.Working },
             queued = if (freeText) emptyList() else ui.queued,

@@ -680,11 +680,14 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
                 freeBrain = { id ->
                     com.wangzan101.mika.frontdesk.freeTextDeskModel(app,
                         com.wangzan101.mika.core.model.ModelSession.of(id))?.let { model ->
-                        com.wangzan101.mika.core.frontdesk.LlmBrain(
-                            model,
-                            "You are Mika in text-only chat. Answer in the user's language. You cannot start tasks or use tools.",
-                            tools = emptyList(),
-                            maxToolRounds = 1,
+                        com.wangzan101.mika.chat.ui.ScopedFreeDeskBrain(
+                            com.wangzan101.mika.core.frontdesk.LlmBrain(
+                                model.client,
+                                "You are Mika in text-only chat. Answer in the user's language. You cannot start tasks or use tools.",
+                                tools = emptyList(),
+                                maxToolRounds = 1,
+                            ),
+                            model.accountScope,
                         )
                     }
                 },
