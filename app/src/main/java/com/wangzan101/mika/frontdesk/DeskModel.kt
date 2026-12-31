@@ -7,6 +7,7 @@ import com.wangzan101.mika.core.model.ModelRole
 import com.wangzan101.mika.core.model.ModelSession
 import com.wangzan101.mika.settings.ModelChoice
 import com.wangzan101.mika.settings.ProviderStore
+import com.wangzan101.mika.settings.RoleChoice
 import com.wangzan101.mika.settings.fallbackChain
 import com.wangzan101.mika.settings.modelFor
 import com.wangzan101.mika.settings.modelForRoleConfig
@@ -27,6 +28,21 @@ fun deskModel(
     val selections = VoiceModelEnvironment.get(context).catalog.state.value.selections
     val store = ProviderStore.get(context)
     return resolveDeskModel(store, selections, session, mainOverride, mainEffort)
+}
+
+/** Text only: exactly one explicit configuration, never a group, SameAsMain or a fallback. */
+internal fun freeTextDeskModel(context: Context, session: ModelSession): ChatModel? {
+    val selections = VoiceModelEnvironment.get(context).catalog.state.value.selections
+    val store = ProviderStore.get(context)
+    val id = when (selections.think) {
+        ThinkModel.Own -> selections.thinkOwnConfigId
+        ThinkModel.Light -> (store.roles.value.light as? RoleChoice.Model)?.configId
+        ThinkModel.Main -> null
+    } ?: return null
+    // Deliberately use non-streaming complete: no protocol compatibility reposts.
+    val model = store.modelForRoleConfig(ModelRole.Light, id, session, roleEffort = null,
+        openRouterFreeText = true) ?: return null
+    return object : ChatModel by model {}
 }
 
 internal fun resolveDeskModel(

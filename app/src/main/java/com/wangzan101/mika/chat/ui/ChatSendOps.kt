@@ -77,6 +77,27 @@ internal class ChatSendOps(private val vm: ChatViewModel, private val session: C
         return routed != Routed.NotSent
     }
 
+    /** Separate entry: never route a free text send into a call, attachment or existing task. */
+    fun sendFreeText(text: String): Boolean {
+        if (paused()) {
+            vm.onPausedBlocked()
+            return false
+        }
+        if (teaching()) {
+            onTeachingBlocked()
+            return false
+        }
+        val ui = _ui.value
+        if (text.isBlank() || ui.importing || ui.attachments.isNotEmpty() || ui.composer != ComposerMode.Idle) return false
+        val desk = vm.deskFor(ui.conversationId) ?: return false
+        val id = ui.conversationId ?: store.newConversation()
+        // Quotes can point at content sent to a different provider. Never send them implicitly.
+        if (ui.quote != null || !desk.line(id).send(text.trim(), freeText = true)) return false
+        claim(id)
+        clearSent(ui, text)
+        return true
+    }
+
     private enum class Routed { NotSent, Sent, Importing }
 
     private fun withConversationMainModel(check: Prerequisites.Check): Prerequisites.Check {

@@ -1,0 +1,5 @@
+<resources>
+    <string name="chat_free_text_mode">Conversa de texto grátis</string>
+    <string name="chat_free_text_unavailable">Abra uma conversa normal sem anexos ou citações. Escolha um modelo OpenRouter :free como modelo leve ou personalizado da conversa. Nenhum modelo pago foi usado.</string>
+    <string name="chat_free_text_provider_failed">A resposta gratuita está indisponível. Mika não mudou para um modelo pago.</string>
+</resources>

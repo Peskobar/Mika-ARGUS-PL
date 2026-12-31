@@ -9,6 +9,7 @@ import com.wangzan101.mika.core.model.KeyPoolManager
 import com.wangzan101.mika.core.model.BearerToken
 import com.wangzan101.mika.core.model.ChatModel
 import com.wangzan101.mika.core.model.ClientHeaders
+import com.wangzan101.mika.core.model.FreeTextRoute
 import com.wangzan101.mika.core.model.GeminiModel
 import com.wangzan101.mika.core.model.ModelEndpoint
 import com.wangzan101.mika.core.model.ModelError
@@ -153,11 +154,19 @@ fun ProviderStore.modelForRoleConfig(
     configId: String,
     session: ModelSession = ModelSession.fresh(),
     roleEffort: String? = _roles.value.reasoningEffort(role),
+    openRouterFreeText: Boolean = false,
 ): ChatModel? {
     val raw = configById(configId) ?: return null
     if (!raw.canUseForChat() && configId !in _roles.value.referenced) return null
     val p = provider(raw.providerId)
     val listed = listedOf(raw)
+    if (openRouterFreeText) {
+        val (kind, base) = adapterFor(raw, listed?.endpoint)
+        if (p?.kind != ProviderConfig.Kind.OpenAiCompat || raw.kind != ProviderConfig.Kind.OpenAiCompat ||
+            kind != ProviderConfig.Kind.OpenAiCompat || !FreeTextRoute.allows(p.baseUrl, raw.model) ||
+            !FreeTextRoute.allows(base, raw.model) || providerKeys(p.id).singleOrNull().isNullOrBlank()
+        ) return null
+    }
     val source = usageSource(raw, listed?.endpoint, UsagePurpose.of(role))
     val settings = p?.contextSettings?.get(raw.model)
     val adjusted = asRole(raw, role)
@@ -173,6 +182,7 @@ fun ProviderStore.modelForRoleConfig(
         headers(p?.sessionHeader, session), reasoningEffort = effort, thinkingTypes = listed?.thinkingTypes,
         readTimeoutSeconds = settings?.readTimeoutSeconds,
         serviceTier = p?.requestedServiceTier(raw.model, listed?.endpoint),
+        openRouterFreeText = openRouterFreeText,
     ))
     return model.metered(source, usage,
         beforeHttpAttempt = { actualSource, _ -> checkModelCost(costTarget); checkDailyBudget(actualSource) },
@@ -263,7 +273,9 @@ internal fun ProviderStore.buildModel(cfg: ProviderConfig, apiKey: String?, endp
     val baseUrl = if (cfg.kind == ProviderConfig.Kind.Xai) {
         provider(cfg.providerId)?.baseUrl?.takeIf { it.isNotBlank() } ?: adapterBase
     } else adapterBase
-    val defaultHttp = costGuardedHttp(http, setup.costTarget)
+    val costHttp = costGuardedHttp(http, setup.costTarget)
+    val defaultHttp = if (setup.openRouterFreeText) costHttp.newBuilder()
+        .followRedirects(false).followSslRedirects(false).retryOnConnectionFailure(false).build() else costHttp
     val http = setup.readTimeoutSeconds
         ?.takeIf { it in MODEL_READ_TIMEOUT_SECONDS }
         ?.let { seconds -> defaultHttp.newBuilder().readTimeout(seconds.toLong(), TimeUnit.SECONDS).build() }
@@ -273,10 +285,11 @@ internal fun ProviderStore.buildModel(cfg: ProviderConfig, apiKey: String?, endp
             OpenAiCompatModel(
                 baseUrl, apiKey, cfg.model, cfg.capabilities, http, endpoint?.reasoningField, setup.headers,
                 reasoningEffort = setup.reasoningEffort,
-                keySupplier = { activeApiKey(cfg.providerId) },
-                onKeyRejected = { key, retryMs, status ->
+                keySupplier = if (setup.openRouterFreeText) null else ({ activeApiKey(cfg.providerId) }),
+                onKeyRejected = if (setup.openRouterFreeText) null else ({ key, retryMs, status ->
                     KeyPoolManager.shared.markRejected(cfg.providerId, key, status, retryMs)
-                }
+                }),
+                openRouterFreeText = setup.openRouterFreeText,
             )
         ProviderConfig.Kind.Anthropic -> AnthropicModel(
             baseUrl, apiKey.orEmpty(), cfg.model, cfg.capabilities, http,

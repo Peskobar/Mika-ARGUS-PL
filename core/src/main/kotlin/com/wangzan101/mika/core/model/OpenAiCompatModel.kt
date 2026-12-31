@@ -44,6 +44,7 @@ class OpenAiCompatModel(
     private val keySupplier: (() -> String?)? = null,
     /** 密钥被上游拒绝(429/401/403)时带上 HTTP 状态码回调;接线处按状态决定冷却(429)还是标耗尽(401/403)。 */
     private val onKeyRejected: ((key: String, retryAfterMs: Long?, status: Int) -> Unit)? = null,
+    private val openRouterFreeText: Boolean = false,
 ) : StreamingChatModel {
     override val name: String get() = model
     private val endpoint = baseUrl.trimEnd('/') + "/chat/completions"
@@ -101,8 +102,19 @@ class OpenAiCompatModel(
     }
 
     private suspend fun request(system: String, messages: List<Message>, tools: List<ToolSpec>, stream: Boolean, includeUsage: Boolean = true, key: String? = resolveKey()): Request {
+        if (openRouterFreeText) {
+            require(FreeTextRoute.allows(base = endpoint.removeSuffix("/chat/completions"), model = model))
+            require(key?.isNotBlank() == true && tools.isEmpty() &&
+                messages.all { it.role in listOf(Role.User, Role.Assistant) && it.parts.all { p -> p is Part.Text } })
+        }
         val payload = buildJsonObject {
             put("model", model)
+            if (openRouterFreeText) putJsonObject("provider") {
+                put("allow_fallbacks", false)
+                putJsonObject("max_price") {
+                    for (field in listOf("prompt", "completion", "request", "image")) put(field, 0)
+                }
+            }
             reasoningEffort?.let { put("reasoning_effort", it) }
             // 思考只在带工具的请求里回传(工具调用一步接一步时要接着想);不带工具的旁路调用不需要
             val replayReasoning = tools.isNotEmpty()

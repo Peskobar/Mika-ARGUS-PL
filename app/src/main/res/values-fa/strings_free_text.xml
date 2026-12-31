@@ -1,0 +1,5 @@
+<resources>
+    <string name="chat_free_text_mode">گفتگوی متنی رایگان</string>
+    <string name="chat_free_text_unavailable">گفتگوی عادی بدون پیوست یا نقل‌قول باز کنید. مدل OpenRouter :free را به‌عنوان مدل سبک یا سفارشی گفتگو انتخاب کنید. از مدل پولی جایگزین استفاده نشد.</string>
+    <string name="chat_free_text_provider_failed">پاسخ رایگان فعلاً در دسترس نیست. Mika به مدل پولی تغییر نکرد.</string>
+</resources>

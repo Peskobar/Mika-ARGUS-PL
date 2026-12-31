@@ -1,0 +1,5 @@
+<resources>
+    <string name="chat_free_text_mode">無料テキストチャット</string>
+    <string name="chat_free_text_unavailable">添付や引用のない通常のチャットを開き、OpenRouter :free モデルをチャットの軽量モデルまたはカスタムモデルとして選択してください。有料モデルには切り替えていません。</string>
+    <string name="chat_free_text_provider_failed">無料の応答は現在利用できません。Mika は有料モデルに切り替えていません。</string>
+</resources>

@@ -8,13 +8,14 @@ package com.wangzan101.mika.core.agent
  */
 object DeskTurn {
     const val STATUS = "desk"
+    const val FREE_TEXT_STATUS = "desk_free_text"
     const val REPORT_STATUS = "desk_report"
 
     /** 聊天页前台那一轮的 [Turn.runId] 前缀:只用来认这一轮(界面上的和存下的对上),没有对应的运行记录。 */
     const val RUN_PREFIX = "desk:"
 
-    fun isDesk(t: Turn): Boolean = t.status == STATUS || t.status == REPORT_STATUS
+    fun isDesk(t: Turn): Boolean = t.status == STATUS || t.status == FREE_TEXT_STATUS || t.status == REPORT_STATUS
 
     /** 前台这一轮没回出来、也没派成时记下的原因([Turn.note]);正常回了话的为 null。 */
-    fun failure(t: Turn): String? = t.note?.takeIf { t.status == STATUS }
+    fun failure(t: Turn): String? = t.note?.takeIf { t.status == STATUS || t.status == FREE_TEXT_STATUS }
 }

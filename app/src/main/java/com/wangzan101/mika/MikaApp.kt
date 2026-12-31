@@ -677,6 +677,17 @@ class MikaApp : Application(), WebOwner, SandboxOwner, TaskEnvironment.Owner, Ph
                         )
                     }
                 },
+                freeBrain = { id ->
+                    com.wangzan101.mika.frontdesk.freeTextDeskModel(app,
+                        com.wangzan101.mika.core.model.ModelSession.of(id))?.let { model ->
+                        com.wangzan101.mika.core.frontdesk.LlmBrain(
+                            model,
+                            "You are Mika in text-only chat. Answer in the user's language. You cannot start tasks or use tools.",
+                            tools = emptyList(),
+                            maxToolRounds = 1,
+                        )
+                    }
+                },
                 // 前台接的新对话不经任务那边起标题,这里按第一句话起一次;轻量模型在前,主模型兜底,用量记在这条对话上
                 title = { id, first ->
                     kotlinx.coroutines.withContext(conversations.meter(id)) {

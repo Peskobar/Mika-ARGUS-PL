@@ -133,7 +133,7 @@ class ExportDocumentBuilder(
 
     private fun outcomeOf(turn: ExportTurnRecord, content: ExportContent): AnswerOutcome = when (turn.status) {
         // 前台回的话、前台的汇报都是正常的回话
-        "succeeded", DeskTurn.STATUS, DeskTurn.REPORT_STATUS -> AnswerOutcome.Succeeded
+        "succeeded", DeskTurn.STATUS, DeskTurn.FREE_TEXT_STATUS, DeskTurn.REPORT_STATUS -> AnswerOutcome.Succeeded
         "unverified" -> AnswerOutcome.Unverified(
             turn.note?.let { redact(it, content) },
             turn.unconfirmed.map { redact(it, content) },

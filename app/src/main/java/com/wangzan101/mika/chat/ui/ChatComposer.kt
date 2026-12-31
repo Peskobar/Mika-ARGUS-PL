@@ -142,6 +142,8 @@ internal fun Composer(
     onTaskDetail: (String) -> Unit = {},
     /** 进度条里等手机座位的那一行:跳到占着手机的对话。 */
     onTaskJump: (String) -> Unit = {},
+    freeText: Boolean = false,
+    onToggleFreeText: (() -> Unit)? = null,
 ) {
     val c = MikaTheme.colors
     var fieldFocused by remember { mutableStateOf(false) }
@@ -194,6 +196,14 @@ internal fun Composer(
                 queued, active = mode != ComposerMode.Idle,
                 onEdit = onEditQueued, onCancel = onCancelQueued, onStartNow = onStartQueued, onActions = onQueueActions,
             )
+            if (onToggleFreeText != null) {
+                androidx.compose.material3.FilterChip(
+                    selected = freeText,
+                    onClick = onToggleFreeText,
+                    label = { Text(stringResource(R.string.chat_free_text_mode)) },
+                    modifier = Modifier.testTag("chat-free-text"),
+                )
+            }
             quote?.let { QuoteChip(it, onRemoveQuote, Modifier.padding(bottom = 6.dp)) }
             if (attachments.isNotEmpty()) PendingTray(attachments, onRemove, Modifier.padding(bottom = 2.dp))
             if (importing || rejected.isNotEmpty() || overLimit > 0) {

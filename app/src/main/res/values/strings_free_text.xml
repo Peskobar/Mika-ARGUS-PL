@@ -1,0 +1,5 @@
+<resources>
+    <string name="chat_free_text_mode">Free text only</string>
+    <string name="chat_free_text_unavailable">Use a regular chat with no attachments or quotes. Set an OpenRouter :free model as the Front Desk Light or Own model. No paid fallback was used.</string>
+    <string name="chat_free_text_provider_failed">Free text is unavailable right now. Mika did not use a paid fallback.</string>
+</resources>

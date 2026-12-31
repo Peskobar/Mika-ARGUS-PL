@@ -1,0 +1,5 @@
+<resources>
+    <string name="chat_free_text_mode">Бесплатный текстовый чат</string>
+    <string name="chat_free_text_unavailable">Откройте обычный чат без вложений и цитат. Выберите модель OpenRouter :free как лёгкую или пользовательскую модель чата. Платная модель не использовалась.</string>
+    <string name="chat_free_text_provider_failed">Бесплатный ответ пока недоступен. Mika не переключилась на платную модель.</string>
+</resources>

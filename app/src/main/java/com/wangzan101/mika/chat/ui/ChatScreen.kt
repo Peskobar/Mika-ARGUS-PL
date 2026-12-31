@@ -167,6 +167,7 @@ fun ChatScreen(
     }
     val recommendedTasks by recommendedTasksFlow.collectAsState()
     val ui by vm.ui.collectAsState()
+    var freeText by rememberSaveable { mutableStateOf(false) }
     val projects by vm.projects.collectAsState()
     val currentProject = remember(projects, ui.projectId) { ui.projectId?.let { pid -> projects.firstOrNull { it.id == pid } } }
     var deviceBrowserConversation by remember { mutableStateOf<String?>(null) }
@@ -252,7 +253,7 @@ fun ChatScreen(
     val sendTask: (RecommendedTask) -> Unit = { task ->
         val now = vm.ui.value
         val clean = now.input.isEmpty() && now.attachments.isEmpty() && now.quote == null
-        if (!clean || !vm.send(task.prompt, check)) pickTask(task)
+        if (freeText || !clean || !vm.send(task.prompt, check)) pickTask(task)
     }
     var retryFailures by remember { mutableStateOf<Pair<String, String>?>(null) }
     var voiceHolding by remember { mutableStateOf(false) }
@@ -455,7 +456,8 @@ fun ChatScreen(
                         joinedBelow = replyJoinsAbove(ui.exchanges, i + 1, calls),
                         recover = { resume ->
                             val label = if (resume) R.string.chat_resume_request else R.string.chat_restart_request
-                            vm.send(context.getString(label, ex.goal), check)
+                            val prompt = context.getString(label, ex.goal)
+                            if (freeText) fillDraft(prompt) else vm.send(prompt, check)
                         },
                     )
                     // 「去设置」挂在发现手机没就绪的那一轮后面;配不上具体轮次时(下面)照旧挂在最后
@@ -507,7 +509,7 @@ fun ChatScreen(
                     GlassSurface(backdrop = backdrop, modifier = Modifier.align(Alignment.CenterEnd), shape = TopBarShape) {
                         Row(Modifier.padding(horizontal = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                             // 语音通话是整段对话的事,入口放顶栏,不挤在输入框里
-                            if (onVoiceCall != null) {
+                            if (onVoiceCall != null && !freeText) {
                                 TopBarIcon(MikaIcons.Handset, stringResource(R.string.voicecall_menu), "chat-call", onClick = onVoiceCall)
                             }
                             ChatMoreMenu(
@@ -549,23 +551,30 @@ fun ChatScreen(
             onText = vm::input,
             mode = ui.composer,
             hasHistory = ui.exchanges.isNotEmpty(),
-            onSend = { vm.send(input, check) },
+            onSend = {
+                if (!freeText) vm.send(input, check)
+                else if (input.isNotBlank() && !vm.sendFreeText(input)) {
+                    Toast.makeText(context, R.string.chat_free_text_unavailable, Toast.LENGTH_LONG).show()
+                }
+            },
+            freeText = freeText,
+            onToggleFreeText = { freeText = !freeText },
             onStop = vm::stopAll,
             working = ui.deskTasks.any { it.inProgress } || ui.exchanges.any { it.deskReply != null && it.status == ExchangeStatus.Working },
-            queued = ui.queued,
+            queued = if (freeText) emptyList() else ui.queued,
             onQueueActions = { queueActions = it },
             onCancelQueued = { id ->
                 if (!vm.cancelQueued(id)) Toast.makeText(context, context.getString(R.string.follow_up_already_started), Toast.LENGTH_SHORT).show()
             },
             onEditQueued = { id -> vm.editQueued(id)?.let { editRequest++ } },
             onStartQueued = vm::startQueued,
-            onPlus = if (ui.attachEnabled) ({
+            onPlus = if (ui.attachEnabled && !freeText) ({
                 focusManager.clearFocus()
                 keyboardController?.hide()
                 showPlus = true
             }) else null,
             // 接了前台时随时能加附件;没接前台时附件跟着一件直接开跑的任务走,这条会话自己在跑任务时加不了(见 [ChatSession.canAttach])
-            attachBlocked = ui.attachEnabled && !ui.importing && vm.deskFor(ui.conversationId) == null && ui.composer != ComposerMode.Idle,
+            attachBlocked = !freeText && ui.attachEnabled && !ui.importing && vm.deskFor(ui.conversationId) == null && ui.composer != ComposerMode.Idle,
             attachments = ui.attachments,
             importing = ui.importing,
             rejected = ui.rejectedAttachments,
@@ -575,17 +584,17 @@ fun ChatScreen(
             onDismissRejected = vm::dismissRejected,
             quote = ui.quote,
             onRemoveQuote = vm::clearQuote,
-            mainModel = ui.mainModel,
+            mainModel = if (freeText) MainModelUi() else ui.mainModel,
             onMainModel = { showMainModel = true },
             onResetMainModel = { vm.chooseMainModel(null) },
-            voice = voice,
+            voice = if (freeText) null else voice,
             // 说的话接在已有的字后面;任务在跑时先作为补充消息排队
             onVoiceText = { vm.input(HoldToTalk.join(vm.ui.value.input, it)) },
             // 松开在「在听」卡片里:接上已有的字直接发出;发不出去(比如还在导入附件)就留在输入框里
             onVoiceSend = {
                 val text = HoldToTalk.join(vm.ui.value.input, it)
                 vm.input(text)
-                vm.send(text, check)
+                if (!freeText) vm.send(text, check)
             },
             onPickSpeech = openSpeechModel,
             onOpenVoicePacks = openVoicePacks,
@@ -642,7 +651,7 @@ fun ChatScreen(
         if (showPlus) {
             ChatPlusSheet(
                 selected = ui.attachments,
-                mainModel = ui.mainModel,
+                mainModel = if (freeText) MainModelUi() else ui.mainModel,
                 onMainModel = { showPlus = false; showMainModel = true },
                 onThinking = { showPlus = false; showThinking = true },
                 onDismiss = { showPlus = false },

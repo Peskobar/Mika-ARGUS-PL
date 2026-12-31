@@ -8,6 +8,11 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Request
+import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
+import okio.Buffer
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
 import okhttp3.mockwebserver.SocketPolicy
@@ -34,6 +39,49 @@ class OpenAiCompatModelTest {
 
     private fun body(): kotlinx.serialization.json.JsonObject =
         Json.parseToJsonElement(server.takeRequest().body.readUtf8()).jsonObject
+
+    @Test fun strictFreeRequestPinsHostModelAndAllCostCaps() = runTest {
+        val requests = mutableListOf<Request>()
+        val client = OkHttpClient.Builder().addInterceptor { chain ->
+            val request = chain.request()
+            requests += request
+            Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("OK")
+                .body("""{"choices":[{"finish_reason":"stop","message":{"content":"ok"}}]}""".toResponseBody())
+                .build()
+        }.build()
+        val model = OpenAiCompatModel(FreeTextRoute.BASE, "fake-key", "example/gemma:free", caps(), client,
+            openRouterFreeText = true)
+        model.complete("s", user, emptyList())
+        val request = requests.single()
+        assertEquals("https://openrouter.ai/api/v1/chat/completions", request.url.toString())
+        val buffer = Buffer()
+        request.body!!.writeTo(buffer)
+        val body = Json.parseToJsonElement(buffer.readUtf8()).jsonObject
+        assertEquals("example/gemma:free", body["model"]?.jsonPrimitive?.content)
+        assertNull(body["tools"])
+        assertNull(body["models"])
+        val provider = body["provider"]!!.jsonObject
+        assertEquals("false", provider["allow_fallbacks"]?.jsonPrimitive?.content)
+        assertEquals(setOf("prompt", "completion", "request", "image"), provider["max_price"]!!.jsonObject.keys)
+        assertTrue(provider["max_price"]!!.jsonObject.values.all { it.jsonPrimitive.content == "0" })
+    }
+
+    @Test fun strictFreeRejectsAliasesToolsAndLookalikeHostsBeforeNetwork() = runTest {
+        var httpCalls = 0
+        val client = OkHttpClient.Builder().addInterceptor {
+            httpCalls++
+            error("Request must not leave Mika")
+        }.build()
+        fun free(base: String, id: String, key: String? = "fake-key") =
+            OpenAiCompatModel(base, key, id, caps(), client, openRouterFreeText = true)
+        val valid = free(FreeTextRoute.BASE, "example/gemma:free")
+        val tools = listOf(ToolSpec("test", "Do not call", """{"type":"object"}"""))
+        assertTrue(runCatching { free(FreeTextRoute.BASE, "openrouter/auto").complete("s", user, emptyList()) }.isFailure)
+        assertTrue(runCatching { free("https://openrouter.ai.example/api/v1", "example/gemma:free").complete("s", user, emptyList()) }.isFailure)
+        assertTrue(runCatching { free(FreeTextRoute.BASE, "example/gemma:free", null).complete("s", user, emptyList()) }.isFailure)
+        assertTrue(runCatching { valid.complete("s", user, tools) }.isFailure)
+        assertEquals(0, httpCalls)
+    }
 
     /** Key 里的换行或中文不能在构造请求时把进程打掉,也不能把 Key 发出去。 */
     @Test fun illegalApiKeyFailsBeforeAnyRequest() = runTest {

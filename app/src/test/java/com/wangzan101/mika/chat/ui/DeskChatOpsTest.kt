@@ -156,6 +156,7 @@ class DeskChatOpsTest {
         importAttachments: suspend (String, List<String>) -> ImportResult = { _, _ -> ImportResult(emptyList(), emptyList()) },
         branchWorkspace: BranchWorkspace? = null,
         title: suspend (String, String) -> Unit = { _, _ -> },
+        freeBrain: (String) -> DeskBrain? = { null },
         io: CoroutineContext = StandardTestDispatcher(testScheduler),
         mainModels: MainModelCatalog? = null,
         sharedDrafts: SharedDraftStore? = null,
@@ -178,6 +179,7 @@ class DeskChatOpsTest {
             },
             brain = { _, choice -> brains(choice) },
             title = title,
+            freeBrain = freeBrain,
         )
         val vm = ChatViewModel(backgroundScope, MutableStateFlow(TaskState.Idle), MutableStateFlow(Takeover.Stage.None), actions, store,
             io = io, desk = deps, sandboxReady = MutableStateFlow(true), mainModels = mainModels,
@@ -194,6 +196,62 @@ class DeskChatOpsTest {
         override fun label(value: ModelChoice) = "selected"
         override fun globalLabel() = "global"
         override fun isGroup(value: ModelChoice) = false
+    }
+
+    @Test fun freeTextSuccessDoesNotCallPaidModelTitleOrTools() = runTest {
+        var paidCalls = 0
+        var titleCalls = 0
+        val brain = ScriptBrain({ prompt, reply -> reply.say("Reply: $prompt") })
+        val h = harness(null, brains = { paidCalls++; error("Paid model was selected") },
+            title = { _, _ -> titleCalls++ }, freeBrain = { brain })
+        h.vm.input("Hej")
+        assertTrue(h.vm.sendFreeText("Hej"))
+        runCurrent()
+        val id = checkNotNull(h.vm.ui.value.conversationId)
+        val saved = h.store.turns(id).single()
+        assertEquals("Reply: Hej", saved.outcome)
+        assertEquals(DeskTurn.FREE_TEXT_STATUS, saved.status)
+        assertEquals(0, titleCalls)
+        assertEquals(0, paidCalls)
+        assertTrue(h.port.dispatched.isEmpty())
+        assertTrue(calls.isEmpty())
+    }
+
+    @Test fun freeTextDoesNotFallbackOnProviderRefusalOrMissingConfiguration() = runTest {
+        var paidCalls = 0
+        var titleCalls = 0
+        val denied = ScriptBrain({ _, _ -> throw com.wangzan101.mika.core.model.ModelError.RateLimited(null) })
+        var free: DeskBrain? = denied
+        val h = harness(null, brains = { paidCalls++; error("Paid model was selected") },
+            title = { _, _ -> titleCalls++ }, freeBrain = { free })
+        assertTrue(h.vm.sendFreeText("Hej"))
+        runCurrent()
+        assertTrue(h.vm.ui.value.exchanges.single().status is ExchangeStatus.Failed)
+        free = null
+        assertFalse(h.vm.sendFreeText("Spróbuj ponownie"))
+        runCurrent()
+        assertEquals(listOf("Hej"), denied.replies)
+        assertEquals(0, titleCalls)
+        assertEquals(0, paidCalls)
+        assertTrue(h.port.dispatched.isEmpty())
+        assertTrue(calls.isEmpty())
+    }
+
+    @Test fun freeTextRefusesUnexpectedToolAndKeepsRegularHistoryLocal() = runTest {
+        val brain = ScriptBrain({ prompt, ctx ->
+            ctx.callTool(DeskTools.DISPATCH, dispatch(prompt, "Unexpected"))
+        })
+        val h = harness(null, freeBrain = { brain })
+        h.store.append("c", Turn("Regular private context", "Private reply", DeskTurn.STATUS))
+        h.store.append("c", Turn("Free context", "Free reply", DeskTurn.FREE_TEXT_STATUS))
+        h.vm.openConversation("c")
+        runCurrent()
+        assertTrue(h.vm.sendFreeText("Do it"))
+        runCurrent()
+        assertEquals(listOf("Free context"), brain.seeded.single().map(Turn::userText))
+        assertTrue(h.vm.ui.value.exchanges.last().status is ExchangeStatus.Failed)
+        assertTrue(h.port.dispatched.isEmpty())
+        assertTrue(calls.isEmpty())
     }
 
     @Test fun sendStreamsDeskReplyAndPersistsTurn() = runTest {

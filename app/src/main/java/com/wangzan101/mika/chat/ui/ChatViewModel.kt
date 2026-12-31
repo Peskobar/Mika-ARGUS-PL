@@ -509,6 +509,8 @@ class ChatViewModel(
     fun quote(from: QuoteMessage.From, text: String) = sending.quote(from, text)
     fun clearQuote() = sending.clearQuote()
     fun send(text: String, check: Prerequisites.Check): Boolean = sending.send(text, check)
+
+    internal fun sendFreeText(text: String): Boolean = sending.sendFreeText(text)
     fun startQueued() = sending.startQueued()
     fun cancelQueued(id: String): Boolean = sending.cancelQueued(id)
     fun editQueued(id: String): String? = sending.editQueued(id)

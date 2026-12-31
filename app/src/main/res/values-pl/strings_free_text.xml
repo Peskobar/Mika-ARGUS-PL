@@ -1,0 +1,5 @@
+<resources>
+    <string name="chat_free_text_mode">Darmowy czat tekstowy</string>
+    <string name="chat_free_text_unavailable">Otwórz zwykły czat bez załączników i cytatów. W ustawieniach rozmowy wybierz OpenRouter :free jako lekki lub własny model. Nie użyto płatnego modelu zastępczego.</string>
+    <string name="chat_free_text_provider_failed">Darmowa odpowiedź jest chwilowo niedostępna. Mika nie przełączyła się na płatny model.</string>
+</resources>
