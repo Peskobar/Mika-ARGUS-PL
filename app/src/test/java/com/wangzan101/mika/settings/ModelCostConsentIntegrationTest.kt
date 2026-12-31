@@ -13,6 +13,7 @@ import com.wangzan101.mika.core.model.chatgpt.ChatGptAuth
 import com.wangzan101.mika.core.model.chatgpt.ChatGptSession
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody.Companion.toRequestBody
 import kotlinx.coroutines.test.runTest
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
@@ -123,6 +124,24 @@ class ModelCostConsentIntegrationTest {
             assertFalse(s.grantModelCost(image))
             assertThrows(CostConsentIOException::class.java) { http.newCall(req).execute().close() }
             assertEquals(1, server.requestCount)
+        }
+    }
+
+    @Test fun zeroPaddedRetryAfterDoesNotReplayChatPost() {
+        MockWebServer().use { server ->
+            val s = store()
+            val cfg = config("cost-retry", server.url("/v1").toString())
+            s.saveAsMain(cfg, "synthetic-key")
+            val target = requireNotNull(s.costTarget(cfg.id))
+            assertTrue(s.grantModelCost(target))
+            val req = Request.Builder().url(server.url("/v1/chat/completions"))
+                .post("{}".toRequestBody()).build()
+            server.enqueue(MockResponse().setResponseCode(503).setHeader("Retry-After", "00"))
+            server.enqueue(success())
+            s.costGuardedHttp(OkHttpClient(), target).newCall(req).execute().use {
+                assertEquals(1, server.requestCount)
+                assertEquals(503, it.code)
+            }
         }
     }
 

@@ -98,9 +98,9 @@ internal fun ProviderStore.costGuardedHttp(http: OkHttpClient, target: ModelCost
         .retryOnConnectionFailure(false).addInterceptor(guard).addNetworkInterceptor(guard)
         .addNetworkInterceptor { chain ->
             val response = chain.proceed(chain.request())
-            // OkHttp otherwise retransmits a 503/Retry-After: 0 inside a single
-            // call, even when retryOnConnectionFailure is false.
-            if (response.code == 503 && response.header("Retry-After") == "0")
+            // OkHttp treats zero-padded delay values (e.g. 00) as zero and
+            // replays the POST even when retryOnConnectionFailure is false.
+            if (response.code == 503 && response.header("Retry-After")?.toIntOrNull() == 0)
                 response.newBuilder().removeHeader("Retry-After").build()
             else response
         }.build()
