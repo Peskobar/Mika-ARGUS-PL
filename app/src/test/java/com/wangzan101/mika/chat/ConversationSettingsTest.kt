@@ -57,6 +57,33 @@ class ConversationSettingsTest {
         assertNull(ConversationStore(dir).runReasoningEffort(id))
     }
 
+    @Test fun firstRunUsesThePendingModelAndEffortBeforeSettingsAreWritten() {
+        val s = store()
+        val id = s.newConversation()
+        val choice = ModelChoice.Model("draft-model")
+        s.setPendingSettings(null, ConversationSettings(choice, "low"))
+        s.movePendingMainChoice(null, id)
+
+        assertEquals(ConversationSettings(), s.settings(id))
+        assertEquals("low", s.runReasoningEffort(id))
+        assertEquals(choice, s.runMainChoice(id))
+        assertTrue(s.setSettings(id, s.pendingSettings(id)!!))
+        s.clearPendingMainChoice(id)
+        assertEquals(choice, s.runMainChoice(id))
+    }
+
+    @Test fun pendingChildChoiceOverridesParentUntilCleared() {
+        val s = store()
+        val parent = ModelChoice.Model("parent-model")
+        val child = ModelChoice.Group("child-group")
+        assertTrue(s.setSettings("parent", ConversationSettings(parent)))
+        s.setDeskParent("child", "parent")
+        s.setPendingMainChoice("child", child)
+        assertEquals(child, s.runMainChoice("child"))
+        s.clearPendingMainChoice("child")
+        assertEquals(parent, s.runMainChoice("child"))
+    }
+
     @Test fun followingSettingsDeletesTheSidecarWithoutWritingADefault() {
         val dir = tmp.newFolder("c")
         val s = store(dir)

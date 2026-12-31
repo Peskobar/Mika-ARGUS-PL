@@ -573,9 +573,9 @@ class ConversationStore(
      * 不往子对话写旁文件:子对话藏在前台对话下,写了的话这些配置会被 [referencedModelConfigIds] 一直算作在用。
      */
     fun runMainChoice(conversationId: String): ModelChoice? {
-        settings(conversationId).main?.let { return it }
+        (pendingSettings(conversationId) ?: settings(conversationId)).main?.let { return it }
         val parent = deskParent(conversationId)?.takeIf { it != safe(conversationId) } ?: return null
-        return if (hasPendingMainChoice(parent)) pendingMainChoice(parent) else settings(parent).main
+        return (pendingSettings(parent) ?: settings(parent)).main
     }
 
     /** 这个对话下一次任务主模型的思考档位，规则同 [runMainChoice]；还没写进旁文件的选择也算。null 跟随全局。 */
