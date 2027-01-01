@@ -53,9 +53,9 @@
     <string name="chat_usage_title">Użycie i kontekst rozmowy</string>
     <string name="chat_cache_rate">Wejściowy współczynnik trafień w pamięci podręcznej</string>
     <string name="chat_cache_coverage">%1$s buforowany z tokenów wejściowych %2$s z raportami pamięci podręcznej</string>
-    <string name="chat_request_context">Najnowsze zapytanie dotyczące głównego modelu</string>
+    <string name="chat_request_context">Ostatnia zarejestrowana próba</string>
     <string name="chat_no_context">Nie zarejestrowano jeszcze podziału kontekstu.</string>
-    <string name="chat_request_size">%1$s · Krok %2$d · Szacowane tokeny %3$s / %4$s</string>
+    <string name="chat_request_size">Trasa MIKI %1$s · Krok %2$d · Szacowane tokeny %3$s / %4$s\nModel po stronie dostawcy niepotwierdzony.</string>
     <string name="chat_context_instructions">Podpowiedzi systemowe i definicje narzędzi</string>
     <string name="chat_context_dialogue">Historia rozmów</string>
     <string name="chat_context_references">Pamięć, wiedza i umiejętności</string>

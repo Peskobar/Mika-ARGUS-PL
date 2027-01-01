@@ -49,6 +49,31 @@ class FallbackChatModelTest {
     private fun textReply(text: String) = ModelReply(listOf(Part.Text(text)), StopReason.EndTurn, usage = null)
 
     @Test
+    fun probeReportsTheSuccessfulRouteForEachRequest() = runBlocking {
+        var unavailable = true
+        val terra = FakeChatModel("Terra", onComplete = {
+            if (unavailable) throw ModelError.Server(503, "down")
+            textReply("OK")
+        })
+        val sol = FakeChatModel("Sol", onComplete = { textReply("OK") })
+        val chain = FallbackChatModel(listOf(terra, sol))
+
+        assertEquals("Sol", chain.testRoute("sys", emptyList()))
+        assertEquals("Terra", chain.name)
+        unavailable = false
+        assertEquals("Terra", chain.testRoute("sys", emptyList()))
+        assertEquals(2, terra.calls)
+        assertEquals(1, sol.calls)
+    }
+
+    @Test
+    fun unnamedBackupDoesNotBorrowThePrimaryLabel() = runBlocking {
+        val primary = FakeChatModel("Terra", onComplete = { throw ModelError.Server(503, "down") })
+        val backup = FakeChatModel("", onComplete = { textReply("OK") })
+        assertEquals("", FallbackChatModel(listOf(primary, backup)).testRoute("sys", emptyList()))
+    }
+
+    @Test
     fun primarySuccessSkipsFallbacks() = runBlocking {
         val primary = FakeChatModel("primary", onComplete = { textReply("from-primary") })
         val backup = FakeChatModel("backup", onComplete = { textReply("from-backup") })

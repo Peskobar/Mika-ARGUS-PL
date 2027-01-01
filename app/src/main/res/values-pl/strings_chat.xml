@@ -273,7 +273,7 @@
     <string name="pip_closed_hint">Zamknięte dla tego zadania. Kliknij „Pokaż ekran” w prawym dolnym rogu lub otwórz „Ekrany tła” w bocznym menu.</string>
     <string name="chat_conversation_tokens">Ten czat: %1$s</string>
     <string name="chat_conversation_tokens_partial">Ten czat: przynajmniej %1$s</string>
-    <string name="chat_current_model">Aktualny model</string>
+    <string name="chat_current_model">Ustawienie modelu głównego</string>
     <string name="chat_usage_view_details">Wyświetl użycie tokena</string>
     <string name="chat_task_cost_estimate">Szac. %1$s</string>
     <string name="chat_task_cost_partial">%1$s (częściowy)</string>

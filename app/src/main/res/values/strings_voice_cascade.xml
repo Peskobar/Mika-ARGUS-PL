@@ -86,7 +86,7 @@
     <string name="call_think_test_section">Verify</string>
     <string name="call_think_test">Test model</string>
     <string name="call_think_testing">Testing…</string>
-    <string name="call_think_test_ok">Responded via %1$s (%2$d ms)</string>
+    <string name="call_think_test_ok">Test route %1$s (%2$d ms) · Provider model unconfirmed</string>
     <string name="call_think_not_configured">No Think model is configured yet</string>
     <string name="call_think_move_up">Move up</string>
     <string name="call_think_move_down">Move down</string>

@@ -31,22 +31,28 @@ class FallbackChatModel(
         get() = models.first().name
 
     override suspend fun complete(system: String, messages: List<Message>, tools: List<ToolSpec>): ModelReply =
-        attempt(system, messages, tools, onText = null)
+        attempt(system, messages, tools, onText = null).reply
+
+    /** The successful client for this probe only. Its configured name is not a provider attestation. */
+    suspend fun testRoute(system: String, messages: List<Message>): String =
+        attempt(system, messages, emptyList(), onText = null).client.name
 
     override suspend fun completeStreaming(
         system: String,
         messages: List<Message>,
         tools: List<ToolSpec>,
         onText: (String) -> Unit,
-    ): ModelReply = attempt(system, messages, tools, onText)
+    ): ModelReply = attempt(system, messages, tools, onText).reply
 
-    private suspend fun attempt(system: String, messages: List<Message>, tools: List<ToolSpec>, onText: ((String) -> Unit)?): ModelReply {
+    private data class Completion(val client: ChatModel, val reply: ModelReply)
+
+    private suspend fun attempt(system: String, messages: List<Message>, tools: List<ToolSpec>, onText: ((String) -> Unit)?): Completion {
         var last: Throwable? = null
         for ((index, model) in models.withIndex()) {
             // 主模型看原样的上文;换到备援时它读不懂别家的私有字段,原样发过去常被直接拒绝
             val view = if (index == 0) messages else stripForeignPrivate(messages)
-            try {
-                return if (onText != null && model is StreamingChatModel) {
+            val reply = try {
+                if (onText != null && model is StreamingChatModel) {
                     model.completeStreaming(system, view, tools, onText)
                 } else {
                     model.complete(system, view, tools).also { r ->
@@ -62,7 +68,9 @@ class FallbackChatModel(
                 last = e
                 onText?.invoke("")
                 if (index == models.lastIndex || !canFailover(e)) throw e
+                continue
             }
+            return Completion(model, reply)
         }
         throw last ?: IllegalStateException("FallbackChatModel has no models")
     }

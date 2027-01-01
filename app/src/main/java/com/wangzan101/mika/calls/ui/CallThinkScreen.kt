@@ -26,12 +26,12 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.wangzan101.mika.R
+import com.wangzan101.mika.core.agent.FallbackChatModel
 import com.wangzan101.mika.core.model.Author
 import com.wangzan101.mika.core.model.Message
 import com.wangzan101.mika.core.model.ModelRole
 import com.wangzan101.mika.core.model.Part
 import com.wangzan101.mika.core.model.Role
-import com.wangzan101.mika.frontdesk.resolveDeskModel
 import com.wangzan101.mika.frontdesk.resolveDeskModelList
 import com.wangzan101.mika.settings.ModelOption
 import com.wangzan101.mika.settings.ModelOptions
@@ -265,24 +265,23 @@ fun CallThinkScreen(
                         testStatus = TestStatus.Running
                         scope.launch {
                             val start = System.currentTimeMillis()
-                            val model = resolveDeskModel(store, s)
-                            if (model == null) {
+                            val models = resolveDeskModelList(store, s)
+                            if (models.isEmpty()) {
                                 testStatus = TestStatus.Failed(context.getString(R.string.call_think_not_configured))
                                 return@launch
                             }
                             val result = withContext(Dispatchers.IO) {
                                 runCatching {
-                                    model.complete(
+                                    FallbackChatModel(models).testRoute(
                                         system = "Reply with OK.",
                                         messages = listOf(Message(Role.User, listOf(Part.Text("OK")), Author.Mika)),
-                                        tools = emptyList(),
                                     )
                                 }
                             }
                             val elapsed = System.currentTimeMillis() - start
                             testStatus = result.fold(
                                 onSuccess = {
-                                    TestStatus.Ok(model.name.ifBlank { ownCfg?.model ?: "OK" }, elapsed)
+                                    TestStatus.Ok(it.ifBlank { context.getString(R.string.trace_unknown) }, elapsed)
                                 },
                                 onFailure = { err ->
                                     TestStatus.Failed(err.message ?: context.getString(R.string.op_failed))
