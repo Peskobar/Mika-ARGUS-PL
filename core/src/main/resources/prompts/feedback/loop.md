@@ -105,7 +105,7 @@ task completion
 earlier way of doing this
 
 ## parallel_call_skipped
-Phone actions run one at a time. Observe the result of the first action, then try again.
+This call did not run and is not queued. Send only one action per reply, even for reads. Check the results first. Do not repeat completed actions. If allowed, send only the next call still needed.
 
 ## truncated_call
 Your reply hit the output length limit, so this call's arguments may be cut off. Nothing was run. Call it again with complete arguments; keep long text shorter or split it into several calls.
